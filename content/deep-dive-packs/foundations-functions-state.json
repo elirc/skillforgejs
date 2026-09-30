@@ -1,0 +1,1388 @@
+{
+  "slug": "foundations-functions-state",
+  "title": "Programming Foundations: Functions, Scope, and State",
+  "description": "Design function contracts, trace scope and closures, isolate state changes, and reason about recursion.",
+  "language": "javascript",
+  "difficulty": "BEGINNER",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "functions",
+    "scope",
+    "state",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Separate parameters, local bindings, returned values, and observable effects.",
+    "Explain lexical scope and how closures preserve access to bindings.",
+    "Model state transitions as pure functions and prove recursive progress."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 101,
+  "modules": [
+    {
+      "id": "sf_938f77578fdf323491287a17",
+      "title": "Function boundaries and composition",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_0d4279b401a09a7c0779d80a",
+          "title": "Functions as explicit input-output contracts",
+          "order": 1,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A function packages a computation behind a name. Its callers should understand what inputs it accepts and what result it returns without tracing every line of its body. Parameters are local names for the supplied arguments. A return statement supplies the result of a call. Calling a function and defining a function are different operations: the definition describes work; a call performs that work for particular inputs.\n\nConsider a clamp operation that keeps a number within an inclusive interval. Its contract accepts a finite number, a lower bound, and an upper bound with lower <= upper. It returns the lower bound when the number is below the interval, the upper bound when it is above, and the original number otherwise. This description resolves the exact-boundary cases before code is written. It also states which malformed inputs the implementation does not need to handle in this exercise.\n\nGood contracts specify meaning rather than implementation. A caller cares that clamping 12 to [0, 10] returns 10, not whether the function uses Math.min or conditional statements. This freedom allows an implementation to change without disrupting callers. At the same time, a contract should not promise more than the code provides. If a function assumes ordered bounds, either validate them at a trusted boundary or make that precondition explicit. Silent guessing about swapped bounds is a different behavior, not an automatic improvement."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function clamp(value, lower, upper) {\n  if (value < lower) return lower;\n  if (value > upper) return upper;\n  return value;\n}\nconst position = clamp(12, 0, 10); // 10"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A parameter name is not a required caller variable name. clamp(currentPosition, minimum, maximum) passes values; the function receives them through its own local parameter bindings."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: specify the result for a value equal to each bound and for equal bounds. Explain the difference between an input precondition and an output promise using the ordered-bounds requirement."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is {value, lower, upper}, containing finite numbers with lower <= upper. Return value clamped to the inclusive interval [lower, upper]."
+            },
+            {
+              "type": "prose",
+              "body": "Further reference: [MDN guide to functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions). Use the reference to check language or assertion behavior, then explain the worked example in your own words before attempting the lab."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_308583055ab43035bb47ad71",
+              "type": "MCQ",
+              "prompt": "Which statement is a precondition for this clamp contract?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "function-input-output"
+              ],
+              "payload": {
+                "choices": [
+                  "The result always equals the lower bound.",
+                  "The implementation must use two if statements.",
+                  "The lower bound is at most the upper bound.",
+                  "The caller must name its variable value."
+                ],
+                "answer": "The lower bound is at most the upper bound.",
+                "explanation": "A precondition restricts accepted inputs. Return guarantees and implementation choices serve different roles in a contract."
+              }
+            },
+            {
+              "id": "sf_d041b1ade3c59ffac352ed8e",
+              "type": "MCQ",
+              "prompt": "What should clamp(5, 5, 5) return?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "function-input-output"
+              ],
+              "payload": {
+                "choices": [
+                  "5",
+                  "0",
+                  "null",
+                  "It must throw because bounds are equal."
+                ],
+                "answer": "5",
+                "explanation": "Equal bounds are allowed by lower <= upper, and their interval contains exactly one numeric value."
+              }
+            },
+            {
+              "id": "sf_3932ced9aabb5115a8fcaf9e",
+              "type": "MCQ",
+              "prompt": "Why describe the result independently from the chosen algorithm?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "function-input-output"
+              ],
+              "payload": {
+                "choices": [
+                  "Callers can rely on stable behavior while the implementation changes.",
+                  "It removes the need for any tests.",
+                  "It makes parameters global.",
+                  "It guarantees all inputs are valid."
+                ],
+                "answer": "Callers can rely on stable behavior while the implementation changes.",
+                "explanation": "A behavioral contract separates a caller’s expectations from internal mechanics without removing validation or testing obligations."
+              }
+            },
+            {
+              "id": "sf_8d69b0c8de47356102f785fd",
+              "type": "CODE",
+              "prompt": "Input is {value, lower, upper}, containing finite numbers with lower <= upper. Return value clamped to the inclusive interval [lower, upper].",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "function-input-output"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { return input.value; }",
+                "referenceSolution": "function solve(input) { if (input.value < input.lower) return input.lower; if (input.value > input.upper) return input.upper; return input.value; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "inside",
+                    "args": [
+                      {
+                        "value": 4,
+                        "lower": 0,
+                        "upper": 10
+                      }
+                    ],
+                    "expected": 4,
+                    "hidden": false
+                  },
+                  {
+                    "name": "below",
+                    "args": [
+                      {
+                        "value": -2,
+                        "lower": 0,
+                        "upper": 10
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "above",
+                    "args": [
+                      {
+                        "value": 12,
+                        "lower": 0,
+                        "upper": 10
+                      }
+                    ],
+                    "expected": 10,
+                    "hidden": false
+                  },
+                  {
+                    "name": "lower boundary",
+                    "args": [
+                      {
+                        "value": 0,
+                        "lower": 0,
+                        "upper": 10
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": true
+                  },
+                  {
+                    "name": "equal bounds",
+                    "args": [
+                      {
+                        "value": 7,
+                        "lower": 3,
+                        "upper": 3
+                      }
+                    ],
+                    "expected": 3,
+                    "hidden": true
+                  },
+                  {
+                    "name": "negative interval",
+                    "args": [
+                      {
+                        "value": -5,
+                        "lower": -8,
+                        "upper": -2
+                      }
+                    ],
+                    "expected": -5,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Divide accepted inputs into below, inside, and above the interval.",
+                  "Inclusive boundaries preserve the supplied value."
+                ],
+                "walkthrough": "Return the lower bound only for a strict undershoot, the upper bound only for a strict overshoot, and the original value otherwise. Equal bounds work without a special case.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_dc5bfd5aafb8903590789d0c",
+          "title": "Parameters, arguments, and local rebinding",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Arguments are the values supplied at a call site, while parameters are the local bindings introduced by the function definition. When a function receives a primitive number, reassigning its parameter does not reassign the caller's variable. The parameter and the caller's binding are distinct names. This distinction explains why a function that calculates a new number must return it if the caller is expected to use the result.\n\nThe example increments a local parameter and returns the new value. The caller keeps original unchanged and stores the returned number in updated. If it called increment(original) without assigning or otherwise using the result, the calculation would still occur but the caller's original binding would remain the same. Console output is also separate from returning: logging a value displays it, while returning makes it available to the surrounding expression.\n\nObjects require one extra distinction. The argument value can refer to an object, and both the caller and parameter can refer to that same object. Rebinding the parameter to a different object still does not rebind the caller's variable. Mutating a property through the shared reference, however, changes the shared object. Avoid the misleading phrase “everything is passed by reference.” JavaScript passes values; an object reference is one kind of value. Drawing separate boxes for bindings and a shared box for the object makes the observable behavior much easier to predict."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function increment(amount) {\n  amount = amount + 1;\n  return amount;\n}\nconst original = 4;\nconst updated = increment(original);\n// original is 4; updated is 5"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Returning and logging serve different audiences. console.log shows information to a person; return supplies a value to the caller. A function with no executed value-returning statement produces undefined."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: draw a caller binding and a separate parameter binding for a number. Then draw two bindings pointing to one object. Predict the difference between assigning the parameter a new object and updating a property on the shared object."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_2e4427d26578fc359fa7a5bb",
+              "type": "MCQ",
+              "prompt": "After increment(original), why does original remain 4?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "parameters-local-bindings"
+              ],
+              "payload": {
+                "choices": [
+                  "Functions cannot calculate new numbers.",
+                  "return restores all previous values.",
+                  "const makes every passed argument immutable.",
+                  "Reassigning the local parameter does not reassign the caller’s binding."
+                ],
+                "answer": "Reassigning the local parameter does not reassign the caller’s binding.",
+                "explanation": "The parameter is a separate local binding initialized from the argument value at the time of the call."
+              }
+            },
+            {
+              "id": "sf_53d377b901eddb9d86312e1a",
+              "type": "MCQ",
+              "prompt": "What does a function call return if no value-returning statement executes?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "parameters-local-bindings"
+              ],
+              "payload": {
+                "choices": [
+                  "undefined",
+                  "The last logged value.",
+                  "The first argument.",
+                  "An empty object."
+                ],
+                "answer": "undefined",
+                "explanation": "JavaScript does not automatically return the last expression or the value passed to console.log."
+              }
+            },
+            {
+              "id": "sf_fd656699ce810f5a466e3525",
+              "type": "MCQ",
+              "prompt": "Why can property mutation inside a function affect a caller’s object?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "parameters-local-bindings"
+              ],
+              "payload": {
+                "choices": [
+                  "Parameter reassignment changes the caller’s variable.",
+                  "Objects are copied deeply for every call.",
+                  "Both bindings may hold references to the same object.",
+                  "All function bindings are global."
+                ],
+                "answer": "Both bindings may hold references to the same object.",
+                "explanation": "Sharing the object reference permits shared-object mutation even though the caller and parameter bindings remain distinct."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_42c721b1a9a0deaad5533678",
+          "title": "Return paths and guard clauses",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A function can have several routes through its body, and each route must satisfy the output contract. A common defect is returning the right type in the obvious branch while falling through without a return in another branch. Trace every accepted input category, including absence and boundary cases. JavaScript allows mixed return types, but that flexibility does not make an accidental undefined useful to callers.\n\nGuard clauses handle a special case early and leave the main computation easier to read. In the example, an empty text receives an explicit absence result before the first character is read. The remaining lines can rely on the fact that the string is nonempty. A guard is most valuable when it establishes a concrete fact for the code below it. It should not become a pile of unrelated checks whose failures are indistinguishable to callers.\n\nAn early return exits the entire current function. Statements after that return on the same path do not run. This is different from returning from a callback passed into another function: a callback has its own function boundary. When tracing nested calls, label which function each return belongs to. A return inside a forEach callback does not return from the outer function. If you want a search to stop as soon as it finds a value, an ordinary loop with an outer return often expresses that control flow more directly."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function firstCharacter(text) {\n  if (text.length === 0) return null;\n  return text[0];\n}\n// firstCharacter('cat') -> 'c'\n// firstCharacter('') -> null"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A return belongs to the function containing it, including when that function is a callback. Indentation inside another function does not merge the two return boundaries."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: draw the two paths through firstCharacter and label the returned type on each. Explain what callers would observe if the empty-string guard used return with no value instead of return null."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_a6f859865df850ca334c4957",
+              "type": "MCQ",
+              "prompt": "What fact holds after the empty-string guard has been passed?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "return-paths"
+              ],
+              "payload": {
+                "choices": [
+                  "The text must contain only letters.",
+                  "The result has already been returned.",
+                  "The text has at least one character.",
+                  "The text has been changed."
+                ],
+                "answer": "The text has at least one character.",
+                "explanation": "Failing the empty condition establishes nonemptiness, but it says nothing about character classes or mutation."
+              }
+            },
+            {
+              "id": "sf_bdad1e344e60206e52540022",
+              "type": "MCQ",
+              "prompt": "What does return inside a forEach callback exit?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "return-paths"
+              ],
+              "payload": {
+                "choices": [
+                  "The function that originally called forEach.",
+                  "Every currently running function.",
+                  "The JavaScript process.",
+                  "That callback invocation."
+                ],
+                "answer": "That callback invocation.",
+                "explanation": "Each callback is its own function boundary; its return does not exit the surrounding caller."
+              }
+            },
+            {
+              "id": "sf_d7330b11f9201eb6852115ef",
+              "type": "MCQ",
+              "prompt": "Why check every path through a function?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "return-paths"
+              ],
+              "payload": {
+                "choices": [
+                  "An unhandled path may return undefined and violate the promised result.",
+                  "Every path must run on every call.",
+                  "JavaScript requires exactly one return.",
+                  "Guard clauses eliminate all invalid inputs automatically."
+                ],
+                "answer": "An unhandled path may return undefined and violate the promised result.",
+                "explanation": "Only the chosen path executes, and each permitted path must produce the output behavior the contract promises."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_0090122a772925003d20b829",
+          "title": "Decomposing and composing computations",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Decomposition splits a problem into operations with clear responsibilities. Composition connects their outputs and inputs into a larger computation. The aim is not to create the greatest possible number of functions. A useful boundary gives a piece of reasoning a name, reduces repeated work, or isolates a policy that might change independently. Tiny helpers with vague names can add navigation without adding understanding.\n\nThe duration example separates converting hours into minutes from converting a complete duration into seconds. The intermediate value has a clear unit, which prevents a common mistake of adding hours directly to seconds. For a compact exercise, the final expression can be written in one function; the decomposition is valuable because it exposes the units and the steps, not because multiple calls are inherently better.\n\nCompose functions only when their contracts fit. If one helper returns a formatted string such as \"90 minutes\" while the next expects a number, connecting them directly violates that boundary. Keep data transformation separate from presentation so numeric results can be reused. The caller should decide whether the result is displayed as a label, saved, or used in another calculation. Work from a concrete example: one hour, two minutes, and three seconds should become 3723 seconds. That example makes each conversion factor visible and gives you an independent check on the implementation. Include all-zero and single-component cases to identify mistakes that combined inputs might conceal."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function hoursToMinutes(hours) { return hours * 60; }\nfunction durationToSeconds(hours, minutes, seconds) {\n  const totalMinutes = hoursToMinutes(hours) + minutes;\n  return totalMinutes * 60 + seconds;\n}\n// durationToSeconds(1, 2, 3) -> 3723"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Formatting is a separate responsibility from arithmetic. Returning \"3723 seconds\" from a numeric conversion makes later addition ambiguous and can trigger string concatenation."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: label every intermediate value with its unit. Explain why (hours * 60 + minutes) * 60 is valid but hours + minutes * 60 is not a total number of seconds."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is {hours, minutes, seconds}, containing nonnegative integers. Return the numeric total number of seconds. Components may exceed 59; do not format a string."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_43c0865400b2c8459d5c8de1",
+              "type": "MCQ",
+              "prompt": "Which numeric expression converts hours, minutes, and seconds to total seconds?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "decomposition-composition"
+              ],
+              "payload": {
+                "choices": [
+                  "hours + minutes + seconds",
+                  "hours * 60 + minutes + seconds",
+                  "(hours * 60 + minutes) * 60 + seconds",
+                  "(hours + minutes + seconds) * 60"
+                ],
+                "answer": "(hours * 60 + minutes) * 60 + seconds",
+                "explanation": "Hours require two factors of sixty, minutes require one, and seconds already have the target unit."
+              }
+            },
+            {
+              "id": "sf_e96ec971c1d8958d0f1453d6",
+              "type": "MCQ",
+              "prompt": "What must be true when composing two helpers?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "decomposition-composition"
+              ],
+              "payload": {
+                "choices": [
+                  "The first helper’s output must satisfy the second helper’s input contract.",
+                  "Both helpers must have the same name.",
+                  "Both helpers must return strings.",
+                  "The second helper must mutate the first result."
+                ],
+                "answer": "The first helper’s output must satisfy the second helper’s input contract.",
+                "explanation": "Composition relies on compatible boundaries, including types, units, allowed ranges, and absence behavior between helpers."
+              }
+            },
+            {
+              "id": "sf_6c7476c91346dedea2eff7a7",
+              "type": "MCQ",
+              "prompt": "When is extracting a helper especially useful?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "decomposition-composition"
+              ],
+              "payload": {
+                "choices": [
+                  "Whenever it increases the function count.",
+                  "Only when it contains a loop.",
+                  "Only when it writes to a global variable.",
+                  "When it names a coherent rule that callers can understand and reuse."
+                ],
+                "answer": "When it names a coherent rule that callers can understand and reuse.",
+                "explanation": "A meaningful responsibility justifies a boundary; the number of lines or functions alone does not."
+              }
+            },
+            {
+              "id": "sf_fa526ffa67dbc37de6dafd2d",
+              "type": "CODE",
+              "prompt": "Input is {hours, minutes, seconds}, containing nonnegative integers. Return the numeric total number of seconds. Components may exceed 59; do not format a string.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "decomposition-composition"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { return input.hours + input.minutes + input.seconds; }",
+                "referenceSolution": "function solve(input) { return (input.hours * 60 + input.minutes) * 60 + input.seconds; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "zero",
+                    "args": [
+                      {
+                        "hours": 0,
+                        "minutes": 0,
+                        "seconds": 0
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "mixed",
+                    "args": [
+                      {
+                        "hours": 1,
+                        "minutes": 2,
+                        "seconds": 3
+                      }
+                    ],
+                    "expected": 3723,
+                    "hidden": false
+                  },
+                  {
+                    "name": "hours only",
+                    "args": [
+                      {
+                        "hours": 2,
+                        "minutes": 0,
+                        "seconds": 0
+                      }
+                    ],
+                    "expected": 7200,
+                    "hidden": false
+                  },
+                  {
+                    "name": "minutes only",
+                    "args": [
+                      {
+                        "hours": 0,
+                        "minutes": 90,
+                        "seconds": 0
+                      }
+                    ],
+                    "expected": 5400,
+                    "hidden": true
+                  },
+                  {
+                    "name": "seconds only",
+                    "args": [
+                      {
+                        "hours": 0,
+                        "minutes": 0,
+                        "seconds": 75
+                      }
+                    ],
+                    "expected": 75,
+                    "hidden": true
+                  },
+                  {
+                    "name": "all components",
+                    "args": [
+                      {
+                        "hours": 3,
+                        "minutes": 15,
+                        "seconds": 9
+                      }
+                    ],
+                    "expected": 11709,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Convert hours to minutes before combining them.",
+                  "Only add quantities after they share the same unit."
+                ],
+                "walkthrough": "Multiply hours by sixty and add minutes. Convert the resulting total minutes to seconds, then add the already measured seconds. The contract allows overflowing components, so no normalization branch is needed.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_0ed29cf7a76708437c3d2e8b",
+          "title": "Lexical scope and name lookup",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Scope determines where a binding can be accessed. JavaScript uses lexical scope for ordinary variable lookup: the location of a function's definition determines which surrounding bindings it can access. The location from which that function is later called does not rewrite its environment. When reading a name, look in the current scope first, then work outward through enclosing scopes until the binding is found.\n\nThe example defines readLabel beside the outer label binding. Calling readLabel from inside another function with its own label parameter still reads the outer label. The caller's parameter is not lexically surrounding the definition. This distinction is easiest to see by drawing nested regions around the source code, rather than following the current call stack upward and assuming all callers' variables are available.\n\nlet and const also have block scope. A binding declared inside an if block cannot be used outside that block merely because the branch executed. Shadowing occurs when an inner scope declares a name already used outside. It is legal, but readers must identify which binding each occurrence denotes. Prefer distinct names when two meanings need to be compared at the same time. Accessing a lexical binding before its initialization causes an error; declarations do not give you a safe initialized value throughout the entire block. Scope answers where a binding belongs, while execution order answers whether it has been initialized at the moment of access."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const label = 'outer';\nfunction readLabel() { return label; }\nfunction caller(label) {\n  return readLabel();\n}\n// caller('inner') -> 'outer'"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "The caller’s local names do not become the callee’s local names. Use parameters to pass information deliberately; relying on call-stack proximity misunderstands lexical scope."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: mark the lexical parent of readLabel in the example. Move its definition inside caller on paper and predict the new result. Explain why moving a definition changes the binding that lookup reaches."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d86a907cf13dc90ee67e8dca",
+              "type": "MCQ",
+              "prompt": "What does caller(\"inner\") return in the example?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "lexical-scope"
+              ],
+              "payload": {
+                "choices": [
+                  "\"outer\"",
+                  "\"inner\"",
+                  "undefined",
+                  "An array containing both labels."
+                ],
+                "answer": "\"outer\"",
+                "explanation": "readLabel was defined in the outer environment and resolves label there, regardless of its caller."
+              }
+            },
+            {
+              "id": "sf_03aa0de80ef2fe2081a8bf41",
+              "type": "MCQ",
+              "prompt": "What is shadowing?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "lexical-scope"
+              ],
+              "payload": {
+                "choices": [
+                  "A function deletes an outer binding.",
+                  "Two different names always hold the same object.",
+                  "An inner scope declares a binding with the same name as an outer binding.",
+                  "A return statement hides a function definition."
+                ],
+                "answer": "An inner scope declares a binding with the same name as an outer binding.",
+                "explanation": "Shadowing changes which binding lookup finds in an inner region without deleting the outer binding."
+              }
+            },
+            {
+              "id": "sf_281f03071bc6ba8f6036252e",
+              "type": "MCQ",
+              "prompt": "Can a let binding declared only inside an if block be accessed outside that block?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "lexical-scope"
+              ],
+              "payload": {
+                "choices": [
+                  "Yes, whenever the branch executed.",
+                  "Yes, if the value is a number.",
+                  "No, its scope is the block where it was declared.",
+                  "Only if the condition was false."
+                ],
+                "answer": "No, its scope is the block where it was declared.",
+                "explanation": "Block scope is determined by source structure, not by whether a branch happened to execute."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_4c9a94146d3610e90b3212ad",
+      "title": "Closures, state, and predictable behavior",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_bdf98d163d6eb6b1b301a7ec",
+          "title": "Closures and the lifetime of a binding",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A closure is a function together with access to the lexical environment in which it was created. A function can keep using an outer local binding after the outer function has returned. The binding remains available because the returned function still needs it. This makes closures useful for configured functions and private state, but it also means repeated calls can depend on previous calls.\n\nThe counter factory creates a new count binding on each invocation. The returned function reads and updates that particular binding. Two counters created by separate factory calls do not share their count just because the source code has the same variable name. In contrast, two variables referring to the same returned counter function do share its captured state. Distinguish a new factory invocation from another reference to an existing closure.\n\nA closure captures access to a binding, not a frozen screenshot of a primitive's current value. If the captured binding changes, later calls observe its current value. This is useful for a counter and surprising when someone expects a historical snapshot. To capture a stable configuration, use a binding you do not reassign or deliberately copy the required primitive value. The lifetime of the environment follows reachable functions, not just the time spent executing the factory. When debugging, record which factory call produced a function and which calls have already modified its state."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function makeCounter() {\n  let count = 0;\n  return function next() { count += 1; return count; };\n}\nconst a = makeCounter();\nconst b = makeCounter();\n// a() -> 1, a() -> 2, b() -> 1"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Calling a factory again creates a fresh environment. Assigning const alias = a does not create a new environment; alias and a call the same closure and share its state."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: predict a(), alias(), and b() after setting alias = a. Draw one count box for each factory invocation. Explain how a configured multiplier closure could remain predictable without changing captured state."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_6f5f1c588282f7959638230f",
+              "type": "MCQ",
+              "prompt": "Why does b() return 1 after a() has returned 1 and 2?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "closures-binding-lifetime"
+              ],
+              "payload": {
+                "choices": [
+                  "Each makeCounter call created a separate count binding.",
+                  "Every call resets all counters globally.",
+                  "b automatically copies a’s last result.",
+                  "Closures cannot preserve numbers."
+                ],
+                "answer": "Each makeCounter call created a separate count binding.",
+                "explanation": "The two returned functions retain different environments created by distinct executions of the counter factory."
+              }
+            },
+            {
+              "id": "sf_a487a4d3c18176927d6394b1",
+              "type": "MCQ",
+              "prompt": "If alias = a, what state does alias use?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "closures-binding-lifetime"
+              ],
+              "payload": {
+                "choices": [
+                  "A new count starting at zero.",
+                  "The same captured state used by a.",
+                  "The state used by b.",
+                  "No state because aliases cannot close over bindings."
+                ],
+                "answer": "The same captured state used by a.",
+                "explanation": "Copying a function reference does not execute the factory again or duplicate its retained environment."
+              }
+            },
+            {
+              "id": "sf_40e9995300a688a2eb6909a8",
+              "type": "MCQ",
+              "prompt": "What does a closure retain access to?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "closures-binding-lifetime"
+              ],
+              "payload": {
+                "choices": [
+                  "Bindings from its lexical environment.",
+                  "Only a screenshot of values from the last call.",
+                  "All local variables of every caller.",
+                  "Only globally declared constants."
+                ],
+                "answer": "Bindings from its lexical environment.",
+                "explanation": "Closures preserve lexical access, and later reads can observe updated values of those retained bindings."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_675bee4ff7c7618ab4232d2d",
+          "title": "Pure computations and observable effects",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A pure function produces the same result for the same inputs and does not change observable state outside itself. Arithmetic helpers and transformations can often be written this way. A function that reads the current time, consumes randomness, changes a shared object, or writes to an external system has additional influences or effects. Those operations may be necessary, but keeping them at clear boundaries makes the rest of the program easier to reason about.\n\nThe worked example computes a discounted price from an explicit price and discount. It does not fetch a discount from a mutable global setting. That explicit dependency means the result can be explained using only the call. If a policy changes, callers pass a different discount; tests can supply exact values without configuring hidden state. Purity is therefore about the relationship between inputs, outputs, and effects, not about avoiding all local variables.\n\nLocal mutation can be compatible with a pure interface. Building a new local result object and filling it before returning does not affect a caller's existing objects. Mutating an object supplied by the caller does. Similarly, a function returning a freshly created object can be pure even though repeated calls produce different object identities, provided the returned data is equivalent under the intended observation. Be precise about what callers can observe. Separating calculation from effects also makes a failure easier to reproduce because a calculation can be replayed with recorded inputs."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function discountedPrice(price, discountFraction) {\n  const multiplier = 1 - discountFraction;\n  return price * multiplier;\n}\n// discountedPrice(80, 0.25) -> 60\n// The discount is an input, not a hidden global setting."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Pure does not mean “contains no assignments.” Updating a private accumulator is different from mutating caller-owned data or reading an unlisted changing dependency."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: identify the hidden inputs of a function that reads Date.now() and a global tax rate. Redesign its signature so the calculation can be replayed exactly with recorded values."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_e87c9cd221475c245657ca04",
+              "type": "MCQ",
+              "prompt": "Which change makes a calculation easier to replay deterministically?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "pure-functions-effects"
+              ],
+              "payload": {
+                "choices": [
+                  "Read a different global clock.",
+                  "Log the result without returning it.",
+                  "Pass the current time as an explicit input instead of reading it internally.",
+                  "Use randomness to vary test inputs inside the function."
+                ],
+                "answer": "Pass the current time as an explicit input instead of reading it internally.",
+                "explanation": "Explicit inputs allow a test or caller to reproduce the same conditions without depending on changing external state."
+              }
+            },
+            {
+              "id": "sf_f3b06e54692abc2dd5f1beb3",
+              "type": "MCQ",
+              "prompt": "Can a pure function use a local accumulator?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "pure-functions-effects"
+              ],
+              "payload": {
+                "choices": [
+                  "No, every assignment makes a function impure.",
+                  "Yes, if that local mutation has no externally observable side effect.",
+                  "Only if the accumulator is global.",
+                  "Only if the function returns undefined."
+                ],
+                "answer": "Yes, if that local mutation has no externally observable side effect.",
+                "explanation": "Purity concerns observable dependencies and effects, not whether implementation-local bindings change during a call."
+              }
+            },
+            {
+              "id": "sf_0baad6aa9b0789aadc4fa69e",
+              "type": "MCQ",
+              "prompt": "Why is reading a mutable global discount a hidden dependency?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "pure-functions-effects"
+              ],
+              "payload": {
+                "choices": [
+                  "Global values always have the wrong type.",
+                  "Reading a global necessarily deletes it.",
+                  "The same explicit arguments can produce different results when the global changes.",
+                  "Discounts cannot be represented as parameters."
+                ],
+                "answer": "The same explicit arguments can produce different results when the global changes.",
+                "explanation": "The function’s result depends on state not listed in its arguments, making the apparent contract incomplete."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_8eab17769c45c07aec8a4402",
+          "title": "Modeling state changes without mutation",
+          "order": 3,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A state transition takes a current state and an event, then calculates the next state. This model is useful even when a real application must eventually save the result. Separating the calculation from saving lets you test the rule without a database, interface, or clock. The transition can be a pure function: its result describes the proposed next state while the caller decides when and where to store it.\n\nThe inventory example accepts a nonnegative stock count and an integer change. Positive changes add stock, negative changes request removal, and a request that would make stock negative is rejected. The result includes both the next stock and whether the operation was accepted. On rejection, the original stock is retained. That choice is part of the business rule; clamping to zero would silently accept a different quantity and therefore implement a different rule.\n\nFor object-shaped state, return a new object instead of modifying the supplied state. The example preserves a label while replacing stock. A spread copy is shallow, so nested objects would still need deliberate handling if they changed. Pure transitions do not by themselves solve concurrent updates in a persistent system, but they make the local decision precise. Start by testing a transition in isolation, then test a sequence by feeding each result into the next call. Sequence tests reveal whether accepted and rejected events leave the correct state for later operations."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function applyChange(state, change) {\n  const proposed = state.stock + change;\n  if (proposed < 0) return { ...state, accepted: false };\n  return { ...state, stock: proposed, accepted: true };\n}\n// ({ label: 'pens', stock: 3 }, -4)\n// -> { label: 'pens', stock: 3, accepted: false }"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Rejecting an impossible removal differs from clamping the stock to zero. The former preserves the whole request as unperformed; the latter partially applies it without stating that policy."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: trace stock 5 through changes -2, -8, and +1 under the rejection rule. Explain why the rejected event must leave 3 available for the final event to produce 4."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is {stock, change}, with nonnegative integer stock and integer change. If stock + change is negative, return {stock: originalStock, accepted: false}; otherwise return {stock: stock + change, accepted: true}. Do not mutate input."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b1c43930d7471a49d0f13153",
+              "type": "MCQ",
+              "prompt": "Starting with stock 3, what should a change of -4 produce under the stated rule?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "pure-state-transitions"
+              ],
+              "payload": {
+                "choices": [
+                  "Stock 0 with accepted true.",
+                  "Stock -1 with accepted true.",
+                  "Stock 4 with accepted false.",
+                  "Stock 3 with accepted false."
+                ],
+                "answer": "Stock 3 with accepted false.",
+                "explanation": "The rule rejects the entire removal when the proposed stock is negative and preserves the previous count."
+              }
+            },
+            {
+              "id": "sf_6c8355ee2f7bde1ad76b2ac3",
+              "type": "MCQ",
+              "prompt": "Why return a new state object?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "pure-state-transitions"
+              ],
+              "payload": {
+                "choices": [
+                  "The caller can inspect the transition without losing or mutating the original state.",
+                  "A new object guarantees database concurrency safety.",
+                  "JavaScript forbids changing object properties.",
+                  "Object identity is the only meaningful result."
+                ],
+                "answer": "The caller can inspect the transition without losing or mutating the original state.",
+                "explanation": "Keeping the original state enables comparison and deterministic testing, though persistence and concurrency still require separate design."
+              }
+            },
+            {
+              "id": "sf_182aafa037cff9c06112d989",
+              "type": "MCQ",
+              "prompt": "How can a sequence of transitions be tested?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "pure-state-transitions"
+              ],
+              "payload": {
+                "choices": [
+                  "Always restart from the first state.",
+                  "Ignore rejected events without checking their result.",
+                  "Use each returned next state as the current state for the next event.",
+                  "Mutate all fixtures before calling the function."
+                ],
+                "answer": "Use each returned next state as the current state for the next event.",
+                "explanation": "Feeding results forward exercises the actual state progression, including the effect of preserving state on rejection."
+              }
+            },
+            {
+              "id": "sf_3086ca8e03686df13de1cba7",
+              "type": "CODE",
+              "prompt": "Input is {stock, change}, with nonnegative integer stock and integer change. If stock + change is negative, return {stock: originalStock, accepted: false}; otherwise return {stock: stock + change, accepted: true}. Do not mutate input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "pure-state-transitions"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { return { stock: Math.max(0, input.stock + input.change), accepted: true }; }",
+                "referenceSolution": "function solve(input) { const next = input.stock + input.change; return next < 0 ? {stock: input.stock, accepted: false} : {stock: next, accepted: true}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "add",
+                    "args": [
+                      {
+                        "stock": 3,
+                        "change": 4
+                      }
+                    ],
+                    "expected": {
+                      "stock": 7,
+                      "accepted": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "remove",
+                    "args": [
+                      {
+                        "stock": 5,
+                        "change": -2
+                      }
+                    ],
+                    "expected": {
+                      "stock": 3,
+                      "accepted": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "exact depletion",
+                    "args": [
+                      {
+                        "stock": 5,
+                        "change": -5
+                      }
+                    ],
+                    "expected": {
+                      "stock": 0,
+                      "accepted": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "reject",
+                    "args": [
+                      {
+                        "stock": 3,
+                        "change": -4
+                      }
+                    ],
+                    "expected": {
+                      "stock": 3,
+                      "accepted": false
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "zero change",
+                    "args": [
+                      {
+                        "stock": 0,
+                        "change": 0
+                      }
+                    ],
+                    "expected": {
+                      "stock": 0,
+                      "accepted": true
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "empty reject",
+                    "args": [
+                      {
+                        "stock": 0,
+                        "change": -1
+                      }
+                    ],
+                    "expected": {
+                      "stock": 0,
+                      "accepted": false
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Compute the proposed stock before choosing a result.",
+                  "A rejected transition returns the original count, not a clamped count."
+                ],
+                "walkthrough": "Calculate next once. A strict negative result selects the rejection object. Zero is valid and accepted. Constructing either result object leaves the supplied input intact.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_8171292a483c83d8eaa7f4a2",
+          "title": "Recursion, base cases, and shrinking inputs",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A recursive function solves a problem by calling itself on a smaller instance of the same problem. Three questions organize the reasoning: what case can be answered directly, how does the recursive call become smaller, and how is that smaller answer combined into the current answer? A base case without guaranteed progress is insufficient, just as a loop condition without progress can run forever.\n\nThe digit-sum example uses a nonnegative integer. Zero is a direct base case with sum zero. For a positive integer, n % 10 gives the last digit and Math.floor(n / 10) removes that digit. The recursive result sums the remaining digits, and the current call adds the removed digit. For 204, the nested problem is 20, then 2, then 0. Unwinding returns zero, two, two, and finally six. The zero digit still participates correctly by contributing zero.\n\nEach call has its own parameters and local state. Returning from the smallest call does not instantly finish all callers; each waiting caller still performs its addition. This is why drawing the call stack helps distinguish descent from unwinding. Recursion also consumes stack space in ordinary JavaScript execution, so deeply recursive inputs can fail even when the mathematical process terminates. The lab restricts numbers to a small safe domain. An iterative implementation is also valid for the same contract; choose the form that makes the structure easiest to reason about."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function digitSum(n) {\n  if (n === 0) return 0;\n  const last = n % 10;\n  const rest = Math.floor(n / 10);\n  return last + digitSum(rest);\n}\n// digitSum(204) = 4 + (0 + (2 + 0)) = 6"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "The recursive call must receive the smaller input. Calling digitSum(n) again inside digitSum(n) repeats the same problem and never reaches the base case for positive n."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: draw descent and unwinding for 501. Identify the progress measure and explain why integer truncation matters. Compare how a loop would store the partial sum instead of keeping pending additions on the stack."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an integer n from 0 through 999999999. Return the sum of its decimal digits as a number. Zero has digit sum 0. A recursive or iterative solution is acceptable."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_7630426922124a53ce934135",
+              "type": "MCQ",
+              "prompt": "What makes the digit-sum recursive call smaller for positive integers?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "recursive-decomposition"
+              ],
+              "payload": {
+                "choices": [
+                  "n % 10 always equals zero.",
+                  "Adding last reduces n.",
+                  "The return keyword automatically decreases parameters.",
+                  "Math.floor(n / 10) removes the last decimal digit."
+                ],
+                "answer": "Math.floor(n / 10) removes the last decimal digit.",
+                "explanation": "Integer division by ten reduces every positive integer toward zero and therefore reaches the direct base case."
+              }
+            },
+            {
+              "id": "sf_cade1e487d09513098e25802",
+              "type": "MCQ",
+              "prompt": "What remains for a caller after its recursive call returns?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "recursive-decomposition"
+              ],
+              "payload": {
+                "choices": [
+                  "It restarts all previous calls.",
+                  "It discards its own last digit.",
+                  "It adds its own last digit to the returned smaller result.",
+                  "It must return zero."
+                ],
+                "answer": "It adds its own last digit to the returned smaller result.",
+                "explanation": "Each waiting call keeps its own local digit and combines it during the unwinding phase."
+              }
+            },
+            {
+              "id": "sf_5c0d27b2713a88aef6934a8d",
+              "type": "MCQ",
+              "prompt": "Why can mathematically terminating recursion still fail for very deep inputs?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "recursive-decomposition"
+              ],
+              "payload": {
+                "choices": [
+                  "Base cases disable return values.",
+                  "Recursive calls cannot have local variables.",
+                  "The runtime call stack has finite capacity.",
+                  "Termination proofs require global variables."
+                ],
+                "answer": "The runtime call stack has finite capacity.",
+                "explanation": "Termination describes eventual progress, while resource limits can stop execution before that eventual result is reached."
+              }
+            },
+            {
+              "id": "sf_7776bd04a520ea5159cad7d8",
+              "type": "CODE",
+              "prompt": "Input is an integer n from 0 through 999999999. Return the sum of its decimal digits as a number. Zero has digit sum 0. A recursive or iterative solution is acceptable.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "recursive-decomposition"
+              ],
+              "payload": {
+                "starterCode": "function solve(n) { return n % 10; }",
+                "referenceSolution": "function solve(n) { if (n === 0) return 0; return (n % 10) + solve(Math.floor(n / 10)); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "zero",
+                    "args": [
+                      0
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "single",
+                    "args": [
+                      7
+                    ],
+                    "expected": 7,
+                    "hidden": false
+                  },
+                  {
+                    "name": "internal zero",
+                    "args": [
+                      204
+                    ],
+                    "expected": 6,
+                    "hidden": false
+                  },
+                  {
+                    "name": "trailing zeros",
+                    "args": [
+                      9000
+                    ],
+                    "expected": 9,
+                    "hidden": true
+                  },
+                  {
+                    "name": "repeated digits",
+                    "args": [
+                      999
+                    ],
+                    "expected": 27,
+                    "hidden": true
+                  },
+                  {
+                    "name": "mixed digits",
+                    "args": [
+                      123456789
+                    ],
+                    "expected": 45,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Separate the last digit using remainder by ten.",
+                  "Remove that digit with Math.floor(n / 10) and combine the smaller result."
+                ],
+                "walkthrough": "Zero supplies the base case. Each positive call contributes its final digit and recurses on the remaining prefix. The input bound keeps the recursion depth small and integer arithmetic exact.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_ceb57dbd94946a23828f9a26",
+          "title": "Representing absence and failure deliberately",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A function can fail to find a value without encountering a programming error. Searching a collection may legitimately find no match; parsing user input may discover invalid text. A contract should distinguish expected absence, rejected input, and unexpected failures. Otherwise callers may confuse a valid zero with failure or allow an undefined value to travel far from its source.\n\nOne approach is a tagged result object. The example returns {ok: true, value} for success and {ok: false, reason} for rejected input. The ok field tells callers which other field has meaning. This keeps a valid value of zero distinct from failure and provides a useful explanation. It also makes every branch explicit enough to test. The representation is a convention, so every caller must follow it consistently.\n\nExceptions are another mechanism and are useful when an operation cannot fulfill its contract and normal local handling is inappropriate. Throwing transfers control to a matching handler; it does not return an ordinary value. Do not catch every exception and replace it with null simply to keep the program moving. That can hide a programming defect as a normal missing result. Choose a result form based on what callers are expected to do. A predictable validation rejection often fits a tagged value, while an unexpected invariant violation should remain visible. The essential skill is preserving distinctions that matter, rather than memorizing one universal error-handling style."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function parseWhole(text) {\n  if (text.trim() === '') return { ok: false, reason: 'blank' };\n  const value = Number(text);\n  if (!Number.isInteger(value)) return { ok: false, reason: 'not-whole' };\n  return { ok: true, value };\n}\n// parseWhole('0') -> { ok: true, value: 0 }"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A truthiness check on result.value would reject the valid result zero. Check the explicit success tag before reading the successful value or the failure reason."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: design a result contract for finding a username that may not exist. State whether absence is expected and what callers should display. Explain why returning an empty string may be ambiguous if empty names are allowed."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_802f945f9f37565165b520f5",
+              "type": "MCQ",
+              "prompt": "Why include an ok tag in a result object?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "absence-error-results"
+              ],
+              "payload": {
+                "choices": [
+                  "It makes all possible exceptions disappear.",
+                  "It converts every result to a boolean.",
+                  "It guarantees the input was nonempty before the call.",
+                  "It identifies whether the value or the failure reason is meaningful."
+                ],
+                "answer": "It identifies whether the value or the failure reason is meaningful.",
+                "explanation": "The tag preserves the distinction between success and rejection, allowing callers to interpret the remaining fields correctly."
+              }
+            },
+            {
+              "id": "sf_237fb83c67015797772b92c1",
+              "type": "MCQ",
+              "prompt": "Why is if (result.value) unsuitable for detecting successful parsing of zero?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "absence-error-results"
+              ],
+              "payload": {
+                "choices": [
+                  "Zero cannot be represented by Number.",
+                  "Objects cannot contain zero.",
+                  "Zero is falsy even when it is a valid parsed value.",
+                  "The condition always throws for numbers."
+                ],
+                "answer": "Zero is falsy even when it is a valid parsed value.",
+                "explanation": "Truthiness describes boolean coercion, not the domain-specific success or failure of a parsing operation."
+              }
+            },
+            {
+              "id": "sf_aa906a5718f1ef437ca99fdc",
+              "type": "MCQ",
+              "prompt": "What is the risk of catching every exception and returning null?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "functions",
+                "scope",
+                "state",
+                "absence-error-results"
+              ],
+              "payload": {
+                "choices": [
+                  "null automatically rethrows every exception.",
+                  "The original function becomes mathematically pure.",
+                  "Unexpected defects may become indistinguishable from normal absence.",
+                  "Every caller receives the original error message."
+                ],
+                "answer": "Unexpected defects may become indistinguishable from normal absence.",
+                "explanation": "Collapsing all failures into one absence value can hide diagnostic information and allow broken assumptions to persist."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

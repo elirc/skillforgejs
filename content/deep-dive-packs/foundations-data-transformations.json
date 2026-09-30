@@ -1,0 +1,1531 @@
+{
+  "slug": "foundations-data-transformations",
+  "title": "Programming Foundations: Arrays, Objects, and Transformations",
+  "description": "Choose data shapes deliberately and build transformations whose order, ownership, and empty cases are explicit.",
+  "language": "javascript",
+  "difficulty": "BEGINNER",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "arrays",
+    "objects",
+    "data-transformations",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Distinguish ordered sequences, records, and keyed lookups.",
+    "Transform and aggregate data without mutating caller-owned structures.",
+    "Specify ordering, missing values, and identity rules for composed data operations."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 102,
+  "modules": [
+    {
+      "id": "sf_646184b7afcf49d161983954",
+      "title": "Data shapes and ownership",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_f581501ad5f0aa160403d32f",
+          "title": "Arrays as ordered sequences",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An array represents a sequence: each position has an index, and order is part of the data. The value at index zero is the first value, and an array of length n has ordinary element positions zero through n - 1. A value can occur more than once at different positions. Replacing a sequence with a set would remove that multiplicity and therefore change its meaning.\n\nThe example uses three readings in time order. Accessing readings[1] selects the middle observation, not the observation whose value equals one. Updating that position replaces one reading without changing the array's length. Appending with push adds a new final element and increases the length. These operations have different effects, so a function's contract should state whether it preserves order, preserves length, or changes either.\n\nFor this course, arrays are dense: every position from zero up to length has an element. JavaScript also permits holes and assignments beyond the current end, but those complicate iteration and are unnecessary for the contracts here. Reading an out-of-range index normally yields undefined, which can silently enter later arithmetic. Keep the valid index range explicit instead of assuming a failed read throws. When a task says “first,” “next,” or “previous,” ask which order defines those relationships. Stored order, numeric sort order, and chronological order are not automatically the same, even when a small example happens to align them."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const readings = [12, 9, 14];\nconst middle = readings[1]; // 9\nreadings[1] = 10;\nreadings.push(8);\n// readings -> [12, 10, 14, 8]\n// readings[4] -> undefined"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "An index is a position, not a value or a human counting label. The second element is at index one, and reading at length is already outside the ordinary valid range."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: write the indexes beside [6, 6, 2] and explain why the two sixes are distinct sequence entries. Describe what information would be lost if the sequence were replaced by a collection of unique values."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_ef091fc3753635099836ec6d",
+              "type": "MCQ",
+              "prompt": "In [12, 9, 14], what does index 1 identify?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "ordered-sequences"
+              ],
+              "payload": {
+                "choices": [
+                  "The value 12 in the first position.",
+                  "The value 9 in the second position.",
+                  "The value 1 wherever it appears.",
+                  "The array length."
+                ],
+                "answer": "The value 9 in the second position.",
+                "explanation": "Indexes are zero-based positions, so index one selects the second entry regardless of its stored value."
+              }
+            },
+            {
+              "id": "sf_3f44909e75341da0e93a1365",
+              "type": "MCQ",
+              "prompt": "What does push change when adding an element to a dense array?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "ordered-sequences"
+              ],
+              "payload": {
+                "choices": [
+                  "It replaces the first element.",
+                  "It sorts all existing elements.",
+                  "It removes duplicate values.",
+                  "It adds an element at the end and increases length."
+                ],
+                "answer": "It adds an element at the end and increases length.",
+                "explanation": "Appending preserves existing order and positions while extending the sequence by one final element."
+              }
+            },
+            {
+              "id": "sf_ae661f79adc237083b577b71",
+              "type": "MCQ",
+              "prompt": "Why can converting an array to unique values violate its contract?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "ordered-sequences"
+              ],
+              "payload": {
+                "choices": [
+                  "Repeated entries and their multiplicity may be meaningful.",
+                  "Arrays never contain duplicate numbers.",
+                  "Unique collections always preserve every index.",
+                  "All repeated values are necessarily mistakes."
+                ],
+                "answer": "Repeated entries and their multiplicity may be meaningful.",
+                "explanation": "A sequence can encode repeated events or quantities; removing duplicates changes that information even if values look redundant."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_b04b8f93a939cb8f5e9d891f",
+          "title": "Objects as records with named fields",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A record groups related facts under meaningful field names. An object such as {name: \"Mira\", score: 8} communicates more than a two-element array because callers do not need to remember which position means what. Use arrays for sequences of similar entries and records for facts with different roles. A collection can combine both shapes: an array of records is common when each ordered item has several attributes.\n\nDot access selects a literal property name, while bracket access evaluates an expression to obtain the key. In the example, student[field] uses the value of field, so it reads score. student.field would ask for a property literally named field. This distinction matters when the selected column comes from input or configuration. Reading a missing property generally returns undefined, which is different from a property explicitly containing null or zero.\n\nDestructuring introduces local bindings for selected fields; it does not make the entire object immutable or clone nested objects. A default in destructuring applies when the selected value is undefined, not whenever it is falsy. That behavior preserves valid zero scores. A good record contract states required fields, permitted value types, and the meaning of optional fields. Avoid carrying two fields for the same fact unless their relationship is enforced. For example, storing both total and its independently editable components can allow contradictions. Derive values when practical, or define which representation is authoritative."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const student = { name: 'Mira', score: 0 };\nconst field = 'score';\nconst chosen = student[field]; // 0\nconst { score = 10 } = student; // 0, not 10\nconst missing = student.level; // undefined"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "student[field] and student.field ask different questions. The brackets evaluate field; the dot uses the literal property name. A dynamic selector therefore belongs inside brackets."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: redesign [\"Mira\", 8, true] as a record with field names. Identify which fields are required. Explain why a default score should preserve zero and why a missing score may need a different policy."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_07054990409230aceb3b0498",
+              "type": "MCQ",
+              "prompt": "If field is \"score\", what does student[field] read?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "objects-as-records"
+              ],
+              "payload": {
+                "choices": [
+                  "The property literally named field.",
+                  "The first property in insertion order.",
+                  "Every numeric property.",
+                  "The property named score."
+                ],
+                "answer": "The property named score.",
+                "explanation": "Bracket notation evaluates the expression to determine the property key, unlike literal dot notation."
+              }
+            },
+            {
+              "id": "sf_a8691f6f246c51c9594e8c1a",
+              "type": "MCQ",
+              "prompt": "When does a destructuring default apply?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "objects-as-records"
+              ],
+              "payload": {
+                "choices": [
+                  "Whenever the selected value is falsy.",
+                  "Only when the object is empty.",
+                  "Whenever the property value is zero.",
+                  "When the selected property value is undefined."
+                ],
+                "answer": "When the selected property value is undefined.",
+                "explanation": "Destructuring defaults preserve null, false, zero, and empty strings; only undefined activates the default value."
+              }
+            },
+            {
+              "id": "sf_db7081272206cada7bbafa26",
+              "type": "MCQ",
+              "prompt": "Why use an object for a student’s name and score?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "objects-as-records"
+              ],
+              "payload": {
+                "choices": [
+                  "Named fields communicate the distinct meaning of each fact.",
+                  "Objects automatically validate all field types.",
+                  "An object cannot contain missing fields.",
+                  "Arrays cannot contain strings or numbers together."
+                ],
+                "answer": "Named fields communicate the distinct meaning of each fact.",
+                "explanation": "The advantage is semantic clarity; choosing an object does not automatically enforce validation or completeness."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_7b10f1c69545931e418dcb6b",
+          "title": "Aliasing, shallow copies, and nested updates",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Two bindings can refer to the same object. This relationship is called aliasing. Assigning const second = first copies the reference value, not the entire object graph. A property change made through second is visible through first because both names lead to the same object. The const keyword prevents rebinding either name, but it does not prevent property mutation through those names.\n\nA shallow copy creates a new outer container while reusing references to nested objects. In the example, spreading original copies its top-level fields into copy. Changing copy.name would not change original.name, because those are fields on different outer objects. Changing copy.address.city would change the shared address object, however. The copy boundary did not extend to that nested level. Draw separate outer boxes with arrows to one shared address box to make the relationship visible.\n\nFor an immutable update, copy every container along the path being changed. A new outer record plus a new address record lets you change the city while preserving the original nested data. You do not need to copy unrelated immutable branches simply to change one field, though callers must respect their ownership. Deep copying every object is not a substitute for understanding the contract: some values have special behavior or identity, and indiscriminate copying can be expensive. First identify which objects are shared, which are owned locally, and which path the operation needs to update."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const original = { name: 'Mira', address: { city: 'Oslo' } };\nconst shallow = { ...original };\n// shallow.address === original.address -> true\nconst updated = {\n  ...original,\n  address: { ...original.address, city: 'Lima' },\n};\n// original.address.city remains 'Oslo'"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Spread syntax copies one container level. It does not recursively clone nested objects. A new outer identity therefore does not prove that every nested value is independently owned."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: draw the object graph before and after each spread. Predict what happens if shallow.address.city is assigned \"Lima\". Then explain which two containers must be new to preserve the original city."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_11beab76ad896aded8834466",
+              "type": "MCQ",
+              "prompt": "After const b = a for an object a, what does b hold?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "aliasing-and-copies"
+              ],
+              "payload": {
+                "choices": [
+                  "A deep independent copy.",
+                  "A frozen version of a.",
+                  "A reference to the same object.",
+                  "Only the first property value."
+                ],
+                "answer": "A reference to the same object.",
+                "explanation": "Assignment copies the reference value, so both bindings reach the same object and observe its property mutations."
+              }
+            },
+            {
+              "id": "sf_cd57978736ae6d7a3636fca8",
+              "type": "MCQ",
+              "prompt": "What does { ...original } copy in the example?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "aliasing-and-copies"
+              ],
+              "payload": {
+                "choices": [
+                  "Every nested object recursively.",
+                  "Only the address record.",
+                  "The outer record, while reusing the nested address reference.",
+                  "Nothing, because const objects cannot be copied."
+                ],
+                "answer": "The outer record, while reusing the nested address reference.",
+                "explanation": "Object spread creates a shallow outer copy; nested object references are copied as values without recursive cloning."
+              }
+            },
+            {
+              "id": "sf_5c220a5ac9645284b92106fb",
+              "type": "MCQ",
+              "prompt": "How can city be updated while preserving the original nested address?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "aliasing-and-copies"
+              ],
+              "payload": {
+                "choices": [
+                  "Change original.address.city before copying.",
+                  "Only rename the outer binding.",
+                  "Create a new outer object and a new address object along the changed path.",
+                  "Use const for the shallow copy."
+                ],
+                "answer": "Create a new outer object and a new address object along the changed path.",
+                "explanation": "Copying each container on the modified path prevents the update from reaching a caller-owned shared object."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_be4a560fd69d28ecd918995b",
+          "title": "Mapping one item to one result",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Mapping transforms each input item into one output item while preserving positional correspondence. If the input contains four records, a standard map over a dense array produces four results. The callback receives each item and computes its replacement. This is a different operation from filtering, which decides whether an item is retained at all. Choosing the operation from the desired output shape makes the code easier to read.\n\nThe example projects assessment records into a simpler report. Each report contains the original name and a boolean passed value derived from score. Constructing a new record inside the callback avoids changing the input record. The order of reports matches the order of assessments, so a caller can relate each result to its original position. The transformation intentionally omits score because the output contract does not request it.\n\nA callback with braces needs an explicit return statement unless you use a concise expression arrow. Forgetting return can produce an array of undefined values while still executing every callback. Also remember that map creates a new outer array but does not automatically copy objects returned unchanged. If the callback returns the original item, input and output still share that item. Mapping is most predictable when the callback only computes its result. Mutating external totals inside a map callback mixes a one-to-one transformation with aggregation and hides an extra responsibility that deserves its own operation."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const assessments = [{ name: 'Mira', score: 7 }, { name: 'Noah', score: 4 }];\nconst reports = assessments.map(item => ({\n  name: item.name,\n  passed: item.score >= 5,\n}));\n// [{name:'Mira', passed:true}, {name:'Noah', passed:false}]"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A new array does not imply new nested records. Return newly constructed records when the transformation must avoid sharing mutable item objects with its input."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: predict the output length for an empty input and for three repeated names. Explain why duplicate names should remain separate entries here and why filter alone cannot produce the requested report shape."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an array of records {name: string, score: integer}. Return an equally ordered array of new records {name, passed}, where passed is true exactly when score >= 5. Preserve duplicates and do not mutate input."
+            },
+            {
+              "type": "prose",
+              "body": "Further reference: [MDN Array.map reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map). Use the reference to check language or assertion behavior, then explain the worked example in your own words before attempting the lab."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_f2a3556881d09d4a7489387a",
+              "type": "MCQ",
+              "prompt": "What length does map produce for a dense input array of length 4?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "mapping-one-to-one"
+              ],
+              "payload": {
+                "choices": [
+                  "4",
+                  "Only the number of truthy callback results.",
+                  "At most 3.",
+                  "Always 1."
+                ],
+                "answer": "4",
+                "explanation": "Mapping computes one output position per input position; truthiness does not determine whether a result is retained."
+              }
+            },
+            {
+              "id": "sf_8e1ec3683768a6fdaa5f1b24",
+              "type": "MCQ",
+              "prompt": "What happens if a block-bodied map callback never returns a value?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "mapping-one-to-one"
+              ],
+              "payload": {
+                "choices": [
+                  "The original items are automatically returned.",
+                  "Those positions are filtered out.",
+                  "Its output positions contain undefined.",
+                  "The entire map call always throws."
+                ],
+                "answer": "Its output positions contain undefined.",
+                "explanation": "A callback without an executed value-returning statement returns undefined, and map stores that result at its position."
+              }
+            },
+            {
+              "id": "sf_cd9009e18d94a603a3917092",
+              "type": "MCQ",
+              "prompt": "Why construct a new report object in the callback?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "mapping-one-to-one"
+              ],
+              "payload": {
+                "choices": [
+                  "It sorts reports alphabetically.",
+                  "The output has its own requested fields without mutating the input record.",
+                  "It guarantees unique names.",
+                  "It changes map into a filter."
+                ],
+                "answer": "The output has its own requested fields without mutating the input record.",
+                "explanation": "Constructing the result makes the projection explicit and avoids modifying caller-owned records during the transformation."
+              }
+            },
+            {
+              "id": "sf_6dc5358836b1c1e9e7aa14f2",
+              "type": "CODE",
+              "prompt": "Input is an array of records {name: string, score: integer}. Return an equally ordered array of new records {name, passed}, where passed is true exactly when score >= 5. Preserve duplicates and do not mutate input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "mapping-one-to-one"
+              ],
+              "payload": {
+                "starterCode": "function solve(records) { return records.map(item => ({name: item.name, passed: item.score > 5})); }",
+                "referenceSolution": "function solve(records) { return records.map(item => ({name: item.name, passed: item.score >= 5})); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      []
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "below",
+                    "args": [
+                      [
+                        {
+                          "name": "Mira",
+                          "score": 4
+                        }
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "name": "Mira",
+                        "passed": false
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "boundary",
+                    "args": [
+                      [
+                        {
+                          "name": "Noah",
+                          "score": 5
+                        }
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "name": "Noah",
+                        "passed": true
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "above",
+                    "args": [
+                      [
+                        {
+                          "name": "Jo",
+                          "score": 8
+                        }
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "name": "Jo",
+                        "passed": true
+                      }
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "mixed order",
+                    "args": [
+                      [
+                        {
+                          "name": "B",
+                          "score": 7
+                        },
+                        {
+                          "name": "A",
+                          "score": 2
+                        }
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "name": "B",
+                        "passed": true
+                      },
+                      {
+                        "name": "A",
+                        "passed": false
+                      }
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "duplicate names",
+                    "args": [
+                      [
+                        {
+                          "name": "A",
+                          "score": 0
+                        },
+                        {
+                          "name": "A",
+                          "score": 5
+                        }
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "name": "A",
+                        "passed": false
+                      },
+                      {
+                        "name": "A",
+                        "passed": true
+                      }
+                    ],
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Mapping retains one result for every input record.",
+                  "The passing threshold is inclusive, including a score of exactly five."
+                ],
+                "walkthrough": "Map each input record to a new object containing only name and passed. Compare score with >= 5 so the exact threshold succeeds. No sorting or deduplication is part of the contract.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_43f1edaf48b6017b60c01d62",
+          "title": "Filtering a subset without changing its order",
+          "order": 5,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Filtering selects the items that satisfy a predicate. A predicate is a function used as a yes-or-no test. For a dense input array, filter visits items in order and retains those whose predicate result is truthy. Retained items remain in their original relative order. Unlike map, filter does not replace each retained item with the predicate's return value; it keeps the original item.\n\nThe example keeps readings within an inclusive interval. Both boundaries matter: a reading equal to minimum or maximum belongs in the result. The conjunction requires both comparisons to succeed. Using OR would accept nearly every number when the bounds are ordered, because a number outside one side typically satisfies the other comparison. Write a few values below, inside, and above the interval to test the logical meaning before coding.\n\nFiltering produces a new outer array, but retained object entries remain references to the original objects. That is harmless when the result is treated as read-only, but later mutation through the filtered array can affect the source records. Filtering also preserves duplicates; two equal values that satisfy the predicate are two retained entries. An empty result is a normal outcome and should not automatically be treated as an error. Clarify whether the consumer wants all matches, the first match, or merely whether any match exists. Those questions have different result shapes and may justify different traversal strategies."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const readings = [2, 5, 8, 5, 11];\nconst minimum = 5;\nconst maximum = 8;\nconst selected = readings.filter(value => value >= minimum && value <= maximum);\n// selected -> [5, 8, 5]"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "filter keeps the original item when the predicate succeeds. It does not put true into the result, and it does not remove duplicates unless uniqueness is separately requested."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: test the interval predicate with minimum - 1, minimum, maximum, and maximum + 1. Explain why OR fails. Then describe the difference between filtering all matches and searching for one match."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is {values, minimum, maximum}, with an integer array and integer bounds satisfying minimum <= maximum. Return values inside the inclusive interval, preserving order and duplicates. Do not mutate input."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_696ba4210b08478177137ddf",
+              "type": "MCQ",
+              "prompt": "Which predicate selects an inclusive interval?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "filtering-subsets"
+              ],
+              "payload": {
+                "choices": [
+                  "value >= minimum && value <= maximum",
+                  "value >= minimum || value <= maximum",
+                  "value > minimum && value < maximum",
+                  "value === minimum && value === maximum"
+                ],
+                "answer": "value >= minimum && value <= maximum",
+                "explanation": "Both range constraints must hold, and inclusive comparison operators retain values exactly equal to either boundary."
+              }
+            },
+            {
+              "id": "sf_79c9eb2a7d7e2e909addcd0a",
+              "type": "MCQ",
+              "prompt": "What does filter preserve for retained entries?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "filtering-subsets"
+              ],
+              "payload": {
+                "choices": [
+                  "Their original relative order and repeated occurrences.",
+                  "Only one occurrence of each value.",
+                  "Ascending numeric order.",
+                  "Only the predicate’s boolean values."
+                ],
+                "answer": "Their original relative order and repeated occurrences.",
+                "explanation": "Filtering selects a subsequence; it neither sorts nor deduplicates and retains the original matching entries."
+              }
+            },
+            {
+              "id": "sf_7a6d243e2ed6b7548056a9b5",
+              "type": "MCQ",
+              "prompt": "If filtering records, are retained records automatically deep-copied?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "filtering-subsets"
+              ],
+              "payload": {
+                "choices": [
+                  "Yes, every nested object is copied.",
+                  "Only records with true properties are copied.",
+                  "filter converts every record to a string.",
+                  "No, the new array still contains references to the retained original records."
+                ],
+                "answer": "No, the new array still contains references to the retained original records.",
+                "explanation": "The outer result array is new, but filter retains each selected element value, including shared object references."
+              }
+            },
+            {
+              "id": "sf_7813ca9b9dab94e6c24599da",
+              "type": "CODE",
+              "prompt": "Input is {values, minimum, maximum}, with an integer array and integer bounds satisfying minimum <= maximum. Return values inside the inclusive interval, preserving order and duplicates. Do not mutate input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "filtering-subsets"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { return input.values.filter(v => v > input.minimum && v < input.maximum); }",
+                "referenceSolution": "function solve(input) { return input.values.filter(v => v >= input.minimum && v <= input.maximum); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "values": [],
+                        "minimum": 0,
+                        "maximum": 2
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "boundaries",
+                    "args": [
+                      {
+                        "values": [
+                          -1,
+                          0,
+                          2,
+                          3
+                        ],
+                        "minimum": 0,
+                        "maximum": 2
+                      }
+                    ],
+                    "expected": [
+                      0,
+                      2
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "ordered duplicates",
+                    "args": [
+                      {
+                        "values": [
+                          8,
+                          5,
+                          8,
+                          2
+                        ],
+                        "minimum": 5,
+                        "maximum": 8
+                      }
+                    ],
+                    "expected": [
+                      8,
+                      5,
+                      8
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "none",
+                    "args": [
+                      {
+                        "values": [
+                          1,
+                          9
+                        ],
+                        "minimum": 3,
+                        "maximum": 5
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": true
+                  },
+                  {
+                    "name": "equal bounds",
+                    "args": [
+                      {
+                        "values": [
+                          4,
+                          5,
+                          5,
+                          6
+                        ],
+                        "minimum": 5,
+                        "maximum": 5
+                      }
+                    ],
+                    "expected": [
+                      5,
+                      5
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "negative interval",
+                    "args": [
+                      {
+                        "values": [
+                          -2,
+                          -5,
+                          0,
+                          -3
+                        ],
+                        "minimum": -5,
+                        "maximum": -2
+                      }
+                    ],
+                    "expected": [
+                      -2,
+                      -5,
+                      -3
+                    ],
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "A value must satisfy both comparisons.",
+                  "Use inclusive operators and preserve the original traversal order."
+                ],
+                "walkthrough": "Apply a predicate with >= minimum and <= maximum joined by &&. Filter naturally returns an empty array for no matches and retains duplicates and original order.",
+                "language": "javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_e33cdc18cadc6eaa4f41cb42",
+      "title": "Aggregation, lookup, and transformation pipelines",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_4a4f14b3d002b11f6d95876d",
+          "title": "Aggregating with an explicit accumulator",
+          "order": 1,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Aggregation combines many inputs into a summary. A sum uses one numeric accumulator, but a useful summary may need several related facts. The example tracks count and total together. Before processing each item, those fields summarize the already processed prefix. Processing the next item increases count by one and adds its value to total. This invariant explains the algorithm more clearly than memorizing a reduce expression.\n\nAn initial accumulator defines the empty-input result. Here the empty sequence has count zero and total zero. Providing that initial state also keeps the accumulator's shape consistent from the first iteration. JavaScript reduce without an initial value uses an array element as its initial accumulator and fails on an empty array. That behavior is easy to overlook when all sample inputs contain multiple elements.\n\nYou can implement the same aggregation with reduce or a loop. Choose the version whose state transition is easiest for the team to inspect. A mutable accumulator created inside the function can preserve a pure interface because it does not modify input objects or shared state. If you return a new accumulator each iteration, consider the copying cost for growing containers. Finally, distinguish a total from an average. An average divides total by count and requires an explicit policy for count zero. Do not invent a result for the empty average merely because the empty total is well defined; they are different mathematical questions with different contracts."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function summarize(values) {\n  const summary = { count: 0, total: 0 };\n  for (const value of values) {\n    summary.count += 1;\n    summary.total += value;\n  }\n  return summary;\n}\n// [3, -1, 5] -> {count: 3, total: 7}"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "An empty sum is zero, but an empty average needs a separate domain decision. Dividing zero by zero does not create a useful average contract."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: write the accumulator after each item in [3, -1, 5]. Explain which fields are enough to compute an average later and state a deliberate absence policy for an empty average."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an array of integers. Return {count, total}, where count is its length and total is its sum. Empty input returns {count: 0, total: 0}. Do not mutate input."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_94407127452daf94f79639cc",
+              "type": "MCQ",
+              "prompt": "What initial accumulator matches a count-and-total summary?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "folds-accumulators"
+              ],
+              "payload": {
+                "choices": [
+                  "{ count: 1, total: 1 }",
+                  "The first element with no empty case.",
+                  "{ count: 0, total: undefined }",
+                  "{ count: 0, total: 0 }"
+                ],
+                "answer": "{ count: 0, total: 0 }",
+                "explanation": "Both fields summarize an empty processed prefix, so zero is the correct initial value for each."
+              }
+            },
+            {
+              "id": "sf_3dce5698f5a55364366d5ee0",
+              "type": "MCQ",
+              "prompt": "What is the main purpose of an explicit initial value in reduce?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "folds-accumulators"
+              ],
+              "payload": {
+                "choices": [
+                  "It defines the empty result and the accumulator shape from the start.",
+                  "It automatically sorts the input.",
+                  "It guarantees constant memory for every reducer.",
+                  "It makes every callback pure."
+                ],
+                "answer": "It defines the empty result and the accumulator shape from the start.",
+                "explanation": "Initialization establishes a valid starting state; purity and memory usage still depend on the callback implementation."
+              }
+            },
+            {
+              "id": "sf_742ba00e8353c573f4b18002",
+              "type": "MCQ",
+              "prompt": "Why does average require more policy than total for an empty array?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "folds-accumulators"
+              ],
+              "payload": {
+                "choices": [
+                  "The count is zero, so total divided by count has no ordinary numeric average.",
+                  "An empty total must always be one.",
+                  "Arrays cannot report their own length.",
+                  "Averages require input mutation."
+                ],
+                "answer": "The count is zero, so total divided by count has no ordinary numeric average.",
+                "explanation": "The additive identity defines an empty sum, but division by zero leaves an empty average without that natural result."
+              }
+            },
+            {
+              "id": "sf_7d2ac29087135c6b3bd69d8d",
+              "type": "CODE",
+              "prompt": "Input is an array of integers. Return {count, total}, where count is its length and total is its sum. Empty input returns {count: 0, total: 0}. Do not mutate input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "folds-accumulators"
+              ],
+              "payload": {
+                "starterCode": "function solve(values) { return {count: values.length, total: 0}; }",
+                "referenceSolution": "function solve(values) { const result = {count: 0, total: 0}; for (const value of values) { result.count += 1; result.total += value; } return result; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      []
+                    ],
+                    "expected": {
+                      "count": 0,
+                      "total": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "single",
+                    "args": [
+                      [
+                        8
+                      ]
+                    ],
+                    "expected": {
+                      "count": 1,
+                      "total": 8
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "mixed",
+                    "args": [
+                      [
+                        3,
+                        -1,
+                        5
+                      ]
+                    ],
+                    "expected": {
+                      "count": 3,
+                      "total": 7
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "negative",
+                    "args": [
+                      [
+                        -3,
+                        -2
+                      ]
+                    ],
+                    "expected": {
+                      "count": 2,
+                      "total": -5
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "zeros",
+                    "args": [
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "expected": {
+                      "count": 2,
+                      "total": 0
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "cancel",
+                    "args": [
+                      [
+                        9,
+                        -9,
+                        2,
+                        -2
+                      ]
+                    ],
+                    "expected": {
+                      "count": 4,
+                      "total": 0
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Track the number processed and the sum processed as separate fields.",
+                  "Initialize both fields to describe the empty prefix."
+                ],
+                "walkthrough": "Create a fresh accumulator with two zero fields. For each value, increment the count and add to the total. This returns the correct empty result without branching and never mutates the supplied array.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_cf4eaf03d9108100183d3364",
+          "title": "Choosing keyed lookup instead of positional search",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An array is useful when position and order matter. A keyed lookup is useful when the question is “which value belongs to this key?” JavaScript Map stores associations between keys and values. Calling set establishes an association, get retrieves it, and has asks whether the key is present. These operations express a different data model from repeatedly scanning a list for a matching field.\n\nThe example stores a score of zero for one identifier. A truthiness test on get would incorrectly treat that score as absent, so the code uses has to distinguish presence from value. The distinction also matters when undefined is intentionally stored as a value. A key should represent the identity the application needs, not a convenient display label that can collide. Two students may share a name while having distinct identifiers.\n\nBuilding a lookup requires a duplicate-key policy. Calling set again for an existing key replaces its associated value; it does not retain both records. Sometimes last-wins behavior is desired, but sometimes duplicates indicate an error or should be grouped. State the policy before using a Map as an index. Plain objects can also represent string-keyed records, yet inherited properties and key conversion introduce additional concerns for arbitrary external keys. A Map is a straightforward choice when the collection itself is a dynamic dictionary. Keep the structure's purpose visible so callers do not mistake overwritten values for complete historical data."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const scoreById = new Map();\nscoreById.set('s-17', 0);\nscoreById.set('s-18', 8);\nconst exists = scoreById.has('s-17'); // true\nconst score = scoreById.get('s-17'); // 0\nscoreById.set('s-18', 9); // replaces the score for this key"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A key’s presence is different from its value’s truthiness. Use an explicit presence operation when zero, false, an empty string, or undefined can be stored meaningfully."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: choose a key for records containing id and displayName, allowing repeated display names. State what should happen when two records have the same id. Explain why a lookup cannot silently decide that product rule for you."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_3a6591df200c94c5cca5ff9c",
+              "type": "MCQ",
+              "prompt": "How should presence be checked when a Map may store zero?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "keyed-lookups"
+              ],
+              "payload": {
+                "choices": [
+                  "Use Boolean(map.get(key)).",
+                  "Use map.has(key).",
+                  "Compare map.get(key) with true.",
+                  "Assume zero means no key."
+                ],
+                "answer": "Use map.has(key).",
+                "explanation": "has checks membership independently of the stored value, so valid falsy values do not appear absent."
+              }
+            },
+            {
+              "id": "sf_046594fbcbbfb1da8eea2b0a",
+              "type": "MCQ",
+              "prompt": "What does set do when a Map already contains the key?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "keyed-lookups"
+              ],
+              "payload": {
+                "choices": [
+                  "It creates a second identical key entry.",
+                  "It always throws an error.",
+                  "It sorts every key alphabetically.",
+                  "It replaces the value associated with that key."
+                ],
+                "answer": "It replaces the value associated with that key.",
+                "explanation": "A Map has one associated value per key, so duplicate insertion follows replacement rather than automatic grouping."
+              }
+            },
+            {
+              "id": "sf_2550c2ae7da04cacd150a21a",
+              "type": "MCQ",
+              "prompt": "Why is a stable id often better than a display name for indexing?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "keyed-lookups"
+              ],
+              "payload": {
+                "choices": [
+                  "Names cannot be used as strings.",
+                  "Ids automatically prevent all invalid records.",
+                  "Different records may share a display name while retaining distinct identities.",
+                  "Map accepts only numeric keys."
+                ],
+                "answer": "Different records may share a display name while retaining distinct identities.",
+                "explanation": "The key must match the intended uniqueness rule; human-facing labels may collide or change independently of identity."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_959bf18806e34f00d9e8612a",
+          "title": "Grouping by value while preserving first-seen order",
+          "order": 3,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Grouping reorganizes entries by a shared key, while counting records how many entries belong to each group. The contract must state both key equality and group order. In this lesson, inputs are strings, equal strings belong to the same group, and groups appear in the order their values are first encountered. That final requirement differs from sorting alphabetically and should be tested with an intentionally unsorted example.\n\nThe worked example processes red, blue, red. The first red creates a count of one. Blue creates its own group. The second red increases the existing count without moving red behind blue. JavaScript Map retains insertion order for keys, making it a useful accumulator for this contract. Converting its entries into records produces a plain array suitable for returning from a small function.\n\nKeep the grouping key separate from its displayed count. An empty string is still a valid key, and strings such as \"__proto__\" should behave as ordinary data rather than interact with an object's inherited properties. A Map avoids those plain-object key hazards for this exercise. Counting is local mutation of a new accumulator, so it need not mutate the input or any caller-owned record. An empty input yields no groups. Once the basic count is correct, related tasks can accumulate totals or full lists, but each extension changes the accumulator's meaning and its memory use. Derive the summary the consumer actually needs instead of retaining all source records by default."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const counts = new Map();\nfor (const value of ['red', 'blue', 'red']) {\n  counts.set(value, (counts.get(value) ?? 0) + 1);\n}\nconst groups = Array.from(counts, ([value, count]) => ({ value, count }));\n// [{value:'red', count:2}, {value:'blue', count:1}]"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Alphabetical order and first-seen order are different contracts. Sorting the groups at the end would violate this lesson’s contract even if every count remained correct."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: manually group [\"b\", \"a\", \"b\", \"c\", \"a\"]. Explain why updating b does not create a second b group. Consider how the output contract would change if complete lists rather than counts were required."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an array of strings, including possibly empty strings. Return [{value, count}, ...] with one record per distinct string, ordered by first occurrence. Count every occurrence and do not mutate input."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b502f4c0ec8fd8f92d15d3ea",
+              "type": "MCQ",
+              "prompt": "What group order follows from [\"b\", \"a\", \"b\"] under the contract?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "stable-frequency-groups"
+              ],
+              "payload": {
+                "choices": [
+                  "b followed by a.",
+                  "a followed by b.",
+                  "b followed by a followed by b.",
+                  "The order must change on every run."
+                ],
+                "answer": "b followed by a.",
+                "explanation": "Groups follow first appearance; later occurrences update an existing group instead of changing its position."
+              }
+            },
+            {
+              "id": "sf_b1005d4b686c76d0e6fa05f5",
+              "type": "MCQ",
+              "prompt": "Why is Map useful for arbitrary string group keys?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "stable-frequency-groups"
+              ],
+              "payload": {
+                "choices": [
+                  "It automatically converts all strings to numbers.",
+                  "Keys such as \"__proto__\" behave as ordinary keys without inherited-property collisions.",
+                  "It removes the need to count occurrences.",
+                  "It sorts keys on every insertion."
+                ],
+                "answer": "Keys such as \"__proto__\" behave as ordinary keys without inherited-property collisions.",
+                "explanation": "Map separates stored key associations from ordinary object prototype properties, avoiding special-name collisions in a dynamic dictionary."
+              }
+            },
+            {
+              "id": "sf_c3cf5396eac133766a2f0541",
+              "type": "MCQ",
+              "prompt": "What should grouping an empty sequence produce?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "stable-frequency-groups"
+              ],
+              "payload": {
+                "choices": [
+                  "One group with count zero and an invented key.",
+                  "null regardless of the contract.",
+                  "An empty array of groups.",
+                  "A group for every possible string."
+                ],
+                "answer": "An empty array of groups.",
+                "explanation": "No values were encountered, so the output contains no groups under the stated first-seen grouping contract."
+              }
+            },
+            {
+              "id": "sf_7bead957c6a98eae2a4e3a94",
+              "type": "CODE",
+              "prompt": "Input is an array of strings, including possibly empty strings. Return [{value, count}, ...] with one record per distinct string, ordered by first occurrence. Count every occurrence and do not mutate input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "stable-frequency-groups"
+              ],
+              "payload": {
+                "starterCode": "function solve(values) { return values.map(value => ({value, count: 1})); }",
+                "referenceSolution": "function solve(values) { const counts = new Map(); for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1); return Array.from(counts, ([value, count]) => ({value, count})); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      []
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "single",
+                    "args": [
+                      [
+                        "x"
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "value": "x",
+                        "count": 1
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "repeat",
+                    "args": [
+                      [
+                        "red",
+                        "blue",
+                        "red"
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "value": "red",
+                        "count": 2
+                      },
+                      {
+                        "value": "blue",
+                        "count": 1
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "first order",
+                    "args": [
+                      [
+                        "b",
+                        "a",
+                        "b",
+                        "c",
+                        "a"
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "value": "b",
+                        "count": 2
+                      },
+                      {
+                        "value": "a",
+                        "count": 2
+                      },
+                      {
+                        "value": "c",
+                        "count": 1
+                      }
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "empty string",
+                    "args": [
+                      [
+                        "",
+                        "x",
+                        ""
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "value": "",
+                        "count": 2
+                      },
+                      {
+                        "value": "x",
+                        "count": 1
+                      }
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "special key",
+                    "args": [
+                      [
+                        "__proto__",
+                        "constructor",
+                        "__proto__"
+                      ]
+                    ],
+                    "expected": [
+                      {
+                        "value": "__proto__",
+                        "count": 2
+                      },
+                      {
+                        "value": "constructor",
+                        "count": 1
+                      }
+                    ],
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "A Map can store the count associated with each complete string.",
+                  "Create a group on first occurrence and update only its count afterward."
+                ],
+                "walkthrough": "Traverse the strings once and increment a Map entry for each value. Missing entries begin at zero. Map iteration follows insertion order, so converting entries to records gives the requested first-seen ordering.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_7d383d80622f1179a618186c",
+          "title": "Sorting, comparators, and ownership",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Sorting changes order according to a comparison rule. JavaScript's array sort method mutates the array it is called on. If a function promises to preserve its input, copy the outer array before sorting it. That protects the sequence order, but it does not deep-copy object elements. A comparator should inspect elements without changing them, so shared records remain safe.\n\nThe default sort compares string representations, which can surprise a numeric caller: 10 comes before 2 in text order. For finite numbers, a comparator returning a - b expresses ascending numeric order. A negative result means a should precede b, a positive result means b should precede a, and zero means the two are equivalent under this ordering rule. Returning a boolean instead of a signed result fails to express all three relationships reliably.\n\nFor records, decide what should happen on ties. The example orders by score and then by identifier, making the secondary rule explicit. A useful comparator is consistent: comparing an item with itself gives equality, reversing two items reverses the sign, and the ordering does not form cycles. Do not read changing external state or use randomness inside a comparator. Even a short sort expression encodes a policy, and readers should be able to explain it. Before sorting, ask whether the consumer really needs sorted data; preserving original order may be essential for chronology, priority, or first-match behavior."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const values = [10, 2, 7];\nconst ordered = [...values].sort((a, b) => a - b);\n// ordered -> [2, 7, 10]; values remains [10, 2, 7]\nconst byScoreThenId = (a, b) => a.score - b.score || a.id - b.id;"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A boolean comparator such as (a, b) => a > b returns only zero or one. It never supplies a negative result, so it does not correctly encode a three-way ordering."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: compare 2 and 10 as strings and then as numbers. Trace the sign of a - b in both argument orders. Explain which container must be copied to preserve the original array order."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_3cb0e7e6f085e8e81e138ed1",
+              "type": "MCQ",
+              "prompt": "Why does [10, 2].sort() not guarantee ascending numeric order?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "sorting-and-comparators"
+              ],
+              "payload": {
+                "choices": [
+                  "sort always reverses numeric arrays.",
+                  "Numbers cannot be sorted in JavaScript.",
+                  "The default sort compares string representations.",
+                  "Arrays of length two cannot be compared."
+                ],
+                "answer": "The default sort compares string representations.",
+                "explanation": "Text ordering places the leading character 1 before 2; a numeric comparator expresses numeric magnitude instead."
+              }
+            },
+            {
+              "id": "sf_ac7b812040ea294af3f1fb3c",
+              "type": "MCQ",
+              "prompt": "What does a negative comparator result mean?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "sorting-and-comparators"
+              ],
+              "payload": {
+                "choices": [
+                  "The first argument should be removed.",
+                  "Both arguments must be negative numbers.",
+                  "The entire array is already sorted.",
+                  "The first argument should come before the second."
+                ],
+                "answer": "The first argument should come before the second.",
+                "explanation": "Comparator result signs describe relative order, not the numeric signs or validity of the compared elements."
+              }
+            },
+            {
+              "id": "sf_ba9d5e5c77654f733bfd8d0e",
+              "type": "MCQ",
+              "prompt": "Why use [...values].sort(...) in a nonmutating transformation?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "sorting-and-comparators"
+              ],
+              "payload": {
+                "choices": [
+                  "Spread recursively clones every element.",
+                  "sort otherwise refuses numeric comparators.",
+                  "sort mutates its receiver, so copying protects the original array order.",
+                  "The copy guarantees every key is unique."
+                ],
+                "answer": "sort mutates its receiver, so copying protects the original array order.",
+                "explanation": "The new outer array receives the reordering while the caller’s sequence remains intact; nested objects can still be shared."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_ff75faf7a088d7681d57813a",
+          "title": "Composing transformations without losing needed information",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A transformation pipeline connects stages such as filtering, mapping, and aggregation. Each stage has an input shape and an output shape. Write those shapes down before chaining methods. A field discarded by an early projection is unavailable to later stages unless it can be reconstructed. This is an information-flow issue, not simply a syntax issue.\n\nThe example selects active orders, computes their line totals, and adds those totals. Filtering occurs while the active field is still present. Mapping then projects each retained record into a number, because later aggregation needs only numeric totals. Reversing those stages would remove the active field before the predicate could use it. Likewise, filtering on unit price and filtering on line total are different business rules, even when a small sample produces the same selection.\n\nPure stages are easier to reorder only when their contracts permit it. Do not assume every map and filter commute. If a transformation changes the property tested by the filter, swapping the stages changes the answer. Empty arrays should pass through predictably: filtering and mapping keep them empty, and an aggregation with an explicit zero seed produces zero. Pipelines can improve clarity, but a long chain can hide intermediate meaning and make inspection difficult. Introduce named stages when they explain a business concept, and use a loop when several tightly related facts must be accumulated together. The best form makes the data's meaning visible at each boundary."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const orders = [\n  { active: true, quantity: 2, unitPrice: 5 },\n  { active: false, quantity: 3, unitPrice: 7 },\n];\nconst activeOrders = orders.filter(order => order.active);\nconst lineTotals = activeOrders.map(order => order.quantity * order.unitPrice);\nconst total = lineTotals.reduce((sum, value) => sum + value, 0); // 10"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Mapping records to numbers discards the other fields. A later filter cannot inspect active unless that information was deliberately preserved or used before the projection."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: annotate the type and meaning after each stage in the example. Explain how the pipeline must change to keep only active orders whose line total exceeds ten, and test a case with quantity greater than one."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_0185ec8f9deb29b76ea8b776",
+              "type": "MCQ",
+              "prompt": "Why filter active orders before mapping them to numeric totals?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "pipelines-and-information"
+              ],
+              "payload": {
+                "choices": [
+                  "filter can never accept numeric arrays.",
+                  "The active field is no longer present after projection to numbers.",
+                  "map automatically activates every order.",
+                  "reduce requires its original records."
+                ],
+                "answer": "The active field is no longer present after projection to numbers.",
+                "explanation": "Projection intentionally discards fields, so any rule requiring those fields must run while the information is available."
+              }
+            },
+            {
+              "id": "sf_0f2b21bbb68489f6aedacc71",
+              "type": "MCQ",
+              "prompt": "Can arbitrary map and filter stages always be swapped?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "pipelines-and-information"
+              ],
+              "payload": {
+                "choices": [
+                  "Yes, because both methods return arrays.",
+                  "Yes, whenever the array is nonempty.",
+                  "No, the map may change or remove information used by the predicate.",
+                  "No, because filter always sorts its result."
+                ],
+                "answer": "No, the map may change or remove information used by the predicate.",
+                "explanation": "Reordering is a semantic question about the transformation and predicate, not a consequence of their shared array interface."
+              }
+            },
+            {
+              "id": "sf_5d35aa9e60b143b7c3f973f1",
+              "type": "MCQ",
+              "prompt": "What does the example’s pipeline return for an empty orders array?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "arrays",
+                "objects",
+                "data-transformations",
+                "pipelines-and-information"
+              ],
+              "payload": {
+                "choices": [
+                  "undefined",
+                  "null",
+                  "0",
+                  "It throws because reduce has no seed."
+                ],
+                "answer": "0",
+                "explanation": "Empty filter and map results remain empty, and the explicit zero seed defines the aggregation’s empty result."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

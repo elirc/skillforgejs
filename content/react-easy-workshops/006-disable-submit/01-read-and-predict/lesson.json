@@ -1,0 +1,123 @@
+{
+  "id": "sf_7c1f3849538a0d6fcdd4d203",
+  "title": "Disable Submit: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace disableSubmit without running it and distinguish the contract from an implementation.\n\n**The contract.** A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function disableSubmit(form, saving) {\n    return saving || form.email.length === 0 || form.password.length === 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"email\":\"a@b.com\",\"password\":\"secret\"},false]` to the function's parameters. The required result is `false`.\n\nExample: disableSubmit({\"email\":\"a@b.com\",\"password\":\"secret\"}, false) produces false. The result must follow this precise rule: A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “disables while saving”: input [{\"email\":\"a@b.com\",\"password\":\"secret\"},true] produces true. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the disables while saving case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “disables while saving”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"||\"` with `\"&&\"`. OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Disable Submit in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_b093f4bbfa4542102f2340f7",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of disableSubmit({\"email\":\"a@b.com\",\"password\":\"secret\"}, false).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "derived-state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "\"false\"",
+          "false",
+          "null"
+        ],
+        "explanation": "The enables valid idle forms case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: disableSubmit({\"email\":\"a@b.com\",\"password\":\"secret\"}, false) produces false. The result must follow this precise rule: A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_7b6fb4e3f437a7d982e2f522",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of disableSubmit({\"email\":\"a@b.com\",\"password\":\"secret\"}, true).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "derived-state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "\"true\"",
+          "true",
+          "null"
+        ],
+        "explanation": "The disables while saving case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: disableSubmit({\"email\":\"a@b.com\",\"password\":\"secret\"}, false) produces false. The result must follow this precise rule: A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_53bba684aaf1f2c5321ba8fc",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of disableSubmit({\"email\":\"a@b.com\",\"password\":\"\"}, false).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "derived-state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "true",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The disables missing password case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: disableSubmit({\"email\":\"a@b.com\",\"password\":\"secret\"}, false) produces false. The result must follow this precise rule: A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_c9027d55ee8f5cdedeb28ff5",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"||\"` to `\"&&\"`. For arguments `[{\"email\":\"a@b.com\",\"password\":\"\"},false]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "forms",
+        "derived-state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "false",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The edited code returns false, while the contract requires true. OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+      }
+    }
+  ]
+}

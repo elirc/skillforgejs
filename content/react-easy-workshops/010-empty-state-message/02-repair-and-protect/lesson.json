@@ -1,0 +1,101 @@
+{
+  "id": "sf_773a95fe2a1d60605a77f601",
+  "title": "Empty State Message: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_86289edaf11893811dd17974"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React list view needs empty-state copy. Write a helper that returns \"No results\" when count is 0 and an empty string when count is greater than 0."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function emptyStateMessage(count) {\n    return count === 0 ? \"\" : \"No results\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[0]`, the implementation returns `\"\"`. The contract requires `\"No results\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “hides empty state for results”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair emptyStateMessage to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_f220070914732a84c4b8ca31",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [0]; expected: \"No results\"",
+        "choices": [
+          "args: [0]; expected: \"\"",
+          "No cases; the implementation compiles",
+          "args: [0]; expected: \"No results\""
+        ],
+        "explanation": "For these arguments the original bug returns \"\", so expecting \"No results\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_2fdc93ad7cf7ef5091414ad8",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in emptyStateMessage?",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"count === 0 ? \\\"No results\\\" : \\\"\\\"\" to \"count === 0 ? \\\"\\\" : \\\"No results\\\"\" changes the required branch results",
+        "choices": [
+          "The change from \"count === 0 ? \\\"No results\\\" : \\\"\\\"\" to \"count === 0 ? \\\"\\\" : \\\"No results\\\"\" changes the required branch results",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_e249be2400a057fde9b8cc44",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair emptyStateMessage to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "empty-states",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [0] with expected \"No results\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"count === 0 ? \\\"No results\\\" : \\\"\\\"\" in place of \"count === 0 ? \\\"\\\" : \\\"No results\\\"\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [0] must produce \"No results\"; the original returned \"\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

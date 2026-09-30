@@ -1,0 +1,102 @@
+{
+  "id": "sf_29fd9599372ea228f11f6eb1",
+  "title": "Pair Sums to Target: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_4b50cef157600344055b6c60"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A checkout system wants to know whether two distinct coupons can exactly match a target discount. Write a function that returns true if any two different array positions add up to the target, otherwise false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function pairSum(numbers, target) {\n    const seen = new Set();\n    for (const value of numbers) {\n        if (seen.has(target + value))\n            return true;\n        seen.add(value);\n    }\n    return false;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[2,7,11],9]`, the implementation returns `false`. The contract requires `true`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nSubtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** As you visit a value, search for target minus that value among earlier values. Store earlier values so one position is never used twice.\n\nTempting mistake: Checking after inserting the current item can accidentally pair an item with itself.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. A hash lookup approach has expected O(n) time and O(n) space; checking all pairs costs O(n²).\n\nRegression check: preserve the contract illustrated by “reports no pair”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair pairSum to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7b8dd727aadef6de49d3f3e9",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "search",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[2,7,11],9]; expected: true",
+        "choices": [
+          "args: [[2,7,11],9]; expected: false",
+          "args: [[1,2,3],7]; expected: false",
+          "No cases; the implementation compiles",
+          "args: [[2,7,11],9]; expected: true"
+        ],
+        "explanation": "For these arguments the original bug returns false, so expecting true catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_d6258724ec34d26c2de75ce4",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in pairSum?",
+      "conceptTags": [
+        "arrays",
+        "search",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"-\" to \"+\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"-\" to \"+\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+      }
+    },
+    {
+      "id": "sf_05836914a60d15732d6009c4",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair pairSum to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "search",
+        "sets",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect.",
+        "Use args [[2,7,11],9] with expected true to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"-\" in place of \"+\". Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect.\n\nThe fixture [[2,7,11],9] must produce true; the original returned false. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

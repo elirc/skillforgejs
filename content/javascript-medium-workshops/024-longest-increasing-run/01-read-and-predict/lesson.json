@@ -1,0 +1,119 @@
+{
+  "id": "sf_9a62c967442b0c863e71d448",
+  "title": "Longest Increasing Run: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace longestIncreasingRun without running it and distinguish the contract from an implementation.\n\n**The contract.** A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function longestIncreasingRun(numbers) {\n    if (numbers.length === 0)\n        return 0;\n    let best = 1;\n    let current = 1;\n    for (let index = 1; index < numbers.length; index += 1) {\n        current = numbers[index] > numbers[index - 1] ? current + 1 : 1;\n        if (current > best)\n            best = current;\n    }\n    return best;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3,1,2]]` to the function's parameters. The required result is `3`.\n\nExample: longestIncreasingRun([1,2,3,1,2]) produces 3. The result must follow this precise rule: A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “returns zero for empty arrays”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns zero for empty arrays case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “returns zero for empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"===\"` with `\"!==\"`. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Longest Increasing Run in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_00875aa6530e0901cf5931d1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of longestIncreasingRun([1,2,3,1,2]).",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "4",
+          "2",
+          "3",
+          "\"3\""
+        ],
+        "explanation": "The finds an increasing run case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: longestIncreasingRun([1,2,3,1,2]) produces 3. The result must follow this precise rule: A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_7b8a6985036623fbfe74183d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of longestIncreasingRun([]).",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "0",
+          "\"0\""
+        ],
+        "explanation": "The returns zero for empty arrays case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: longestIncreasingRun([1,2,3,1,2]) produces 3. The result must follow this precise rule: A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_e7a29dc005d3e8eebc644581",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of longestIncreasingRun([2,2,3,4]).",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "4",
+          "3",
+          "2",
+          "\"3\""
+        ],
+        "explanation": "The resets on equal values case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: longestIncreasingRun([1,2,3,1,2]) produces 3. The result must follow this precise rule: A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_5cc33db965fc3e002ef4fda5",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"===\"` to `\"!==\"`. For arguments `[[1,2,3,1,2]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "3",
+          "0",
+          "1",
+          "-1"
+        ],
+        "explanation": "The edited code returns 0, while the contract requires 3. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    }
+  ]
+}

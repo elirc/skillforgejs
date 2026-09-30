@@ -1,0 +1,119 @@
+{
+  "id": "sf_b0fb74b70baf2972b4bdfc30",
+  "title": "Title Case a Sentence: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace titleCase without running it and distinguish the contract from an implementation.\n\n**The contract.** A publishing tool formats simple headlines. Write a function that returns the sentence with the first letter of each space-separated word capitalized and the rest of each word left unchanged."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function titleCase(sentence) {\n    return sentence\n        .split(\" \")\n        .map((word) => (word === \"\" ? word : word[0].toUpperCase() + word.slice(1)))\n        .join(\" \");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"hello world\"]` to the function's parameters. The required result is `\"Hello World\"`.\n\nExample: titleCase(\"hello world\") produces \"Hello World\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “handles a longer sentence”: input [\"the lazy brown dog\"] produces \"The Lazy Brown Dog\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nThe reference uses split, map, slice, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles a longer sentence”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"word === \\\"\\\" ? word : word[0].toUpperCase() + word.slice(1)\"` with `\"word === \\\"\\\" ? word[0].toUpperCase() + word.slice(1) : word\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Title Case a Sentence in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d2657dc0b5775c4c6d6d31cb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of titleCase(\"hello world\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Hello World\"",
+        "choices": [
+          "\"HELLO WORLD\"",
+          "\"hello world\"",
+          "\"Hello World\"",
+          "\"Hello World \""
+        ],
+        "explanation": "The capitalizes each word case returns \"Hello World\". Follow the implementation with these arguments, preserving types and collection order. Example: titleCase(\"hello world\") produces \"Hello World\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_e4dd7dcdd7e6bb803c3d57b1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of titleCase(\"the lazy brown dog\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"The Lazy Brown Dog\"",
+        "choices": [
+          "\"The Lazy Brown Dog\"",
+          "\"THE LAZY BROWN DOG\"",
+          "\"the lazy brown dog\"",
+          "\"The Lazy Brown Dog \""
+        ],
+        "explanation": "The handles a longer sentence case returns \"The Lazy Brown Dog\". Follow the implementation with these arguments, preserving types and collection order. Example: titleCase(\"hello world\") produces \"Hello World\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_03a894ea7c4f76253d609d12",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of titleCase(\"forge\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Forge\"",
+        "choices": [
+          "\"FORGE\"",
+          "\"Forge\"",
+          "\"forge\"",
+          "\"Forge \""
+        ],
+        "explanation": "The capitalizes a single word case returns \"Forge\". Follow the implementation with these arguments, preserving types and collection order. Example: titleCase(\"hello world\") produces \"Hello World\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_3c7323e59a7ab9c19a70f1b3",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"word === \\\"\\\" ? word : word[0].toUpperCase() + word.slice(1)\"` to `\"word === \\\"\\\" ? word[0].toUpperCase() + word.slice(1) : word\"`. For arguments `[\"hello world\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"hello world\"",
+        "choices": [
+          "\"Hello World\"",
+          "\"hello world\"",
+          "\"HELLO WORLD\"",
+          "\"hello world \""
+        ],
+        "explanation": "The edited code returns \"hello world\", while the contract requires \"Hello World\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

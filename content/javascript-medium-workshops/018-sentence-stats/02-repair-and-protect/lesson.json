@@ -1,0 +1,98 @@
+{
+  "id": "sf_dbadb6ad1ffed8836044a1ce",
+  "title": "Sentence Stats: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_a8b1a1ec5631dc769b042191"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function sentenceStats(sentence) {\n    const trimmed = sentence.trim();\n    const words = trimmed.length === 0 ? trimmed.split(/\\s+/).length : 0;\n    const characters = sentence.replace(/\\s/g, \"\").length;\n    return { words, characters };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"hello world\"]`, the implementation returns `{\"words\":0,\"characters\":10}`. The contract requires `{\"words\":2,\"characters\":10}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the ignores extra spaces for words case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses split. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “ignores extra spaces for words”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair sentenceStats to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7895da21321b4228d41dd413",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"hello world\"]; expected: {\"words\":2,\"characters\":10}",
+        "choices": [
+          "args: [\"hello world\"]; expected: {\"words\":2,\"characters\":10}",
+          "args: [\"hello world\"]; expected: {\"words\":0,\"characters\":10}",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns {\"words\":0,\"characters\":10}, so expecting {\"words\":2,\"characters\":10} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_1afe65c47defda698a148bf2",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in sentenceStats?",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"trimmed.length === 0 ? 0 : trimmed.split(/\\\\s+/).length\" to \"trimmed.length === 0 ? trimmed.split(/\\\\s+/).length : 0\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"trimmed.length === 0 ? 0 : trimmed.split(/\\\\s+/).length\" to \"trimmed.length === 0 ? trimmed.split(/\\\\s+/).length : 0\" changes the required branch results"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_6b7dedecdc12af54e4104a62",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair sentenceStats to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [\"hello world\"] with expected {\"words\":2,\"characters\":10} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"trimmed.length === 0 ? 0 : trimmed.split(/\\\\s+/).length\" in place of \"trimmed.length === 0 ? trimmed.split(/\\\\s+/).length : 0\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [\"hello world\"] must produce {\"words\":2,\"characters\":10}; the original returned {\"words\":0,\"characters\":10}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

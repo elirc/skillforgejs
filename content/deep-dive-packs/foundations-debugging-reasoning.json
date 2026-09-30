@@ -1,0 +1,1468 @@
+{
+  "slug": "foundations-debugging-reasoning",
+  "title": "Programming Foundations: Debugging, Testing, and Algorithm Reasoning",
+  "description": "Turn failures into evidence, design meaningful tests, and justify algorithms with invariants and cost models.",
+  "language": "javascript",
+  "difficulty": "INTERMEDIATE",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "debugging",
+    "testing",
+    "algorithms",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Reproduce and minimize failures before changing code.",
+    "Derive independent expected results and boundary-focused regression tests.",
+    "Explain loop invariants, binary-search progress, and input-dependent work."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 103,
+  "modules": [
+    {
+      "id": "sf_25082e9dcfa95906151ff1b8",
+      "title": "Debugging with evidence and useful tests",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_cd9223fba0fdd3d6fbfc5a20",
+          "title": "Reproducing and minimizing a failure",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Debugging begins by making a discrepancy observable: for a specific input and environment, what did you expect, and what actually happened? A report such as “sometimes the total is wrong” is a starting point, not a reproducible case. Record the smallest input you know still fails, the exact output, and the expected output with a reason. Keep the failing case available while investigating so a later change can be checked against the same evidence.\n\nThe example totals line items but accidentally overwrites the accumulator. A single-item input passes, while two nonzero items expose the problem. Reducing a large failing order to two items removes unrelated details without removing the triggering behavior. Minimization should preserve the failure, not merely make the input small. An empty array would be smaller but would no longer demonstrate this particular defect.\n\nOnce the failure is stable, separate hypotheses from observations. “The second item overwrites the first contribution” is a hypothesis; the trace of total becoming five and then seven is an observation that supports it. Change one suspected cause at a time when possible. A broad rewrite may remove the symptom while leaving you unsure which assumption was wrong. After the fix, keep the minimized example as a regression test and add a nearby case that distinguishes the corrected rule from a special-case patch. Good debugging produces both a repair and a clearer explanation of the program."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function brokenTotal(items) {\n  let total = 0;\n  for (const item of items) total = item;\n  return total;\n}\n// [5] -> 5: passes accidentally\n// [5, 7] -> 7: expected 12\n// trace after each body: total 5, then 7"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A smaller input is useful only if it still reproduces the defect. Removing all but one item hides this overwrite bug and produces false confidence."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: write a bug report for the two-item failure with input, expected output, actual output, and one hypothesis. Explain why [0, 7] is a weaker regression case for this defect than [5, 7]."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_29776cad0e3a55f6a557adbf",
+              "type": "MCQ",
+              "prompt": "What must a minimized failing input preserve?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "reproduce-minimize"
+              ],
+              "payload": {
+                "choices": [
+                  "Every field from the original production record.",
+                  "The largest possible data volume.",
+                  "A passing result after simplification.",
+                  "The behavior that demonstrates the original defect."
+                ],
+                "answer": "The behavior that demonstrates the original defect.",
+                "explanation": "Minimization removes irrelevant detail while retaining the discrepancy, so the remaining case still supports investigation and regression testing."
+              }
+            },
+            {
+              "id": "sf_6740d52b8f5348c4e233737f",
+              "type": "MCQ",
+              "prompt": "Why does a single-item test miss the overwrite defect?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "reproduce-minimize"
+              ],
+              "payload": {
+                "choices": [
+                  "Single-item arrays never execute loops.",
+                  "The function automatically chooses a different algorithm.",
+                  "The expected sum must be zero.",
+                  "Assigning the only item produces the same result as summing it."
+                ],
+                "answer": "Assigning the only item produces the same result as summing it.",
+                "explanation": "The defective and correct computations coincide for one item, so that input does not distinguish their behavior."
+              }
+            },
+            {
+              "id": "sf_d8a1e1efe7dced1bd6a40852",
+              "type": "MCQ",
+              "prompt": "Which statement is an observation rather than a hypothesis?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "reproduce-minimize"
+              ],
+              "payload": {
+                "choices": [
+                  "The loop probably overwrites the accumulator.",
+                  "The runtime must have skipped an instruction.",
+                  "The data source might be corrupt.",
+                  "For [5, 7], the function returned 7 instead of the expected 12."
+                ],
+                "answer": "For [5, 7], the function returned 7 instead of the expected 12.",
+                "explanation": "An observation reports reproducible input and output; hypotheses propose explanations that require further evidence."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_affd47918b33dda7a6742c69",
+          "title": "Tracing the earliest divergence",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A failing final result tells you that something went wrong, but it may not reveal where. Compare expected and actual intermediate states to locate the earliest divergence. Start at the function boundary, verify the input shape, then follow the calculation through meaningful checkpoints. If the input is already wrong, debugging later arithmetic may waste effort. If the input is correct but one state transition differs, focus on that transition.\n\nThe example intends to accumulate prices. Its trace records the index, current value, and total after the update. A useful trace states what each number means; an unlabeled stream of values is harder to connect to the algorithm. Before running the code, predict the trace for a tiny input. Differences between your prediction and observation test your mental model and can expose incorrect assumptions about branch order or assignment.\n\nPrefer hypotheses that make distinct predictions. “Something is wrong with the loop” is too broad to guide a check. “The first element is skipped because indexing starts at one” predicts the first trace row and predicts that a single-element array returns the initial accumulator. That prediction gives you a discriminating experiment. Logging itself can sometimes change timing or clutter output, so use focused checkpoints and remove temporary noise after the cause is understood. For these synchronous exercises, deterministic traces are enough. The broader habit is to gather evidence that separates plausible causes instead of repeatedly editing until a symptom disappears."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const prices = [4, 9];\nlet total = 0;\nconst trace = [];\nfor (let i = 1; i < prices.length; i += 1) {\n  total += prices[i];\n  trace.push({ index: i, value: prices[i], total });\n}\n// [{index:1, value:9, total:9}]\n// Expected first processed index: 0"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A trace should reveal state meaning and order. Adding many unlabeled console logs can create more output without producing evidence that distinguishes your competing hypotheses."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: predict the trace for a one-element array under the defective loop. Then propose a separate experiment that distinguishes a skipped first element from an accumulator that resets on every iteration."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_0f56bdf416c7cb268cc858b0",
+              "type": "MCQ",
+              "prompt": "Why locate the earliest divergence rather than only inspecting the final result?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "hypotheses-and-traces"
+              ],
+              "payload": {
+                "choices": [
+                  "Later results never matter.",
+                  "It narrows the investigation to the first broken assumption or transition.",
+                  "The first line is always defective.",
+                  "It removes the need to reproduce the failure."
+                ],
+                "answer": "It narrows the investigation to the first broken assumption or transition.",
+                "explanation": "The earliest incorrect state identifies a smaller causal region, while downstream errors may merely follow from it."
+              }
+            },
+            {
+              "id": "sf_6683a66c4fd9202e1996f1ad",
+              "type": "MCQ",
+              "prompt": "What does a useful debugging hypothesis provide?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "hypotheses-and-traces"
+              ],
+              "payload": {
+                "choices": [
+                  "A vague statement that the code is broken.",
+                  "A guarantee that no test is needed.",
+                  "A prediction that can distinguish it from other explanations.",
+                  "A requirement to rewrite the entire module."
+                ],
+                "answer": "A prediction that can distinguish it from other explanations.",
+                "explanation": "A testable prediction guides an experiment whose result supports or weakens a specific explanation."
+              }
+            },
+            {
+              "id": "sf_836fb551fc5fd1c5ff111471",
+              "type": "MCQ",
+              "prompt": "What does starting at index 1 predict for a one-element array?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "hypotheses-and-traces"
+              ],
+              "payload": {
+                "choices": [
+                  "The only element is added twice.",
+                  "The body never runs, leaving the initial total unchanged.",
+                  "The loop automatically switches to index zero.",
+                  "The length becomes two."
+                ],
+                "answer": "The body never runs, leaving the initial total unchanged.",
+                "explanation": "The initial condition 1 < 1 is false, so the loop performs no state transition at all."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_e9a2df42fd9868807437be60",
+          "title": "Selecting tests by input partitions",
+          "order": 3,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A useful test suite covers different behaviors, not merely many inputs. Partition the input domain into categories that could exercise different logic: empty versus nonempty, negative versus nonnegative, exact threshold versus either side, and one match versus several. Choose examples that distinguish plausible incorrect implementations. Ten positive examples may all miss the same assumption about negative numbers.\n\nThe maximum problem illustrates this sharply. Initializing best to zero appears to work for arrays containing a positive number, but fails for an all-negative array. The value zero did not come from the input and is not a valid maximum when every supplied value is below it. A correct nonempty initialization can use the first element. Empty input then requires an explicit result policy, which this lesson sets to null.\n\nBoundary tests should be derived from the contract rather than from the implementation's current branches alone. If you read the code first and copy its assumptions, you may preserve the defect in your expected results. Write the expected maximum manually for a small sequence and explain why it is both a member of the input and at least as large as every member. Repeated maximum values test ties without requiring a unique winning position. A single negative element is a compact witness against the zero-initialization bug. Pair that witness with empty, mixed-sign, zero-only, and ordinary positive cases to cover distinct obligations."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function maximum(values) {\n  if (values.length === 0) return null;\n  let best = values[0];\n  for (let i = 1; i < values.length; i += 1) {\n    if (values[i] > best) best = values[i];\n  }\n  return best;\n}\n// [-8, -3, -5] -> -3"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Zero is not a neutral starting maximum for arbitrary numbers. It silently inserts a candidate that was never in the input and fails on all-negative data."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: identify the smallest fixture that rejects zero initialization. Then write one test each for absence, ties, mixed signs, and an exact zero maximum. Explain the separate obligation checked by each."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an array of finite integers. Return its largest value, or null when the array is empty. Do not mutate input. The largest value may be negative or zero."
+            },
+            {
+              "type": "prose",
+              "body": "Further reference: [Node.js assertion documentation](https://nodejs.org/api/assert.html). Use the reference to check language or assertion behavior, then explain the worked example in your own words before attempting the lab."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b0f9fe31fa2139af45ff5cd0",
+              "type": "MCQ",
+              "prompt": "Which fixture most directly exposes initializing maximum to zero?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "boundary-partitions"
+              ],
+              "payload": {
+                "choices": [
+                  "[4]",
+                  "[-4]",
+                  "[0, 4]",
+                  "[1, 2, 3]"
+                ],
+                "answer": "[-4]",
+                "explanation": "A single negative value has a negative maximum, so an invented zero candidate immediately produces an incorrect result."
+              }
+            },
+            {
+              "id": "sf_38345929c7eecb28bd7cf2e1",
+              "type": "MCQ",
+              "prompt": "Why handle the empty array before selecting values[0]?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "boundary-partitions"
+              ],
+              "payload": {
+                "choices": [
+                  "The first element does not exist, and the contract requires null for absence.",
+                  "Empty arrays cannot be passed to functions.",
+                  "values[0] would always equal zero.",
+                  "The maximum of every empty array is one."
+                ],
+                "answer": "The first element does not exist, and the contract requires null for absence.",
+                "explanation": "The empty case has no candidate element, so its output must follow the separately stated absence policy."
+              }
+            },
+            {
+              "id": "sf_bab6cf3d0ec16cc6d3cbd3e3",
+              "type": "MCQ",
+              "prompt": "What makes several tests meaningfully different?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "boundary-partitions"
+              ],
+              "payload": {
+                "choices": [
+                  "They use different variable names only.",
+                  "They exercise distinct contract obligations or distinguish different plausible defects.",
+                  "They repeat the same values in the same order.",
+                  "They are all larger than the previous test."
+                ],
+                "answer": "They exercise distinct contract obligations or distinguish different plausible defects.",
+                "explanation": "Test value comes from behavioral discrimination, not merely from fixture count, naming, or input size."
+              }
+            },
+            {
+              "id": "sf_3c04466a99d2f2c50fbac0db",
+              "type": "CODE",
+              "prompt": "Input is an array of finite integers. Return its largest value, or null when the array is empty. Do not mutate input. The largest value may be negative or zero.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "boundary-partitions"
+              ],
+              "payload": {
+                "starterCode": "function solve(values) { let best = 0; for (const value of values) if (value > best) best = value; return best; }",
+                "referenceSolution": "function solve(values) { if (values.length === 0) return null; let best = values[0]; for (let i = 1; i < values.length; i += 1) if (values[i] > best) best = values[i]; return best; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      []
+                    ],
+                    "expected": null,
+                    "hidden": false
+                  },
+                  {
+                    "name": "single negative",
+                    "args": [
+                      [
+                        -4
+                      ]
+                    ],
+                    "expected": -4,
+                    "hidden": false
+                  },
+                  {
+                    "name": "all negative",
+                    "args": [
+                      [
+                        -8,
+                        -3,
+                        -5
+                      ]
+                    ],
+                    "expected": -3,
+                    "hidden": false
+                  },
+                  {
+                    "name": "mixed",
+                    "args": [
+                      [
+                        -2,
+                        7,
+                        0,
+                        3
+                      ]
+                    ],
+                    "expected": 7,
+                    "hidden": true
+                  },
+                  {
+                    "name": "zero maximum",
+                    "args": [
+                      [
+                        -2,
+                        0,
+                        -1
+                      ]
+                    ],
+                    "expected": 0,
+                    "hidden": true
+                  },
+                  {
+                    "name": "ties",
+                    "args": [
+                      [
+                        5,
+                        1,
+                        5
+                      ]
+                    ],
+                    "expected": 5,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "An empty input has a separate result contract.",
+                  "For a nonempty array, initialize best from a real input element."
+                ],
+                "walkthrough": "Return null before reading the first element of an empty array. For a nonempty array, the first value is a valid initial candidate. Replace it only when a larger value is encountered.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_14f29f43e2f6c43757120337",
+          "title": "Expected results and independent test oracles",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A test compares observed behavior with an expected result. The rule that determines the expected result is often called an oracle. For small examples, manual reasoning is a strong oracle because it can be independent of the implementation. If a test computes its expected result by calling the same defective helper, agreement proves very little. The expected value must have a trustworthy reason of its own.\n\nThe example compares two integer sequences and reports the first index where they differ. When their shared prefix matches but their lengths differ, the first missing position is the mismatch. If the sequences are equal, the result is -1. These rules make a useful exercise in constructing expected outputs: [3, 8] and [3, 9] differ at index one, while [3] and [3, 8] also first differ at index one because one side is missing there.\n\nComparison itself has a contract. JavaScript === compares object identity, so two separately created arrays with the same contents are not equal under that operator. A data-oriented assertion needs to compare structure or compare relevant primitive fields. Node provides structural assertions, but the runnable exercise here requires no library. Be cautious when using serialization as a universal equality test: it has representation limitations and can collapse distinctions outside JSON-compatible data. Define the value domain first, choose a comparison that matches it, and keep expected fixtures independently authored. When a test fails, report the input, expected result, and actual result so the discrepancy can be reproduced."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const first = [3, 8];\nconst second = [3, 8];\n// first === second -> false: different array objects\n// Their integer contents are equal position by position.\n// [3, 8] versus [3, 9] -> first mismatch index 1\n// [3] versus [3, 8] -> first mismatch index 1"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "An expected value generated by the same algorithm as the actual value can reproduce the same bug. Use small manually reasoned fixtures or a simpler independently designed reference."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: calculate the mismatch index for [], [], then [], [0], then [1, 2], [1]. Explain why object identity is not the comparison you want when checking two independently built arrays of integers."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is {left, right}, each a dense array of integers. Return the first index where values differ or where only one array has an element. Return -1 when arrays have equal length and equal values throughout. Do not mutate input."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_eef2e70dade9c3b2637346d8",
+              "type": "MCQ",
+              "prompt": "Why is actual === expected insufficient for separate arrays with equal contents?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "independent-oracles"
+              ],
+              "payload": {
+                "choices": [
+                  "It compares array object identity rather than element-by-element contents.",
+                  "Arrays can never contain equal values.",
+                  "=== always converts arrays to strings.",
+                  "The operator mutates both arrays."
+                ],
+                "answer": "It compares array object identity rather than element-by-element contents.",
+                "explanation": "Two independently created arrays have distinct identities even when corresponding elements have exactly the same primitive values."
+              }
+            },
+            {
+              "id": "sf_4f8928b3ab64db9e7b664ffe",
+              "type": "MCQ",
+              "prompt": "What is the first mismatch index for [3] and [3, 8]?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "independent-oracles"
+              ],
+              "payload": {
+                "choices": [
+                  "0",
+                  "1",
+                  "-1",
+                  "2"
+                ],
+                "answer": "1",
+                "explanation": "Index zero matches, but index one exists only in the second sequence, so that is the earliest mismatch."
+              }
+            },
+            {
+              "id": "sf_467665fbab727104d8b0a3d6",
+              "type": "MCQ",
+              "prompt": "What makes a test oracle independent?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "independent-oracles"
+              ],
+              "payload": {
+                "choices": [
+                  "It is copied from the same function body.",
+                  "It never includes boundary cases.",
+                  "Its expected result is justified separately from the implementation being tested.",
+                  "It changes expectations whenever the implementation changes."
+                ],
+                "answer": "Its expected result is justified separately from the implementation being tested.",
+                "explanation": "Independent reasoning can reveal shared-assumption defects that arise when both actual and expected values use the same algorithm."
+              }
+            },
+            {
+              "id": "sf_9bca72ef720cf25a149c2e60",
+              "type": "CODE",
+              "prompt": "Input is {left, right}, each a dense array of integers. Return the first index where values differ or where only one array has an element. Return -1 when arrays have equal length and equal values throughout. Do not mutate input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "independent-oracles"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { for (let i = 0; i < Math.min(input.left.length, input.right.length); i += 1) if (input.left[i] !== input.right[i]) return i; return -1; }",
+                "referenceSolution": "function solve(input) { const limit = Math.max(input.left.length, input.right.length); for (let i = 0; i < limit; i += 1) if (input.left[i] !== input.right[i]) return i; return -1; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "both empty",
+                    "args": [
+                      {
+                        "left": [],
+                        "right": []
+                      }
+                    ],
+                    "expected": -1,
+                    "hidden": false
+                  },
+                  {
+                    "name": "equal",
+                    "args": [
+                      {
+                        "left": [
+                          3,
+                          8
+                        ],
+                        "right": [
+                          3,
+                          8
+                        ]
+                      }
+                    ],
+                    "expected": -1,
+                    "hidden": false
+                  },
+                  {
+                    "name": "value mismatch",
+                    "args": [
+                      {
+                        "left": [
+                          3,
+                          8
+                        ],
+                        "right": [
+                          3,
+                          9
+                        ]
+                      }
+                    ],
+                    "expected": 1,
+                    "hidden": false
+                  },
+                  {
+                    "name": "left shorter",
+                    "args": [
+                      {
+                        "left": [
+                          3
+                        ],
+                        "right": [
+                          3,
+                          8
+                        ]
+                      }
+                    ],
+                    "expected": 1,
+                    "hidden": true
+                  },
+                  {
+                    "name": "right shorter",
+                    "args": [
+                      {
+                        "left": [
+                          1,
+                          2
+                        ],
+                        "right": [
+                          1
+                        ]
+                      }
+                    ],
+                    "expected": 1,
+                    "hidden": true
+                  },
+                  {
+                    "name": "first mismatch",
+                    "args": [
+                      {
+                        "left": [
+                          2,
+                          3
+                        ],
+                        "right": [
+                          4,
+                          3
+                        ]
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": true
+                  },
+                  {
+                    "name": "one empty",
+                    "args": [
+                      {
+                        "left": [],
+                        "right": [
+                          0
+                        ]
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "A length difference can create a mismatch after the shared prefix.",
+                  "The dense integer contract lets an out-of-range undefined differ from every permitted element."
+                ],
+                "walkthrough": "Inspect indexes through the longer sequence. For a shared position, compare the integers. Past one array’s end, undefined differs from the other side’s integer, identifying the first missing position. Return -1 only after every position agrees.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_e00f96081e60c761bf7df176",
+          "title": "Regression tests that resist superficial fixes",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A regression test records a behavior that previously failed so the same mistake is easier to detect later. The test should state the intended rule, not merely freeze the current output. After fixing a defect, ask whether a deliberately wrong implementation could still pass. This thought experiment, sometimes formalized as mutation testing, reveals whether the suite distinguishes the important alternatives.\n\nThe example classifies a threshold inclusively. An interior success case such as twelve cannot distinguish >= 10 from > 10. The boundary case ten can. A below-boundary case nine also checks that the implementation is not simply returning true for every input. You do not need to generate hundreds of mutations to benefit from this reasoning. Consider a missing branch, a changed comparison, a skipped first element, an incorrect default, or a constant return value.\n\nKeep fixtures readable and explain why they exist. A test named “case 17” provides less guidance than one named “exact threshold is accepted.” Avoid overfitting a repair to the single reported input: if an implementation special-cases ten but rejects eleven, it satisfies one fixture while violating the general rule. Add a nearby case or a property that captures the intended interval. Also avoid tests that only mirror private implementation details. A valid refactor may change helper structure while preserving public behavior. The strongest regression suite protects observable contracts and meaningful side effects, giving maintainers freedom to improve the internals safely."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const fixtures = [\n  { name: 'below threshold', input: 9, expected: false },\n  { name: 'exact threshold', input: 10, expected: true },\n  { name: 'above threshold', input: 11, expected: true },\n];\n// Intended rule: input >= 10\n// Mutant input > 10 fails the exact-threshold fixture."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A passing regression test proves that one recorded case works. It does not by itself prove that the general rule is implemented, especially if a fix special-cases that input."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: propose a wrong implementation that passes only the above-threshold fixture. Then identify the smallest additional fixture that rejects it. Repeat for an implementation that always returns true."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_5a2f4b349cbeceb6b953b463",
+              "type": "MCQ",
+              "prompt": "Which fixture distinguishes >= 10 from > 10?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "regressions-and-mutations"
+              ],
+              "payload": {
+                "choices": [
+                  "Input 12.",
+                  "Input 10.",
+                  "Input 100.",
+                  "Input -5 only."
+                ],
+                "answer": "Input 10.",
+                "explanation": "Only the exact threshold has different truth values under inclusive and exclusive comparisons at that boundary."
+              }
+            },
+            {
+              "id": "sf_591d1d44a623ed7b2d3b6bee",
+              "type": "MCQ",
+              "prompt": "What does trying a deliberately wrong implementation reveal?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "regressions-and-mutations"
+              ],
+              "payload": {
+                "choices": [
+                  "Whether every possible defect is impossible.",
+                  "Whether source formatting is correct.",
+                  "Whether the tests detect that particular class of behavioral defect.",
+                  "Whether all tests should use random data."
+                ],
+                "answer": "Whether the tests detect that particular class of behavioral defect.",
+                "explanation": "A surviving mutation indicates a gap for that specific distinction, while a rejected mutation demonstrates targeted test sensitivity."
+              }
+            },
+            {
+              "id": "sf_97f2a6daa0c1ac7459cd0151",
+              "type": "MCQ",
+              "prompt": "Why prefer tests of public behavior over private helper structure?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "regressions-and-mutations"
+              ],
+              "payload": {
+                "choices": [
+                  "Internal refactoring can preserve the contract while changing the implementation shape.",
+                  "Private helpers can never contain bugs.",
+                  "Public behavior does not need expected results.",
+                  "Refactoring always changes the output."
+                ],
+                "answer": "Internal refactoring can preserve the contract while changing the implementation shape.",
+                "explanation": "Contract-focused tests protect what callers rely on without rejecting valid changes to internal organization or implementation strategy."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_045e62d665d1dcff1b3d61d8",
+      "title": "Invariants, complexity, and algorithm arguments",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_60c330f4e34fb792dd2bfefc",
+          "title": "Using an invariant to track a contiguous run",
+          "order": 1,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A loop invariant is a statement that remains true at a chosen point in every iteration. It connects local updates to the final result. To use one, establish it before the loop, show how one iteration preserves it, and explain what it implies when the loop ends. An invariant should describe the meaning of state, not merely repeat the variable assignments.\n\nThe worked example finds the length of the longest contiguous nondecreasing run. Contiguous means adjacent entries, and nondecreasing permits equal neighbors. Two counters have different meanings: current is the length of the run ending at the latest processed position, while best is the longest run seen anywhere in the processed prefix. If the next value is at least the previous value, extend current. Otherwise reset current to one, because the new value starts a fresh run. Then update best.\n\nFor [2, 2, 1, 3, 4], current takes values one, two, one, two, three, and best ends at three. The earlier length-two run is not lost when current resets because best records historical progress. Empty input has answer zero; a nonempty initialization sets both counters to one. Confusing current with best is a common defect: returning only the final run fails when the longest run occurs earlier. The invariant identifies exactly which information each variable must retain and therefore guides both the code and the tests."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function longestRun(values) {\n  if (values.length === 0) return 0;\n  let current = 1;\n  let best = 1;\n  for (let i = 1; i < values.length; i += 1) {\n    current = values[i] >= values[i - 1] ? current + 1 : 1;\n    best = Math.max(best, current);\n  }\n  return best;\n}"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A contiguous run cannot skip an intervening decrease. A subsequence problem may skip positions and is a different task with a different algorithm and contract."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: trace current and best for [1, 2, 3, 0]. Explain why returning current would be wrong. Then test equal neighbors and identify the comparison that implements nondecreasing rather than strictly increasing."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is a dense array of integers. Return the length of its longest contiguous nondecreasing run; equal neighboring values may extend a run. Return 0 for empty input. Do not mutate input."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_4f12b7fb7bfa58f366667dce",
+              "type": "MCQ",
+              "prompt": "What does current represent after processing position i?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "loop-invariants"
+              ],
+              "payload": {
+                "choices": [
+                  "The longest run anywhere in the entire input.",
+                  "The number of distinct values seen.",
+                  "The final array length.",
+                  "The length of the nondecreasing run ending at position i."
+                ],
+                "answer": "The length of the nondecreasing run ending at position i.",
+                "explanation": "current is local to the latest endpoint; best separately retains the maximum over all processed endpoints."
+              }
+            },
+            {
+              "id": "sf_cedc6545a661e03ca67d0716",
+              "type": "MCQ",
+              "prompt": "Why reset current to one after a decrease?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "loop-invariants"
+              ],
+              "payload": {
+                "choices": [
+                  "A decrease removes the element from the array.",
+                  "Every run must contain at least two items.",
+                  "The new element starts a fresh run containing itself.",
+                  "best must also reset to one."
+                ],
+                "answer": "The new element starts a fresh run containing itself.",
+                "explanation": "Contiguity prevents joining across the decrease, but the current element still forms a valid single-item run."
+              }
+            },
+            {
+              "id": "sf_00fa2b56f5560384c765c07d",
+              "type": "MCQ",
+              "prompt": "Which comparison allows equal neighbors in a nondecreasing run?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "loop-invariants"
+              ],
+              "payload": {
+                "choices": [
+                  "values[i] > values[i - 1]",
+                  "values[i] === values[i - 1] only",
+                  "values[i] >= values[i - 1]",
+                  "values[i] < values[i - 1]"
+                ],
+                "answer": "values[i] >= values[i - 1]",
+                "explanation": "Nondecreasing includes equality as well as increases; a strict greater-than check would break runs at equal neighbors."
+              }
+            },
+            {
+              "id": "sf_b8b9d96032f606bedacf736b",
+              "type": "CODE",
+              "prompt": "Input is a dense array of integers. Return the length of its longest contiguous nondecreasing run; equal neighboring values may extend a run. Return 0 for empty input. Do not mutate input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "loop-invariants"
+              ],
+              "payload": {
+                "starterCode": "function solve(values) { return values.length; }",
+                "referenceSolution": "function solve(values) { if (values.length === 0) return 0; let current = 1; let best = 1; for (let i = 1; i < values.length; i += 1) { current = values[i] >= values[i - 1] ? current + 1 : 1; best = Math.max(best, current); } return best; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      []
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "single",
+                    "args": [
+                      [
+                        4
+                      ]
+                    ],
+                    "expected": 1,
+                    "hidden": false
+                  },
+                  {
+                    "name": "increasing",
+                    "args": [
+                      [
+                        1,
+                        2,
+                        3
+                      ]
+                    ],
+                    "expected": 3,
+                    "hidden": false
+                  },
+                  {
+                    "name": "decreasing",
+                    "args": [
+                      [
+                        3,
+                        2,
+                        1
+                      ]
+                    ],
+                    "expected": 1,
+                    "hidden": true
+                  },
+                  {
+                    "name": "ties",
+                    "args": [
+                      [
+                        2,
+                        2,
+                        2
+                      ]
+                    ],
+                    "expected": 3,
+                    "hidden": true
+                  },
+                  {
+                    "name": "longest early",
+                    "args": [
+                      [
+                        1,
+                        2,
+                        3,
+                        0
+                      ]
+                    ],
+                    "expected": 3,
+                    "hidden": true
+                  },
+                  {
+                    "name": "longest late",
+                    "args": [
+                      [
+                        2,
+                        2,
+                        1,
+                        3,
+                        4
+                      ]
+                    ],
+                    "expected": 3,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Track the current run and the best run separately.",
+                  "A decrease starts a new run of length one; equality extends it."
+                ],
+                "walkthrough": "Handle empty input first. Initialize both counters to one for a nonempty input. Compare each value with its immediate predecessor, extend or restart current, then retain the largest current value in best.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_ad51b862db57b893c8e73031",
+          "title": "Reasoning about time and space growth",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Algorithmic complexity describes how resource use grows with input size under a stated cost model. It is not a stopwatch measurement. For a dense array of n numbers, a loop that inspects each element once performs work proportional to n, commonly described as linear time or O(n). Constant factors still matter in real programs, but growth reasoning helps compare approaches as the input becomes larger.\n\nThe example checks every unordered pair by letting j begin at i + 1. It performs n(n - 1) / 2 comparisons, so the work grows quadratically even though it avoids checking each pair twice. For four entries there are six comparisons; doubling to eight entries gives twenty-eight, not twelve. Count the iterations rather than assuming that any two loops imply quadratic work. Two separate full traversals cost about 2n and remain linear; nested bounds determine the actual multiplication.\n\nSpace complexity needs its own account. A few scalar counters use constant auxiliary space, while a result array containing n items uses space proportional to n. State whether you include the returned output or only temporary storage, because different conventions can otherwise sound contradictory. A faster method may use an index or set that consumes more memory. The appropriate choice depends on required behavior, input scale, and measured bottlenecks. Start with a correct, clear solution; use growth analysis to identify likely limits, then measure the real workload before optimizing details that may not matter."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function pairCount(values) {\n  let comparisons = 0;\n  for (let i = 0; i < values.length; i += 1) {\n    for (let j = i + 1; j < values.length; j += 1) comparisons += 1;\n  }\n  return comparisons;\n}\n// length 4 -> 6; length 8 -> 28"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Two loops in a function do not automatically mean quadratic time. Sequential traversals add their work; nested traversals require inspecting how often the inner body actually runs."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: count comparisons for lengths zero through five and recognize the pair formula. Compare two sequential n-step loops with one loop containing another n-step loop. State whether an output array is included in your space accounting."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_07c4e0262082a70a51d45543",
+              "type": "MCQ",
+              "prompt": "What is the growth class of two sequential full traversals of n items?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "cost-models"
+              ],
+              "payload": {
+                "choices": [
+                  "O(n squared).",
+                  "O(log n).",
+                  "O(1).",
+                  "O(n)."
+                ],
+                "answer": "O(n).",
+                "explanation": "The traversals add to roughly 2n operations, and constant factors do not change the linear growth class."
+              }
+            },
+            {
+              "id": "sf_076473dd2415fdab676252ea",
+              "type": "MCQ",
+              "prompt": "How many unordered pairs exist among four positions?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "cost-models"
+              ],
+              "payload": {
+                "choices": [
+                  "4",
+                  "8",
+                  "6",
+                  "16"
+                ],
+                "answer": "6",
+                "explanation": "The distinct pairs count is 4 times 3 divided by 2, avoiding self-pairs and reversed duplicates."
+              }
+            },
+            {
+              "id": "sf_796d371386e08761cb6145dd",
+              "type": "MCQ",
+              "prompt": "Why specify whether output storage counts in space complexity?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "cost-models"
+              ],
+              "payload": {
+                "choices": [
+                  "Space complexity never includes arrays.",
+                  "Output size always equals one.",
+                  "Time complexity automatically determines space complexity.",
+                  "Including or excluding a returned n-item array changes the reported space bound."
+                ],
+                "answer": "Including or excluding a returned n-item array changes the reported space bound.",
+                "explanation": "Auxiliary-space and total-space conventions answer different questions, so the accounting boundary must be explicit."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_1936f73aef02671572bf20bf",
+          "title": "Binary search with a shrinking candidate interval",
+          "order": 3,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Binary search uses sorted data to discard a large portion of the remaining candidates after each comparison. The difficult part is often the boundary contract, not computing the midpoint. This lesson asks for the lower-bound position: the first index whose value is at least a target, or the array length if every value is smaller. With duplicates, the first qualifying position matters.\n\nMaintain a half-open candidate interval [low, high). Positions before low are known to be too small, and positions at or after high are known to qualify, with array length serving as the legal end position. Initially low is zero and high is length. If the middle value is smaller than the target, the middle position and everything before it can be excluded, so set low to middle + 1. Otherwise the middle may be the first qualifying position, so keep it by setting high to middle.\n\nThe interval length strictly decreases until low equals high. That shared boundary is the answer. For [2, 4, 4, 7] and target 4, the algorithm must return one rather than the arbitrary matching index two. Returning immediately on equality would violate the lower-bound contract. Sortedness is a precondition: the comparison only permits discarding a region because all values in that region follow the order. An unsorted input can produce an incorrect answer without any runtime error, showing why preconditions are part of correctness rather than optional documentation."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function lowerBound(values, target) {\n  let low = 0;\n  let high = values.length;\n  while (low < high) {\n    const middle = low + Math.floor((high - low) / 2);\n    if (values[middle] < target) low = middle + 1;\n    else high = middle;\n  }\n  return low;\n}\n// lowerBound([2,4,4,7], 4) -> 1"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Returning at the first equality found gives an arbitrary matching position. Lower bound must continue toward the left boundary so duplicates return their first qualifying index."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: trace low, high, and middle for [2, 4, 4, 7] with target 4. Repeat with target 9 and with an empty array. Explain why both update branches strictly shrink the interval."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is {values, target}, with values a dense array of integers sorted in nondecreasing order and target an integer. Return the first index with values[index] >= target, or values.length if none exists. Do not mutate input. Implement binary search with a shrinking interval."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_8e1b3f66309c4d88006838eb",
+              "type": "MCQ",
+              "prompt": "What lower-bound index should [2, 4, 4, 7] return for target 4?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "binary-search-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "1",
+                  "2",
+                  "3",
+                  "-1"
+                ],
+                "answer": "1",
+                "explanation": "Lower bound means the first value at least the target, so the earlier duplicate at index one is required."
+              }
+            },
+            {
+              "id": "sf_7dc0d07e3439290cbdc6702d",
+              "type": "MCQ",
+              "prompt": "Why set low to middle + 1 when values[middle] < target?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "binary-search-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "The target must equal the next value.",
+                  "The middle position and every earlier candidate are too small.",
+                  "The array must be shortened by mutation.",
+                  "The middle position could still be the lower bound."
+                ],
+                "answer": "The middle position and every earlier candidate are too small.",
+                "explanation": "Sortedness proves that none of those excluded positions can satisfy the threshold, so keeping middle would be unnecessary."
+              }
+            },
+            {
+              "id": "sf_8927eb01f9b8e5179a254345",
+              "type": "MCQ",
+              "prompt": "What is the lower bound when every value is smaller than the target?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "binary-search-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "The array length.",
+                  "Always -1.",
+                  "The last valid index.",
+                  "Always zero."
+                ],
+                "answer": "The array length.",
+                "explanation": "The contract uses the end insertion position when no existing element qualifies, including the empty-array case."
+              }
+            },
+            {
+              "id": "sf_31839c3fa5dd7977b14fe971",
+              "type": "CODE",
+              "prompt": "Input is {values, target}, with values a dense array of integers sorted in nondecreasing order and target an integer. Return the first index with values[index] >= target, or values.length if none exists. Do not mutate input. Implement binary search with a shrinking interval.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "binary-search-boundaries"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { const index = input.values.indexOf(input.target); return index < 0 ? input.values.length : index; }",
+                "referenceSolution": "function solve(input) { let low = 0; let high = input.values.length; while (low < high) { const middle = low + Math.floor((high - low) / 2); if (input.values[middle] < input.target) low = middle + 1; else high = middle; } return low; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "values": [],
+                        "target": 4
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "duplicates",
+                    "args": [
+                      {
+                        "values": [
+                          2,
+                          4,
+                          4,
+                          7
+                        ],
+                        "target": 4
+                      }
+                    ],
+                    "expected": 1,
+                    "hidden": false
+                  },
+                  {
+                    "name": "below all",
+                    "args": [
+                      {
+                        "values": [
+                          2,
+                          4,
+                          7
+                        ],
+                        "target": 1
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "between",
+                    "args": [
+                      {
+                        "values": [
+                          2,
+                          4,
+                          7
+                        ],
+                        "target": 5
+                      }
+                    ],
+                    "expected": 2,
+                    "hidden": true
+                  },
+                  {
+                    "name": "above all",
+                    "args": [
+                      {
+                        "values": [
+                          2,
+                          4,
+                          7
+                        ],
+                        "target": 9
+                      }
+                    ],
+                    "expected": 3,
+                    "hidden": true
+                  },
+                  {
+                    "name": "negative",
+                    "args": [
+                      {
+                        "values": [
+                          -5,
+                          -2,
+                          -2,
+                          3
+                        ],
+                        "target": -3
+                      }
+                    ],
+                    "expected": 1,
+                    "hidden": true
+                  },
+                  {
+                    "name": "single equal",
+                    "args": [
+                      {
+                        "values": [
+                          6
+                        ],
+                        "target": 6
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Use [low, high) with high initially equal to length.",
+                  "Discard middle only when its value is too small; otherwise retain it as the upper boundary."
+                ],
+                "walkthrough": "Search a half-open candidate interval. Too-small midpoint values move low beyond that midpoint. Qualifying midpoint values move high to the midpoint. Both moves reduce the interval; when the boundaries meet, they identify the first qualifying or end position.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_b343ee03b2558958daad09d3",
+          "title": "Using a simple reference to check an optimized solution",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An optimized algorithm is easier to trust when a simpler independent method can check small cases. A brute-force reference may enumerate candidates directly, using more time but fewer clever assumptions. For a lower-bound query, a linear scan is a natural reference for binary search. Both implement the same contract, yet their different control flow makes it less likely that one boundary-update defect appears in both.\n\nThe example's scan returns the first qualifying index or the length. Its correctness follows directly from visiting indexes in increasing order and returning at the first success. The binary search from the previous lesson should agree with it for empty arrays, duplicates, gaps, and targets outside the data range. You can enumerate a modest set of short sorted arrays and targets rather than relying on nondeterministic random tests. Deterministic cases are easy to reproduce when a mismatch appears.\n\nAgreement is evidence, not a proof that both implementations match the real requirement. If both use the wrong threshold, they may agree while violating the contract. Keep a few manually calculated fixtures that anchor the semantics independently. Also avoid using the production helper inside the reference, since that recreates shared failure modes. A reference implementation belongs in tests or reasoning tools when its slower cost is unsuitable for the main workload. This technique is especially valuable during optimization: preserve the public contract, compare against the simple baseline, and separately confirm that the optimized structure actually improves the intended cost."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function linearLowerBound(values, target) {\n  for (let i = 0; i < values.length; i += 1) {\n    if (values[i] >= target) return i;\n  }\n  return values.length;\n}\n// Independent small-case oracle for a binary-search implementation."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Two implementations can agree on the same mistaken contract. Keep manually justified examples that establish what equality, duplicates, and absence are supposed to mean."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: propose six sorted arrays of length at most three that challenge lower-bound behavior. Choose targets below, equal to, between, and above values. Explain why the scan should not call a helper from the binary-search implementation."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_a1982044303c3ea5cd93061d",
+              "type": "MCQ",
+              "prompt": "Why use a linear scan to check binary search on small inputs?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "simple-reference-algorithms"
+              ],
+              "payload": {
+                "choices": [
+                  "It implements the same contract through simpler, different control flow.",
+                  "It guarantees both algorithms share every boundary update.",
+                  "It is always faster on every input size.",
+                  "It eliminates the need to specify sortedness."
+                ],
+                "answer": "It implements the same contract through simpler, different control flow.",
+                "explanation": "Independent control flow can expose optimized boundary defects while the small test size keeps the slower method practical."
+              }
+            },
+            {
+              "id": "sf_9ddd9bd247f66193ca8f9aba",
+              "type": "MCQ",
+              "prompt": "Does agreement between two implementations prove the specification is correct?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "simple-reference-algorithms"
+              ],
+              "payload": {
+                "choices": [
+                  "Yes, matching results prove every requirement.",
+                  "No, both can encode the same mistaken interpretation.",
+                  "Only if both functions have the same name.",
+                  "Yes, provided the arrays contain duplicates."
+                ],
+                "answer": "No, both can encode the same mistaken interpretation.",
+                "explanation": "Cross-checking implementations tests consistency, while manually reasoned fixtures and explicit requirements still establish the intended semantics."
+              }
+            },
+            {
+              "id": "sf_43c381f9eb3d6821c5a53359",
+              "type": "MCQ",
+              "prompt": "Why avoid calling production logic from the reference oracle?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "simple-reference-algorithms"
+              ],
+              "payload": {
+                "choices": [
+                  "Functions cannot call other functions in tests.",
+                  "Reference code must contain no loops.",
+                  "Shared code automatically makes tests nondeterministic.",
+                  "A shared defect can make actual and expected results wrong in the same way."
+                ],
+                "answer": "A shared defect can make actual and expected results wrong in the same way.",
+                "explanation": "The reference should supply independent evidence rather than reproduce the same internal computation being evaluated."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_185f4a1cf70a04c4df7abbb5",
+          "title": "Explaining a solution so another person can check it",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A useful solution explanation connects the contract, the algorithm's state, and the evidence. Start by stating what the function must return and which inputs it assumes. Then name the meaning of each important variable. Explain why each update preserves that meaning, why execution finishes, and how the final state implies the requested result. This structure is more informative than paraphrasing every line of code.\n\nThe example counts transitions between neighboring values. The state count means the number of unequal adjacent pairs in the processed prefix. Starting the index at one is correct here because each iteration compares the current element with its predecessor. That same starting index was a bug in the earlier summation example. Code patterns cannot be judged independently of their contract: a boundary choice is justified by what each iteration represents.\n\nTesting adds concrete evidence to the explanation. Empty and singleton sequences have no adjacent pair; repeated equal values produce zero transitions; alternating values produce one transition per neighbor pair. A test suite should make those obligations visible. Complexity can then be stated from the traversal: n - 1 comparisons for nonempty input and a few scalar variables. Finally, record limitations rather than hiding them. The example compares primitive integer values with strict inequality; comparing nested records would require a chosen equality rule. A clear explanation makes those assumptions inspectable so a reviewer can challenge the right question instead of guessing at the author's intent."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function countChanges(values) {\n  let count = 0;\n  for (let i = 1; i < values.length; i += 1) {\n    if (values[i] !== values[i - 1]) count += 1;\n  }\n  return count;\n}\n// [2, 2, 5, 5, 2] -> 2"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A loop starting at one is not inherently wrong. It is appropriate when each iteration represents a pair with a predecessor, and wrong when every element must be processed independently."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: explain countChanges without reading its code line by line. State its invariant, termination argument, empty result, and cost. Then identify which part of the contract must change before comparing nested object values."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d84d7dd026648e53573ff677",
+              "type": "MCQ",
+              "prompt": "Why does the adjacent-pair loop begin at index one?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "correctness-explanations"
+              ],
+              "payload": {
+                "choices": [
+                  "The first value is always invalid.",
+                  "JavaScript arrays start at index one.",
+                  "Index zero can never participate in a comparison.",
+                  "Each iteration needs a current value and its existing predecessor."
+                ],
+                "answer": "Each iteration needs a current value and its existing predecessor.",
+                "explanation": "The first pair consists of positions zero and one, so position one is the first valid current endpoint."
+              }
+            },
+            {
+              "id": "sf_b90e173cc1dcbd807e68fe34",
+              "type": "MCQ",
+              "prompt": "How many adjacent pairs are present in a nonempty sequence of length n?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "correctness-explanations"
+              ],
+              "payload": {
+                "choices": [
+                  "n - 1.",
+                  "n.",
+                  "n squared.",
+                  "Always two."
+                ],
+                "answer": "n - 1.",
+                "explanation": "Every position after the first contributes exactly one pair with its predecessor, giving one fewer pair than elements."
+              }
+            },
+            {
+              "id": "sf_99e0d32ac1c5f06709c2b21b",
+              "type": "MCQ",
+              "prompt": "What should a correctness explanation include beyond example outputs?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "debugging",
+                "testing",
+                "algorithms",
+                "correctness-explanations"
+              ],
+              "payload": {
+                "choices": [
+                  "Only a line-by-line restatement of syntax.",
+                  "Only the author’s confidence level.",
+                  "Only the number of helper functions.",
+                  "State meaning, preservation, termination, and the connection to the output contract."
+                ],
+                "answer": "State meaning, preservation, termination, and the connection to the output contract.",
+                "explanation": "Examples provide evidence, while an algorithm argument explains why its behavior follows for the entire stated input domain."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

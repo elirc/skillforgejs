@@ -1,0 +1,1305 @@
+{
+  "slug": "systems-design-foundations",
+  "title": "System Design: Requirements, Capacity, and Tradeoffs",
+  "description": "Turn ambiguous product requests into measurable contracts, defensible estimates, and architecture decisions with explicit failure assumptions.",
+  "language": "javascript",
+  "difficulty": "INTERMEDIATE",
+  "topicTags": [
+    "system-design",
+    "capacity-planning",
+    "architecture",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Translate user journeys into measurable design requirements.",
+    "Estimate throughput, storage, concurrency, and critical-path latency.",
+    "Choose boundaries and tradeoffs using explicit invariants and operational constraints."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 108,
+  "modules": [
+    {
+      "id": "sf_797d9b6ddabd77daf230f1fa",
+      "title": "Requirements and Quantitative Models",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_4f85bc2c5564b383bd7df378",
+          "title": "Start with journeys, invariants, and scope",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A system design begins with a user promise, not a database logo. Separate a capability, such as reserving a seat, from a quality target, such as completing most reservation attempts within a stated time. Then write invariants: conditions that must remain true across concurrent requests and retries. For a workshop with fifty seats, the useful invariant is that confirmed active reservations never exceed fifty. A fast page alone does not establish that property.\n\nAssume an organizer sells free workshop seats, users authenticate, and cancellation returns capacity immediately. The first design session should settle whether a user may hold multiple seats, whether temporary holds count toward capacity, and what happens when confirmation email fails. These answers determine transaction boundaries. If email delivery is optional to the booking transaction, commit the reservation and enqueue a notification separately; the interface must distinguish a confirmed seat from a delivered email.\n\nDefine the initial scale and exclusions. One city, ten thousand registered users, and no payment processing may justify one transactional database and an application service. Keep an explicit path for growth, but do not make global coordination a prerequisite for the first useful release. Record who owns each requirement and which uncertainty would change the architecture.\n\nA reviewable specification includes a journey, acceptance criteria, an invariant, a load envelope, and a failure response. It also names the evidence still missing. Prototype the uncertain constraint before expanding the diagram: concurrency around the last seat is more informative here than drawing ten hypothetical services."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "POST /workshops/42/reservations\nAuthenticate -> transaction: check capacity + create reservation -> commit\nCommit -> durable notification work -> email provider\nInvariant: active reservations <= 50; email failure does not release a seat."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: “Highly scalable” is not an acceptance criterion. It does not identify a workload, a threshold, or the behavior expected when that threshold is exceeded."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Write an invariant for a library book checkout. Explain whether sending an overdue notice belongs in the same transaction as checkout. Name one unanswered product question that changes your design."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b57899e353f79e64438eee9b",
+              "type": "MCQ",
+              "prompt": "Under the workshop assumptions, which operation belongs in the reservation correctness boundary?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "requirements-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "Sending email before checking capacity",
+                  "Checking capacity and creating the reservation atomically",
+                  "Refreshing every user dashboard",
+                  "Updating the marketing analytics warehouse"
+                ],
+                "answer": "Checking capacity and creating the reservation atomically",
+                "explanation": "The seat invariant concerns capacity and the reservation record; notification delivery is an independent outcome."
+              }
+            },
+            {
+              "id": "sf_ceac361dafec341fe1a2f226",
+              "type": "MCQ",
+              "prompt": "Which requirement is most actionable for capacity design?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "requirements-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "Be enterprise grade",
+                  "Support 200 reservation attempts per second during a stated launch window",
+                  "Use microservices",
+                  "Scale infinitely"
+                ],
+                "answer": "Support 200 reservation attempts per second during a stated launch window",
+                "explanation": "A concrete arrival rate and workload window can drive representative measurements and measurable acceptance tests."
+              }
+            },
+            {
+              "id": "sf_699a49e4e64d699fd1e421b3",
+              "type": "MCQ",
+              "prompt": "Email fails after the reservation commits. What does the stated product contract imply?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "requirements-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "Delete the reservation immediately",
+                  "Pretend the database commit failed",
+                  "Create another reservation when email retries",
+                  "Keep the reservation and retry notification separately"
+                ],
+                "answer": "Keep the reservation and retry notification separately",
+                "explanation": "The stated contract separates reservation confirmation from notification delivery, so email failure does not cancel the seat."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_7e2724e943e8ddd4e645e82c",
+          "title": "Define good events before choosing targets",
+          "order": 2,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A quality target is meaningful only after the measured event is defined. An availability indicator might count eligible requests that complete successfully, while a latency indicator counts eligible requests that finish below a threshold. A response can satisfy one indicator and fail the other. Specify the observation point: a server returning success does not prove that the browser received usable content.\n\nAssume a document viewer needs ninety-nine percent of eligible opens to produce a readable first page within two seconds over a rolling week. Define eligible opens as authenticated requests for existing documents, and decide how malformed requests and deliberate user cancellation are classified. Do not quietly remove overload rejections from the denominator; excluding user-visible failures can make an unhealthy service appear reliable. Record classification rules alongside dashboards so teams can reproduce the calculation.\n\nWork backward from the experience. Rendering, metadata lookup, object retrieval, and network transfer consume different parts of the time budget. A backend average of fifty milliseconds says little about slow large documents. Segment by document size and region while retaining a service-wide indicator; otherwise small files may hide an unusable large-file experience.\n\nTargets should inform decisions rather than serve as decorative numbers. If the allowed bad-event budget is being consumed rapidly, postponing a risky rollout may be more valuable than another feature. [Google SRE explains SLI specifications and implementations](https://sre.google/workbook/implementing-slos/). Our viewer target is an illustrative product decision, not a universal recommended percentage."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Eligible opens = 10,000; good opens under 2 seconds = 9,920\nGood-event ratio = 9,920 / 10,000 = 99.2%\nAt a 99% target, allowed bad opens = 100; observed bad opens = 80."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A service-level objective does not mean every request must finish before the threshold. It defines a measured proportion over an explicitly chosen window."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Classify a timeout, a nonexistent document, and an overloaded server response for this indicator. Then design a separate freshness indicator for a dashboard updated asynchronously."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_f3d783f88345d748014c0fe2",
+              "type": "MCQ",
+              "prompt": "A request returns valid content after three seconds. How does it count for the stated viewer SLI?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "slis-and-quality"
+              ],
+              "payload": {
+                "choices": [
+                  "It is automatically excluded",
+                  "It is good because the status is successful",
+                  "It is eligible but not good",
+                  "It counts twice"
+                ],
+                "answer": "It is eligible but not good",
+                "explanation": "The indicator requires readable content within two seconds, so this eligible request fails its good-event condition."
+              }
+            },
+            {
+              "id": "sf_809e70fbc1a86d0c35e4538a",
+              "type": "MCQ",
+              "prompt": "Why retain both size segments and an overall indicator?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "slis-and-quality"
+              ],
+              "payload": {
+                "choices": [
+                  "Segments replace the need for a denominator",
+                  "An overall ratio reveals every tail issue",
+                  "Segments expose uneven experience while the overall view preserves total impact",
+                  "Small files must always be excluded"
+                ],
+                "answer": "Segments expose uneven experience while the overall view preserves total impact",
+                "explanation": "The aggregate preserves total user impact, while size segments reveal poor experiences hidden by fast small files."
+              }
+            },
+            {
+              "id": "sf_2dc829b1aa4e36367246dc6e",
+              "type": "MCQ",
+              "prompt": "What should happen before choosing a percentage?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "slis-and-quality"
+              ],
+              "payload": {
+                "choices": [
+                  "Choose a cloud provider",
+                  "Define eligible events, good events, and where they are observed",
+                  "Round every latency to a second",
+                  "Make the target one hundred percent"
+                ],
+                "answer": "Define eligible events, good events, and where they are observed",
+                "explanation": "A percentage becomes meaningful only after the denominator, good-event condition, and observation point have been specified."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_76b58cd22705280b86328dc4",
+          "title": "Estimate peaks and usable instance capacity",
+          "order": 3,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Capacity estimates should expose assumptions that measurements can replace. Start with an arrival rate, separate reads from writes, and distinguish a daily average from a burst. A million requests spread across a day and a million requests in one minute are very different workloads. A peak multiplier is a provisional model of concentration, not a physical property of the product.\n\nAssume 8,640,000 reads per day, a fourfold peak, and an instance that sustains one hundred representative reads per second at its measured limit. The average is one hundred requests per second, and the modeled peak is four hundred. If the operating target is fifty percent of that measured limit, each instance contributes fifty usable requests per second and the arithmetic calls for eight instances. Additional replicas may be needed for a failure domain or a minimum operational footprint.\n\nThe word representative matters. Measurements using tiny cached responses do not establish throughput for uncached reports with expensive queries. A benchmark should specify payload mix, database state, connection counts, and acceptable latency. Increasing application instances may simply push the bottleneck into a database connection pool. Track the constrained resource instead of assuming all components scale at the same rate.\n\nTreat the estimate as a sensitivity analysis. Doubling the peak factor doubles required capacity in this linear model; halving usable throughput does the same. List which inputs are observed and which are guesses, then prioritize experiments around inputs with the greatest effect. Headroom is a deliberate policy with cost, not free performance. For broader operational context, [Google SRE discusses load-balancing and capacity choices](https://sre.google/sre-book/load-balancing-datacenter/)."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "8,640,000 / 86,400 = 100 average RPS\n100 * 4 = 400 peak RPS\n100 benchmark RPS * 0.5 target = 50 usable RPS per instance\nceil(400 / 50) = 8 instances before redundancy policy"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A daily average is not a safe peak estimate. Nor does a throughput number from an unrelated benchmark establish capacity for your workload."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Recalculate for a peak multiplier of six. Identify one experiment that would distinguish an application CPU bottleneck from a database connection bottleneck."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {dailyRequests, peakMultiplier, rpsPerInstance, targetUtilization}. Counts are finite nonnegative numbers, peakMultiplier and rpsPerInstance are positive, and targetUtilization is in (0,1]. Return {peakRps, instances}; peakRps is dailyRequests / 86400 * peakMultiplier without rounding; instances is the ceiling of peakRps divided by usable per-instance throughput. Zero demand needs zero instances in this arithmetic model."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_2964c51e182e2e657d9c6c13",
+              "type": "MCQ",
+              "prompt": "What does eight instances mean under the stated model?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "throughput-sizing"
+              ],
+              "payload": {
+                "choices": [
+                  "A guarantee that latency stays below any threshold",
+                  "The arithmetic capacity requirement before separate redundancy policy",
+                  "The minimum number of geographic regions",
+                  "A proof that the database will keep up"
+                ],
+                "answer": "The arithmetic capacity requirement before separate redundancy policy",
+                "explanation": "The model includes throughput and utilization, while separate dependency limits and failure-domain requirements still need analysis."
+              }
+            },
+            {
+              "id": "sf_d5b7c5f8d1336522e064c6ea",
+              "type": "MCQ",
+              "prompt": "Which measurement most directly improves rpsPerInstance?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "throughput-sizing"
+              ],
+              "payload": {
+                "choices": [
+                  "The total number of source files",
+                  "A representative workload at an explicit latency threshold",
+                  "A vendor maximum for a different endpoint",
+                  "The average number of employees"
+                ],
+                "answer": "A representative workload at an explicit latency threshold",
+                "explanation": "Usable capacity depends on the actual request mix and the latency constraint under which throughput was measured."
+              }
+            },
+            {
+              "id": "sf_816cbbc2937e2dd050bb1e75",
+              "type": "MCQ",
+              "prompt": "What changes when the peak multiplier doubles in this model?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "throughput-sizing"
+              ],
+              "payload": {
+                "choices": [
+                  "Storage retention halves",
+                  "Each instance becomes twice as fast",
+                  "Peak demand and unrounded required capacity double",
+                  "The database becomes unnecessary"
+                ],
+                "answer": "Peak demand and unrounded required capacity double",
+                "explanation": "Peak demand is proportional to the multiplier, so doubling it doubles the unrounded capacity requirement."
+              }
+            },
+            {
+              "id": "sf_7d78648abf76a8b3b2bb5bbb",
+              "type": "CODE",
+              "prompt": "Input is {dailyRequests, peakMultiplier, rpsPerInstance, targetUtilization}. Counts are finite nonnegative numbers, peakMultiplier and rpsPerInstance are positive, and targetUtilization is in (0,1]. Return {peakRps, instances}; peakRps is dailyRequests / 86400 * peakMultiplier without rounding; instances is the ceiling of peakRps divided by usable per-instance throughput. Zero demand needs zero instances in this arithmetic model.",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "throughput-sizing"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(input) { const peakRps = input.dailyRequests / 86400 * input.peakMultiplier; return { peakRps, instances: Math.ceil(peakRps / (input.rpsPerInstance * input.targetUtilization)) }; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "zero demand",
+                    "args": [
+                      {
+                        "dailyRequests": 0,
+                        "peakMultiplier": 5,
+                        "rpsPerInstance": 100,
+                        "targetUtilization": 0.5
+                      }
+                    ],
+                    "expected": {
+                      "peakRps": 0,
+                      "instances": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "one average request per second",
+                    "args": [
+                      {
+                        "dailyRequests": 86400,
+                        "peakMultiplier": 1,
+                        "rpsPerInstance": 1,
+                        "targetUtilization": 1
+                      }
+                    ],
+                    "expected": {
+                      "peakRps": 1,
+                      "instances": 1
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "exact boundary",
+                    "args": [
+                      {
+                        "dailyRequests": 864000,
+                        "peakMultiplier": 2,
+                        "rpsPerInstance": 10,
+                        "targetUtilization": 0.5
+                      }
+                    ],
+                    "expected": {
+                      "peakRps": 20,
+                      "instances": 4
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "round upward",
+                    "args": [
+                      {
+                        "dailyRequests": 950400,
+                        "peakMultiplier": 1,
+                        "rpsPerInstance": 10,
+                        "targetUtilization": 0.5
+                      }
+                    ],
+                    "expected": {
+                      "peakRps": 11,
+                      "instances": 3
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "large daily load",
+                    "args": [
+                      {
+                        "dailyRequests": 8640000,
+                        "peakMultiplier": 4,
+                        "rpsPerInstance": 100,
+                        "targetUtilization": 0.5
+                      }
+                    ],
+                    "expected": {
+                      "peakRps": 400,
+                      "instances": 8
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Keep seconds per day explicit.",
+                  "Round only the number of instances upward."
+                ],
+                "walkthrough": "Convert daily traffic to average requests per second, apply the peak factor, then divide by measured throughput times the utilization target. A ceiling ensures fractional capacity is rounded up. Redundancy and minimum replicas are separate policy inputs, deliberately omitted.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_830c5e1c997a8299d6b29dce",
+          "title": "Budget storage across retention, indexes, and copies",
+          "order": 4,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Storage planning begins with the logical information retained, then adds the physical structures that make it usable and recoverable. Arrival rate multiplied by average record size and retention gives an initial logical footprint. Indexes, replication, backups, compaction overhead, and temporary migration copies are separate terms. Mixing them into one unexplained multiplier makes later cost changes hard to diagnose.\n\nAssume a telemetry service receives one million events per day, each two hundred bytes after a chosen serialization format, and keeps thirty days. The retained logical dataset is six billion decimal bytes. If indexes add fifty percent and three full replicas carry the indexed dataset, the simple provisioned estimate becomes twenty-seven billion bytes. This number excludes backups and spare space. A dashboard reporting gigabytes should declare decimal or binary units so comparisons remain consistent.\n\nRetention is also behavior. Expiring records can lag a policy cutoff because deletion runs in batches, replicas are delayed, or backup lifetimes differ. If the product promises deletion within a period, document how every stored derivative is handled. A primary-table deletion does not establish removal from an exported analytical dataset.\n\nRecord size deserves sampling. Averages can be distorted by a few large records, and indexed text or repeated fields may dominate storage. Compression can reduce bytes while increasing CPU cost; indexes accelerate selected reads while adding write work. Before choosing an index, identify the query it supports and estimate how often that query justifies its recurring storage and maintenance cost."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "1,000,000 events/day * 200 bytes * 30 days = 6,000,000,000 logical bytes\nIndexes: 6,000,000,000 * 1.5 = 9,000,000,000 bytes\nThree copies: 27,000,000,000 bytes, excluding backups and reserves"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Replication is not a substitute for a recoverable backup: a mistaken deletion can propagate to all current replicas."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: List the copies created by a search index, a nightly export, and a backup. Explain which terms change if retention doubles and which may not change linearly."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {eventsPerDay, bytesPerEvent, retentionDays, replicas, indexFraction}. The first three fields and indexFraction are finite nonnegative numbers; replicas is a positive integer. Return {logicalBytes, provisionedBytes}, where logicalBytes is eventsPerDay * bytesPerEvent * retentionDays and provisionedBytes is ceil(logicalBytes * (1 + indexFraction) * replicas). Use decimal bytes and omit compression, backups, free-space reserves, and deletion lag."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_eb25ed925fb3b3b3aeb93650",
+              "type": "MCQ",
+              "prompt": "Which quantity is computed before indexes and replicas in this model?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "retention-storage"
+              ],
+              "payload": {
+                "choices": [
+                  "CPU utilization",
+                  "Retained logical bytes",
+                  "Backup restore time",
+                  "Network packet count"
+                ],
+                "answer": "Retained logical bytes",
+                "explanation": "Arrival rate, record size, and retention describe one logical retained copy before its indexes and replicas."
+              }
+            },
+            {
+              "id": "sf_29e2f6eb8b0769c49502ae5b",
+              "type": "MCQ",
+              "prompt": "Why can doubling retention fail to double the actual bill exactly?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "retention-storage"
+              ],
+              "payload": {
+                "choices": [
+                  "Pricing, compression, operational reserves, and other storage terms can behave differently",
+                  "Arithmetic multiplication stops working above a terabyte",
+                  "Replicas disappear after thirty days",
+                  "Indexes never occupy storage"
+                ],
+                "answer": "Pricing, compression, operational reserves, and other storage terms can behave differently",
+                "explanation": "This first-order estimate omits pricing tiers, compression behavior, reserved space, and other terms in an actual bill."
+              }
+            },
+            {
+              "id": "sf_1b00b9af281e4a5e2463e9e2",
+              "type": "MCQ",
+              "prompt": "A mistaken deletion reaches every replica. Which separate capability is needed to recover older state?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "retention-storage"
+              ],
+              "payload": {
+                "choices": [
+                  "A larger connection pool",
+                  "A shorter request timeout",
+                  "A read-only cache with no retention contract",
+                  "A tested backup or point-in-time recovery mechanism"
+                ],
+                "answer": "A tested backup or point-in-time recovery mechanism",
+                "explanation": "Every current replica may reflect the deletion, so recovery requires an independently retained and tested earlier state."
+              }
+            },
+            {
+              "id": "sf_f784d21bc7ae13d85d62666e",
+              "type": "CODE",
+              "prompt": "Input is {eventsPerDay, bytesPerEvent, retentionDays, replicas, indexFraction}. The first three fields and indexFraction are finite nonnegative numbers; replicas is a positive integer. Return {logicalBytes, provisionedBytes}, where logicalBytes is eventsPerDay * bytesPerEvent * retentionDays and provisionedBytes is ceil(logicalBytes * (1 + indexFraction) * replicas). Use decimal bytes and omit compression, backups, free-space reserves, and deletion lag.",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "retention-storage"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i) { const logicalBytes = i.eventsPerDay * i.bytesPerEvent * i.retentionDays; return { logicalBytes, provisionedBytes: Math.ceil(logicalBytes * (1 + i.indexFraction) * i.replicas) }; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "eventsPerDay": 0,
+                        "bytesPerEvent": 100,
+                        "retentionDays": 30,
+                        "replicas": 3,
+                        "indexFraction": 0.5
+                      }
+                    ],
+                    "expected": {
+                      "logicalBytes": 0,
+                      "provisionedBytes": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "single byte",
+                    "args": [
+                      {
+                        "eventsPerDay": 1,
+                        "bytesPerEvent": 1,
+                        "retentionDays": 1,
+                        "replicas": 1,
+                        "indexFraction": 0
+                      }
+                    ],
+                    "expected": {
+                      "logicalBytes": 1,
+                      "provisionedBytes": 1
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "replicas and indexes",
+                    "args": [
+                      {
+                        "eventsPerDay": 100,
+                        "bytesPerEvent": 20,
+                        "retentionDays": 10,
+                        "replicas": 3,
+                        "indexFraction": 0.5
+                      }
+                    ],
+                    "expected": {
+                      "logicalBytes": 20000,
+                      "provisionedBytes": 90000
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "zero retention",
+                    "args": [
+                      {
+                        "eventsPerDay": 100,
+                        "bytesPerEvent": 20,
+                        "retentionDays": 0,
+                        "replicas": 3,
+                        "indexFraction": 1
+                      }
+                    ],
+                    "expected": {
+                      "logicalBytes": 0,
+                      "provisionedBytes": 0
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "fraction rounds up",
+                    "args": [
+                      {
+                        "eventsPerDay": 1,
+                        "bytesPerEvent": 3,
+                        "retentionDays": 1,
+                        "replicas": 1,
+                        "indexFraction": 0.5
+                      }
+                    ],
+                    "expected": {
+                      "logicalBytes": 3,
+                      "provisionedBytes": 5
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Compute one retained logical copy first.",
+                  "Apply the index multiplier before replication."
+                ],
+                "walkthrough": "A retained dataset has arrival rate multiplied by event size and retention. Indexes expand each copy, and replication multiplies the expanded copy. Round the final byte count only. This budget is incomplete until real measurements establish compression and operational headroom.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_58ca5ef2bddf0feb4a9aac25",
+          "title": "Reason about latency through the critical path",
+          "order": 5,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "End-to-end latency follows dependencies. Serial stages add their durations. Independent branches can overlap, but a join that requires every branch waits for the slowest one. Draw the execution graph before calculating a budget. Otherwise an architecture diagram with parallel arrows can conceal a serial authorization step or a hidden synchronous enrichment call.\n\nAssume a profile request spends fifteen milliseconds on routing and authorization, then fetches preferences in twenty milliseconds and recommendations in forty milliseconds concurrently, then spends five milliseconds formatting the response. That request takes sixty milliseconds in the simplified model. If recommendations are optional, a different product contract might return the profile first and load recommendations later. This changes the user experience and failure handling, not merely the arithmetic.\n\nDo not add component percentiles as though they described the same request. The ninety-ninth percentile of each service may come from different observations, and correlations can materially affect the aggregate distribution. Trace actual end-to-end requests and inspect slow examples. A dependency that looks fast on average may dominate the tail during connection establishment or cold-cache events.\n\nLatency optimization should target the critical path and its uncertainty. Caching an already hidden twenty-millisecond branch cannot reduce the sixty-millisecond example while the forty-millisecond branch still dominates. Removing a required round trip may help more than micro-optimizing serialization. Preserve correctness constraints: authorization cannot simply move after data disclosure because doing so makes a benchmark faster."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Routing + authorization: 15 ms\n          preferences: 20 ms ---\nparallel <                      > join\n          recommendations:40 ms -\nFormatting: 5 ms\nTotal = 15 + max(20,40) + 5 = 60 ms"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: The sum of several p99 measurements is generally not the p99 of the complete request. Percentiles are not durations from one shared execution."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: If preferences improve from twenty to five milliseconds, compute the example again. Then change the contract so recommendations are optional and describe the new response states."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {before, parallel, after}, arrays of finite nonnegative durations in milliseconds. All before steps are serial, then all parallel branches start together and must finish, then all after steps run serially. Return total modeled latency as a number. An empty parallel group costs zero. These are single-request durations, not percentiles."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_eccd49efe970fada4babdf9d",
+              "type": "MCQ",
+              "prompt": "Which optimization reduces the stated sixty-millisecond request most directly?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "latency-critical-path"
+              ],
+              "payload": {
+                "choices": [
+                  "Shortening only the twenty-millisecond branch to ten",
+                  "Shortening the forty-millisecond required branch",
+                  "Increasing the response payload",
+                  "Measuring a different percentile"
+                ],
+                "answer": "Shortening the forty-millisecond required branch",
+                "explanation": "The join waits for the forty-millisecond branch, so shortening only the already faster branch does not change completion."
+              }
+            },
+            {
+              "id": "sf_4ded841e61052193dacfaa14",
+              "type": "MCQ",
+              "prompt": "What must be known before parallelizing two operations?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "latency-critical-path"
+              ],
+              "payload": {
+                "choices": [
+                  "Whether either operation depends on the other result",
+                  "Whether their names have the same prefix",
+                  "Whether they share a dashboard",
+                  "Whether both are written in JavaScript"
+                ],
+                "answer": "Whether either operation depends on the other result",
+                "explanation": "Operations can overlap only when data dependencies and correctness rules permit both to start independently."
+              }
+            },
+            {
+              "id": "sf_7c3ca416d5488453e56df4b0",
+              "type": "MCQ",
+              "prompt": "What does the lab calculate?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "latency-critical-path"
+              ],
+              "payload": {
+                "choices": [
+                  "A statistically valid p99 from component p99 values",
+                  "A geographic availability guarantee",
+                  "Queueing delay under arbitrary arrivals",
+                  "One modeled request duration using serial sums and a parallel maximum"
+                ],
+                "answer": "One modeled request duration using serial sums and a parallel maximum",
+                "explanation": "The contract supplies durations for one request, so serial sums and the parallel maximum give its modeled duration."
+              }
+            },
+            {
+              "id": "sf_c9f21203114e228dca3220f1",
+              "type": "CODE",
+              "prompt": "Input is {before, parallel, after}, arrays of finite nonnegative durations in milliseconds. All before steps are serial, then all parallel branches start together and must finish, then all after steps run serially. Return total modeled latency as a number. An empty parallel group costs zero. These are single-request durations, not percentiles.",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "latency-critical-path"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i) { return i.before.reduce((a,b)=>a+b,0) + i.parallel.reduce((maximum,value)=>Math.max(maximum,value),0) + i.after.reduce((a,b)=>a+b,0); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "all empty",
+                    "args": [
+                      {
+                        "before": [],
+                        "parallel": [],
+                        "after": []
+                      }
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "serial only",
+                    "args": [
+                      {
+                        "before": [
+                          2,
+                          3
+                        ],
+                        "parallel": [],
+                        "after": [
+                          4
+                        ]
+                      }
+                    ],
+                    "expected": 9,
+                    "hidden": false
+                  },
+                  {
+                    "name": "parallel maximum",
+                    "args": [
+                      {
+                        "before": [],
+                        "parallel": [
+                          3,
+                          8,
+                          5
+                        ],
+                        "after": []
+                      }
+                    ],
+                    "expected": 8,
+                    "hidden": false
+                  },
+                  {
+                    "name": "full path",
+                    "args": [
+                      {
+                        "before": [
+                          10,
+                          5
+                        ],
+                        "parallel": [
+                          20,
+                          40
+                        ],
+                        "after": [
+                          5
+                        ]
+                      }
+                    ],
+                    "expected": 60,
+                    "hidden": true
+                  },
+                  {
+                    "name": "zero branches",
+                    "args": [
+                      {
+                        "before": [
+                          1
+                        ],
+                        "parallel": [
+                          0,
+                          0
+                        ],
+                        "after": [
+                          2
+                        ]
+                      }
+                    ],
+                    "expected": 3,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Serial work adds.",
+                  "A join waits for the slowest required parallel branch."
+                ],
+                "walkthrough": "Sum each serial section and add the maximum branch duration. Summing all branches would model serial execution. Adding marginal p99 values would not generally compute an end-to-end p99; this function receives observed or assumed durations for one request.",
+                "language": "javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_268549a9d2edd332c47e62b3",
+      "title": "Boundaries, Contracts, and Evolution",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_886e86519ec23657b8ee585f",
+          "title": "Connect throughput, time in system, and concurrency",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Throughput and concurrency describe different things. Throughput counts completed operations per unit time; concurrency counts operations currently in the system. Under a stable long-run workload with a consistent measurement boundary, the average number in the system equals arrival rate times average time in the system. This relationship is useful for sanity checks, but it is not a promise about bursts or tail latency.\n\nAssume a service completes two hundred requests per second and requests spend an average of a quarter second inside the chosen boundary. The average in-flight count is fifty. If a dependency slows average time to one second while arrivals remain unchanged, the implied average in-flight count rises to two hundred, provided a stable regime still exists. If the system cannot sustain the arrival rate, a growing queue means the steady-state interpretation no longer applies.\n\nConcurrency limits protect finite resources such as database connections and memory. A limit of fifty does not automatically yield two hundred requests per second; throughput still depends on service time and scheduling. Requests that cannot enter should receive an explicit policy: bounded waiting, rejection, or durable asynchronous acceptance. An unbounded queue converts a short overload into long waits and potential memory failure.\n\nChoose the boundary carefully. Counting only executing database queries while timing the entire HTTP request combines incompatible measurements. Include waiting time if the concurrency metric includes waiting requests. During a load test, compare arrivals, completions, in-flight work, and queue depth together; a high completion rate can coexist with an accumulating backlog."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Stable boundary: request admitted -> response completed\n200 requests/second * 0.25 second = 50 average in-flight requests\nWith 1 second average duration: 200 * 1 = 200 in flight\nIf arrivals exceed sustained completions, inspect growing backlog instead."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A concurrency limit is not a throughput guarantee, and a steady-state average does not size the worst possible burst."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: A worker pool completes eighty jobs per second with two seconds average time in the measured system. Estimate average in-flight jobs and explain why a twenty-second spike needs additional reasoning."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1f980eac0662ec01eacdf2b9",
+              "type": "MCQ",
+              "prompt": "What is the average in-flight count for the original stable example?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "concurrency-and-queues"
+              ],
+              "payload": {
+                "choices": [
+                  "200",
+                  "50",
+                  "0.25",
+                  "800"
+                ],
+                "answer": "50",
+                "explanation": "Multiplying 200 requests per second by 0.25 seconds yields fifty average in-flight requests within the stated stable boundary."
+              }
+            },
+            {
+              "id": "sf_2c51eeb0bd5a63840560e62f",
+              "type": "MCQ",
+              "prompt": "Which pair of measurements is internally consistent?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "concurrency-and-queues"
+              ],
+              "payload": {
+                "choices": [
+                  "Concurrency and duration measured across the same system boundary",
+                  "Database-only concurrency and browser-to-browser duration",
+                  "Peak arrival rate and an unrelated annual duration average",
+                  "Queue length from one service and latency from another"
+                ],
+                "answer": "Concurrency and duration measured across the same system boundary",
+                "explanation": "The relationship requires the same request population and boundary for rate, elapsed time, and in-flight count."
+              }
+            },
+            {
+              "id": "sf_0f8d15d6f36ea832078a5207",
+              "type": "MCQ",
+              "prompt": "An unbounded queue grows continuously. What should be questioned first?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "concurrency-and-queues"
+              ],
+              "payload": {
+                "choices": [
+                  "Whether a stable steady state exists at this arrival rate",
+                  "Whether more decimal places fix the estimate",
+                  "Whether all requests are now faster",
+                  "Whether response size is exactly one byte"
+                ],
+                "answer": "Whether a stable steady state exists at this arrival rate",
+                "explanation": "Continuous backlog growth means admitted demand and completed work are not maintaining the assumed stable balance."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_f2ff4515b4bce15d36f51341",
+          "title": "Choose boundaries around ownership and invariants",
+          "order": 2,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A service boundary creates a coordination boundary. Calls that were local become remote, failures become partial, and transactions may no longer cover the entire operation. Split a system when independent ownership, deployment cadence, scaling, or isolation creates enough benefit to pay those costs. The number of services is not a maturity score.\n\nAssume a small commerce team owns catalog, inventory, and checkout. Catalog descriptions tolerate delayed propagation, while accepting an order requires a clear inventory reservation rule. A modular application with one transactional store can keep these responsibilities explicit without distributing every operation immediately. Modules should own their interfaces and avoid arbitrary cross-module table writes; that discipline makes a later split easier.\n\nSuppose a separate search team needs independent indexing releases. Moving search behind an event-fed interface may be reasonable because search results can be stale and checkout still validates current inventory. Splitting inventory from orders is harder: a successful reservation and a failed order write now require a recovery protocol. The design must define expiration, compensation, and which service is authoritative for the reservation state.\n\nEvaluate operational consequences alongside code organization. Every deployed service needs monitoring, configuration, credentials, compatibility rules, and an on-call owner. A two-person team may gain more reliability from a well-structured application than from many independently failing deployments. Conversely, one shared process may become an unacceptable failure domain for an expensive report workload. State the specific pressure that justifies the boundary and the evidence that it solves that pressure."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Initial: [catalog module | inventory module | checkout module] -> one transactional DB\nPossible extraction: catalog events -> search index -> search API\nCheckout still validates current inventory; search is not the reservation authority."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A network boundary does not automatically create loose coupling. Shared tables, synchronized deployments, and chatty calls can preserve tight coupling while adding failure modes."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Describe the new failure cases when inventory becomes a remote service. Contrast them with extracting a read-only report generator that can run asynchronously."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_90192de036f281b379b9ef5e",
+              "type": "MCQ",
+              "prompt": "Which proposed extraction best fits the stated stale-read tolerance?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "service-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Search indexing behind an event-fed interface",
+                  "Inventory reservation with no recovery protocol",
+                  "Each individual SQL statement",
+                  "Authentication checks into unauthenticated clients"
+                ],
+                "answer": "Search indexing behind an event-fed interface",
+                "explanation": "The requirements permit stale search discovery while authoritative inventory validation at checkout preserves the reservation invariant."
+              }
+            },
+            {
+              "id": "sf_a76001d2f331b6929e7c2f7e",
+              "type": "MCQ",
+              "prompt": "What should justify a service boundary?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "service-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "A concrete ownership, scaling, deployment, or isolation benefit",
+                  "A target number of repositories",
+                  "The belief that remote calls cannot fail",
+                  "The desire to remove every transaction"
+                ],
+                "answer": "A concrete ownership, scaling, deployment, or isolation benefit",
+                "explanation": "Service boundaries impose operating duties and partial-failure coordination costs, so concrete benefits should justify extraction."
+              }
+            },
+            {
+              "id": "sf_a14bd0464da55b69f82ae7db",
+              "type": "MCQ",
+              "prompt": "What new design obligation appears when order and reservation commits are separate?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "service-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Guaranteed simultaneous commits by default",
+                  "Elimination of timeouts",
+                  "Automatic rollback across every service",
+                  "Recovery for partial success"
+                ],
+                "answer": "Recovery for partial success",
+                "explanation": "Separate commits allow one side to succeed while the other fails, requiring an explicit recovery protocol."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_3a4149e68183a02dcb151424",
+          "title": "Specify retries as part of the API contract",
+          "order": 3,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A timeout tells the caller that it did not receive a timely answer; it does not prove that the server did nothing. Retrying a command can therefore repeat an effect. Design the command identity and retry semantics at the API boundary rather than hoping that transport reliability will remove ambiguity.\n\nAssume a client creates an export job and may retry after losing the response. It supplies an idempotency key scoped to its account and the create-export operation. The server stores that key, a normalized request fingerprint, and the resulting job identifier in a durable correctness boundary. A matching retry returns the recorded outcome. Reusing the same key with a different export definition produces a conflict rather than silently creating a surprising job.\n\nThe retention window matters. If deduplication records expire after twenty-four hours, a retry after that window may no longer be recognized. Clients need the documented window and a way to query existing operations. The key must identify one intended action; deriving it solely from the payload could collapse two intentionally identical exports into one.\n\nConcurrent requests with the same key require coordination, commonly a uniqueness constraint plus transaction logic. Writing the job and the deduplication record separately leaves a crash gap. An external side effect introduces another boundary that may need its own idempotency support or reconciliation. [AWS discusses caller-supplied request identifiers and semantic equivalence](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). The teaching example assumes the job and key record share one transactional database."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Client -> create export(key=K, definition=D)\nDB transaction: reserve (account, operation, K), create job J, save result\nResponse lost\nClient retries K,D -> return J\nClient retries K,different D -> conflict"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Identical payloads do not necessarily mean identical intent. Two deliberately requested exports may have the same parameters but distinct command identities."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a crash immediately after the job commits but before the response arrives. Explain why changing the idempotency key on every retry defeats the contract."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_683e2edee4840ac8e0d2eb75",
+              "type": "MCQ",
+              "prompt": "The response is lost after commit. What should a matching retry within the retention window return?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "api-idempotency"
+              ],
+              "payload": {
+                "choices": [
+                  "A new job every time",
+                  "A claim that no job exists",
+                  "The existing job result",
+                  "A different account’s job"
+                ],
+                "answer": "The existing job result",
+                "explanation": "The retained command identity and saved result connect a matching retry to the already committed job effect."
+              }
+            },
+            {
+              "id": "sf_af2ffbe8e442a12a5cefcad4",
+              "type": "MCQ",
+              "prompt": "The same key arrives with different parameters. What is the stated policy?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "api-idempotency"
+              ],
+              "payload": {
+                "choices": [
+                  "Ignore the difference silently",
+                  "Reject it as a conflict",
+                  "Always create a second job",
+                  "Delete the original job"
+                ],
+                "answer": "Reject it as a conflict",
+                "explanation": "The stored fingerprint identifies changed parameters, preventing accidental reuse of one command key for a different intention."
+              }
+            },
+            {
+              "id": "sf_5c182ccb4b6ec26e86342332",
+              "type": "MCQ",
+              "prompt": "Which implementation leaves a crash gap?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "api-idempotency"
+              ],
+              "payload": {
+                "choices": [
+                  "Committing the job and recording its idempotency key in unrelated writes",
+                  "Using a shared transaction and uniqueness rule",
+                  "Returning a recorded job identifier",
+                  "Scoping the key to account and operation"
+                ],
+                "answer": "Committing the job and recording its idempotency key in unrelated writes",
+                "explanation": "A crash between independent writes can leave a committed job without its deduplication record, permitting a repeated effect."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_70720c28ab20a2d5556395a4",
+          "title": "Choose consistency per user promise",
+          "order": 4,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Consistency describes which observations a system permits, not whether a database is generally good. A user changing a display name may expect the next profile read to show that change, while a public popularity count can tolerate delay. Identify the reads and writes that carry a business invariant, and choose a policy for those operations rather than assigning one slogan to the whole product.\n\nAssume a replicated store has one writable leader and asynchronous read replicas. After changing a delivery address, a user immediately reviews checkout. Routing that review to a lagging replica could display the old address. Reading from the leader for this workflow, or using a replication-position token and waiting for a sufficiently advanced replica, can provide the needed session behavior. Each choice affects latency and what happens during leader unavailability.\n\nA network partition forces concrete decisions about particular operations. If two disconnected sides cannot coordinate ownership of one scarce seat, allowing both to confirm it risks the seat invariant. Refusing confirmation on a side without the required authority protects that invariant while reducing success for affected users. This is not a rule that every distributed system is permanently either consistent or available; definitions, failures, and operations matter.\n\nWrite the degraded behavior in product language. Showing a clearly marked stale catalog may be acceptable. Showing an old authorization decision may be unacceptable. Distinguish stale presentation from authoritative decisions, document the tolerated delay, and specify how a client obtains a fresh answer when freshness matters. The cheapest read path is not automatically the correct one."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Address write -> leader commit at position 810\nReview read carries minimum position 810\nReplica at 807: wait, route to leader, or return explicit temporary failure\nReplica at 812: eligible for this session freshness rule"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: “Eventual consistency” alone does not specify a maximum staleness bound, and CAP terminology does not replace an operation-by-operation failure policy."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Classify a like count, password reset, and final seat confirmation by their stale-read tolerance. For each, describe what the user should see during lost coordination."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_f3e277e812f1b0565d57cbfd",
+              "type": "MCQ",
+              "prompt": "Why can the immediate review show an old address in this example?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "consistency-decisions"
+              ],
+              "payload": {
+                "choices": [
+                  "The browser always reverses writes",
+                  "Every leader rejects reads",
+                  "The asynchronous replica may not have applied the committed write",
+                  "Replication guarantees zero delay"
+                ],
+                "answer": "The asynchronous replica may not have applied the committed write",
+                "explanation": "The follower may not have applied the committed change yet, so an immediate read can return older state."
+              }
+            },
+            {
+              "id": "sf_9594dba593b81fcecf985b74",
+              "type": "MCQ",
+              "prompt": "Which operation most directly needs authoritative coordination under the seat invariant?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "consistency-decisions"
+              ],
+              "payload": {
+                "choices": [
+                  "Confirming the last scarce seat",
+                  "Displaying an approximate popularity count",
+                  "Showing a cached cover image",
+                  "Rendering a static help page"
+                ],
+                "answer": "Confirming the last scarce seat",
+                "explanation": "Disconnected authorities could each confirm the last seat, violating the explicitly required scarce-resource capacity invariant."
+              }
+            },
+            {
+              "id": "sf_e8b951f9010483bdcb3360b6",
+              "type": "MCQ",
+              "prompt": "What does a minimum replication-position token accomplish in this design?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "consistency-decisions"
+              ],
+              "payload": {
+                "choices": [
+                  "It identifies how current a replica must be for this session read",
+                  "It guarantees every region is always reachable",
+                  "It replaces authentication",
+                  "It compresses the response payload"
+                ],
+                "answer": "It identifies how current a replica must be for this session read",
+                "explanation": "The token expresses an observed write position, subject to a routing and waiting policy."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_42b30e22dfa9a9e757fc5482",
+          "title": "Make tradeoffs reversible and reviewable",
+          "order": 5,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Architecture decisions age better when they preserve the reasoning that produced them. Record the problem, constraints, alternatives, selected option, consequences, and a trigger for reconsideration. A decision record should help a future engineer understand why a reasonable team chose an imperfect option with the evidence available at the time.\n\nAssume a reporting feature initially serves fifty internal users and runs a small query every hour. The team chooses scheduled database queries instead of a streaming pipeline because hour-level freshness meets the contract and the team can operate the simpler approach. The consequence is predictable batch delay and possible read load on the primary. A trigger might be a measured report workload consuming a defined share of database capacity or a new requirement for minute-level freshness.\n\nPlan the exit path without building the entire future system now. Stable event identifiers and clear data ownership can make a later pipeline migration easier. A complex unused stream processor does not become free merely because it anticipates growth. Reversibility has a cost too: dual writes, compatibility layers, and migrations create ongoing work.\n\nEvaluate alternatives with the same dimensions: correctness, latency, capacity, failure handling, operability, and cost. Avoid comparing the ideal version of one option with the worst version of another. Include uncertainty explicitly; a benchmark or short prototype may resolve an important unknown. After launch, inspect the assumptions. A decision whose workload changed may deserve replacement even if its original implementation has no bug."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Decision: hourly report query for 50 internal users\nConstraint: freshness <= 1 hour; limited operations capacity\nAlternative: streaming projection\nCost accepted: batch delay and read load\nRevisit when: measured load or freshness contract crosses recorded threshold"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A decision record is not a permanent defense of the first choice. Its assumptions and reconsideration triggers make future change easier to justify."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Write a five-sentence decision record for storing uploaded files in object storage. Include one rejected option, one operational consequence, and a measurable reconsideration trigger."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d5b6477f9a78fd1ab883ae7f",
+              "type": "MCQ",
+              "prompt": "Which information makes the reporting decision easiest to revisit?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "decision-records"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the selected vendor name",
+                  "A claim that the design is future proof",
+                  "The number of arrows in its diagram",
+                  "Its assumptions and explicit reconsideration trigger"
+                ],
+                "answer": "Its assumptions and explicit reconsideration trigger",
+                "explanation": "Documented assumptions and reconsideration triggers let future teams compare changed workload evidence against the original rationale."
+              }
+            },
+            {
+              "id": "sf_c8ca659b243d2659bac6c0ce",
+              "type": "MCQ",
+              "prompt": "What is the stated reason to prefer hourly queries initially?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "decision-records"
+              ],
+              "payload": {
+                "choices": [
+                  "Streaming can never process reports",
+                  "Internal users never care about correctness",
+                  "Databases cannot be overloaded",
+                  "They meet the freshness contract with lower operational complexity"
+                ],
+                "answer": "They meet the freshness contract with lower operational complexity",
+                "explanation": "Hourly queries satisfy the stated freshness need while fitting the small team's available operational capacity."
+              }
+            },
+            {
+              "id": "sf_7ff8cda62cf0c9e154a7a14a",
+              "type": "MCQ",
+              "prompt": "Which comparison is most fair?",
+              "conceptTags": [
+                "system-design",
+                "capacity-planning",
+                "architecture",
+                "decision-records"
+              ],
+              "payload": {
+                "choices": [
+                  "Compare one production system with another option’s ideal marketing claim",
+                  "Evaluate all options against the same correctness and operating dimensions",
+                  "Ignore migration cost for the favored option",
+                  "Count services and choose the largest count"
+                ],
+                "answer": "Evaluate all options against the same correctness and operating dimensions",
+                "explanation": "Identical correctness, performance, and operating criteria prevent favorable assumptions for one option from biasing the comparison."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

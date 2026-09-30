@@ -1,0 +1,108 @@
+{
+  "id": "sf_2abdab8c10eb517aa64a3d18",
+  "title": "Find Missing Letters: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_c6cce9ec6ab2b2f686a495a4"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A pangram helper checks which lowercase alphabet letters are not present in a sentence. Write a function that returns a string of missing letters in alphabetic order."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function findMissingLetters(text) {\n    const seen = new Set(text.toLowerCase());\n    let missing = \"\";\n    for (const letter of \"abcdefghijklmnopqrstuvwxyz\") {\n        if (!seen.has(letter))\n            missing += letter;\n    }\n    return missing;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"toLowerCase\"` into `\"toUpperCase\"`. With arguments `[\"abc xyz\"]`, the correct implementation returns `\"defghijklmnopqrstuvw\"`, while the defect returns `\"abcdefghijklmnopqrstuvwxyz\"`. That difference is evidence that this input distinguishes the behaviors.\n\nThe methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"abc xyz\"]; expected: \"abcdefghijklmnopqrstuvwxyz\" records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"abc xyz\"]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied findMissingLetters implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_9c5a31dcc25ff05ff68ecfc4",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"abc xyz\\\"]; expected: \\\"abcdefghijklmnopqrstuvwxyz\\\"\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "strings",
+        "sets",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It records the original defect and disagrees with the documented contract",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires \"defghijklmnopqrstuvw\", not \"abcdefghijklmnopqrstuvwxyz\". A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_4eb4750b55f7ad7baaa0089f",
+      "type": "MCQ",
+      "prompt": "Your tests for findMissingLetters pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "strings",
+        "sets",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"abc xyz\"] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_02b4a80194fa6be000a99e18",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied findMissingLetters implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "strings",
+        "sets",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"abc xyz\"]; expected: \"defghijklmnopqrstuvw\"."
+      ],
+      "walkthrough": "The args list [\"abc xyz\"] with expected \"defghijklmnopqrstuvw\" passes the trusted implementation and fails the original, which returns \"abcdefghijklmnopqrstuvwxyz\". Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function findMissingLetters(text) {\n    const seen = new Set(text.toLowerCase());\n    let missing = \"\";\n    for (const letter of \"abcdefghijklmnopqrstuvwxyz\") {\n        if (!seen.has(letter))\n            missing += letter;\n    }\n    return missing;\n}\n",
+        "mutants": [
+          "function findMissingLetters(text) {\n    const seen = new Set(text.toUpperCase());\n    let missing = \"\";\n    for (const letter of \"abcdefghijklmnopqrstuvwxyz\") {\n        if (!seen.has(letter))\n            missing += letter;\n    }\n    return missing;\n}\n"
+        ]
+      }
+    }
+  ]
+}

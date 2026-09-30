@@ -1,0 +1,119 @@
+{
+  "id": "sf_d1f63e2224c9dda5d5fa2cfc",
+  "title": "Ticket Sort By Score: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace ticketSortByScore without running it and distinguish the contract from an implementation.\n\n**The contract.** A ticket ranking view needs highest scores first. Write a function that returns a new array sorted by score from highest to lowest without mutating the input."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function ticketSortByScore(items) {\n    return [...items].sort((a, b) => b.score - a.score);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]]` to the function's parameters. The required result is `[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]`.\n\nExample: ticketSortByScore([{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]) produces [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nCompare “handles empty arrays”: input [[]] produces []. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nTempting mistake: A boolean comparator is not a valid three-way numeric comparator. Equal keys also need a predictable tie policy.\n\nThe reference uses sort. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"-\"` with `\"+\"`. Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Ticket Sort By Score in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_416eb9ce31f4e435bfc95be9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of ticketSortByScore([{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]).",
+      "conceptTags": [
+        "arrays",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]",
+        "choices": [
+          "[{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]",
+          "[{\"id\":\"a\",\"score\":2},{\"id\":\"c\",\"score\":3},{\"id\":\"b\",\"score\":5}]",
+          "[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5}]",
+          "[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]"
+        ],
+        "explanation": "The sorts high to low case returns [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]. Follow the implementation with these arguments, preserving types and collection order. Example: ticketSortByScore([{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]) produces [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_7339a52c02b327da0d28d9f8",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of ticketSortByScore([]).",
+      "conceptTags": [
+        "arrays",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]",
+          "[]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: ticketSortByScore([{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]) produces [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_7b3a63a13d1b9cc54f6623f3",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of ticketSortByScore([{\"id\":\"a\",\"score\":1}]).",
+      "conceptTags": [
+        "arrays",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"a\",\"score\":1}]",
+        "choices": [
+          "[]",
+          "[{\"id\":\"a\",\"score\":1},{\"id\":\"a\",\"score\":1}]",
+          "[{\"id\":\"a\",\"score\":1}]",
+          "null"
+        ],
+        "explanation": "The handles one item case returns [{\"id\":\"a\",\"score\":1}]. Follow the implementation with these arguments, preserving types and collection order. Example: ticketSortByScore([{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]) produces [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_6ad187233caab52cf543ca05",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"-\"` to `\"+\"`. For arguments `[[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]",
+        "choices": [
+          "[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]",
+          "[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]",
+          "[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]",
+          "[{\"id\":\"c\",\"score\":3},{\"id\":\"b\",\"score\":5},{\"id\":\"a\",\"score\":2}]"
+        ],
+        "explanation": "The edited code returns [{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}], while the contract requires [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]. Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+      }
+    }
+  ]
+}

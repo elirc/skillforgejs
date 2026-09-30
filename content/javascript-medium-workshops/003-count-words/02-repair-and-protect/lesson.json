@@ -1,0 +1,98 @@
+{
+  "id": "sf_e3c4b43645b575191085152b",
+  "title": "Count the Words: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_93fe601276582343651729dd"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A writing widget shows a live word count. Write a function that returns how many words are in the sentence. Words are separated by one or more spaces, leading and trailing spaces should be ignored, and an empty or all-space string has 0 words."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function countWords(sentence) {\n    const trimmed = sentence.trim();\n    if (trimmed !== \"\")\n        return 0;\n    return trimmed.split(/\\s+/).length;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"the quick brown fox\"]`, the implementation returns `0`. The contract requires `4`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A writing widget shows a live word count. Write a function that returns how many words are in the sentence. Words are separated by one or more spaces, leading and trailing spaces should be ignored, and an empty or all-space string has 0 words. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the ignores extra spaces case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses split. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “ignores extra spaces”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair countWords to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bb80499b1c2a9e0c36ffa8e7",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"the quick brown fox\"]; expected: 4",
+        "choices": [
+          "args: [\"the quick brown fox\"]; expected: 4",
+          "args: [\"the quick brown fox\"]; expected: 0",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns 0, so expecting 4 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_514591bb05d4992d8cd7fd91",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in countWords?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"===\" to \"!==\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"===\" to \"!==\" changes the required operator semantics"
+        ],
+        "explanation": "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    },
+    {
+      "id": "sf_3a19641b534234144cf281be",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair countWords to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.",
+        "Use args [\"the quick brown fox\"] with expected 4 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"===\" in place of \"!==\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.\n\nThe fixture [\"the quick brown fox\"] must produce 4; the original returned 0. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

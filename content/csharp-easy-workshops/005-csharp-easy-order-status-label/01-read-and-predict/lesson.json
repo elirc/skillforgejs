@@ -1,0 +1,123 @@
+{
+  "id": "sf_ea198b7b90300f483de60d81",
+  "title": "Order Status Label: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace orderStatusLabel without running it and distinguish the contract from an implementation.\n\n**The contract.** A C# ASP.NET order API shows a simple status label. Write a function that returns \"Active\" when isActive is true and \"Inactive\" when it is false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function orderStatusLabel(isActive) {\n    return isActive ? \"Active\" : \"Inactive\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[true]` to the function's parameters. The required result is `\"Active\"`.\n\nExample: orderStatusLabel(true) produces \"Active\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “labels inactive values”: input [false] produces \"Inactive\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “labels inactive values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"isActive ? \\\"Active\\\" : \\\"Inactive\\\"\"` with `\"isActive ? \\\"Inactive\\\" : \\\"Active\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Order Status Label in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_3ad94df09087906fee5f9786",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of orderStatusLabel(true).",
+      "conceptTags": [
+        "csharp",
+        "conditionals",
+        "booleans",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Active\"",
+        "choices": [
+          "\"ACTIVE\"",
+          "\"active\"",
+          "\"Active \"",
+          "\"Active\""
+        ],
+        "explanation": "The labels active values case returns \"Active\". Follow the implementation with these arguments, preserving types and collection order. Example: orderStatusLabel(true) produces \"Active\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_73a348b86779a516ae85cd38",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of orderStatusLabel(false).",
+      "conceptTags": [
+        "csharp",
+        "conditionals",
+        "booleans",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Inactive\"",
+        "choices": [
+          "\"INACTIVE\"",
+          "\"inactive\"",
+          "\"Inactive\"",
+          "\"Inactive \""
+        ],
+        "explanation": "The labels inactive values case returns \"Inactive\". Follow the implementation with these arguments, preserving types and collection order. Example: orderStatusLabel(true) produces \"Active\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_b0f30c080b25c84a4d0180a9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of orderStatusLabel(true).",
+      "conceptTags": [
+        "csharp",
+        "conditionals",
+        "booleans",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Active\"",
+        "choices": [
+          "\"ACTIVE\"",
+          "\"active\"",
+          "\"Active\"",
+          "\"Active \""
+        ],
+        "explanation": "The returns exact casing case returns \"Active\". Follow the implementation with these arguments, preserving types and collection order. Example: orderStatusLabel(true) produces \"Active\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_0b420ffddfb9942e25d0efca",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"isActive ? \\\"Active\\\" : \\\"Inactive\\\"\"` to `\"isActive ? \\\"Inactive\\\" : \\\"Active\\\"\"`. For arguments `[true]`, what would the edited implementation return?",
+      "conceptTags": [
+        "csharp",
+        "conditionals",
+        "booleans",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Inactive\"",
+        "choices": [
+          "\"Active\"",
+          "\"INACTIVE\"",
+          "\"Inactive\"",
+          "\"inactive\""
+        ],
+        "explanation": "The edited code returns \"Inactive\", while the contract requires \"Active\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

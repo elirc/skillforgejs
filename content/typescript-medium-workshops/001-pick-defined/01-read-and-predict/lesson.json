@@ -1,0 +1,123 @@
+{
+  "id": "sf_d13db821e2ff2dbfc6b62b68",
+  "title": "Pick Defined Fields: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace pickDefined without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export function pickDefined(input: Record<string, unknown>): Record<string, unknown> {\n  const output: Record<string, unknown> = {};\n  for (const [key, value] of Object.entries(input)) {\n    if (value !== undefined) output[key] = value;\n  }\n  return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"name\":\"Ada\"}]` to the function's parameters. The required result is `{\"name\":\"Ada\"}`.\n\nExample: pickDefined({\"name\":\"Ada\"}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “keeps intentional falsy values”: input [{\"active\":false,\"count\":0,\"note\":\"\"}] produces {\"active\":false,\"count\":0,\"note\":\"\"}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the keeps intentional falsy values case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps intentional falsy values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"!==\"` with `\"===\"`. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Pick Defined Fields in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_cab500bb5a583aebbe618626",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of pickDefined({\"name\":\"Ada\"}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "narrowing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"name\":\"Ada\"}",
+        "choices": [
+          "{}",
+          "{\"name\":\"Ada\"}",
+          "[\"Ada\"]",
+          "null"
+        ],
+        "explanation": "The removes undefined values case returns {\"name\":\"Ada\"}. Follow the implementation with these arguments, preserving types and collection order. Example: pickDefined({\"name\":\"Ada\"}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_a842971e7b37932c405ee809",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of pickDefined({\"active\":false,\"count\":0,\"note\":\"\"}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "narrowing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"active\":false,\"count\":0,\"note\":\"\"}",
+        "choices": [
+          "{\"count\":0,\"note\":\"\"}",
+          "[false,0,\"\"]",
+          "null",
+          "{\"active\":false,\"count\":0,\"note\":\"\"}"
+        ],
+        "explanation": "The keeps intentional falsy values case returns {\"active\":false,\"count\":0,\"note\":\"\"}. Follow the implementation with these arguments, preserving types and collection order. Example: pickDefined({\"name\":\"Ada\"}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_b991984112fdd86611c896e7",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of pickDefined({\"deletedAt\":null}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "narrowing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"deletedAt\":null}",
+        "choices": [
+          "{}",
+          "[null]",
+          "null",
+          "{\"deletedAt\":null}"
+        ],
+        "explanation": "The keeps null values case returns {\"deletedAt\":null}. Follow the implementation with these arguments, preserving types and collection order. Example: pickDefined({\"name\":\"Ada\"}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_c58655bf9a33080e383f7e79",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"!==\"` to `\"===\"`. For arguments `[{\"name\":\"Ada\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "narrowing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{}",
+        "choices": [
+          "{\"name\":\"Ada\"}",
+          "[]",
+          "null",
+          "{}"
+        ],
+        "explanation": "The edited code returns {}, while the contract requires {\"name\":\"Ada\"}. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    }
+  ]
+}

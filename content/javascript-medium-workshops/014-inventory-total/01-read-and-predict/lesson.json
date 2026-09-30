@@ -1,0 +1,123 @@
+{
+  "id": "sf_772506aacf659bde5b414139",
+  "title": "Inventory Total: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace inventoryTotal without running it and distinguish the contract from an implementation.\n\n**The contract.** A small shop tracks products by quantity and unit price. Write a function that returns the total value of the inventory by multiplying quantity by price for each item and adding the results."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function inventoryTotal(items) {\n    return items.reduce((total, item) => total + item.quantity * item.price, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]]` to the function's parameters. The required result is `22`.\n\nExample: inventoryTotal([{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]) produces 22. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “returns zero for no items”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for no items”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"*\"` with `\"+\"`. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Inventory Total in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_a7c961ffce4c3fbde6166999",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of inventoryTotal([{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "22",
+        "choices": [
+          "23",
+          "22",
+          "21",
+          "\"22\""
+        ],
+        "explanation": "The totals multiple items case returns 22. Follow the implementation with these arguments, preserving types and collection order. Example: inventoryTotal([{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]) produces 22. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_b36e37cfb99b522aafc50f36",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of inventoryTotal([]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "0",
+          "\"0\""
+        ],
+        "explanation": "The returns zero for no items case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: inventoryTotal([{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]) produces 22. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_3eed91757d5ca703a0baee9c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of inventoryTotal([{\"quantity\":4,\"price\":2.5}]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "10",
+        "choices": [
+          "11",
+          "9",
+          "10",
+          "\"10\""
+        ],
+        "explanation": "The handles decimal prices case returns 10. Follow the implementation with these arguments, preserving types and collection order. Example: inventoryTotal([{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]) produces 22. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_683f6b9a164080cbae6d1d0b",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"*\"` to `\"+\"`. For arguments `[[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "14",
+        "choices": [
+          "22",
+          "14",
+          "15",
+          "13"
+        ],
+        "explanation": "The edited code returns 14, while the contract requires 22. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    }
+  ]
+}

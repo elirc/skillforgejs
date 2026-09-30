@@ -1,0 +1,660 @@
+{
+  "edition": "scenario-practice-v1",
+  "baseline": {
+    "courses": 22,
+    "lessons": 887,
+    "knowledgeItems": 2917,
+    "problems": 449
+  },
+  "variantsPerConcept": 100,
+  "courses": [
+    {
+      "slug": "practice-tiered-usage",
+      "concept": "tiered-usage",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 934755,
+      "sha256": "5873968dde2aa97b8b85b942cd7eee2112119dfd78f74098deb3038d105d665f"
+    },
+    {
+      "slug": "practice-clamp-snap",
+      "concept": "clamp-snap",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 986995,
+      "sha256": "b5818a8ad183e6af923ba3b0bc8adac33ba99c8ef5655befbb6796f8f2fd0b8d"
+    },
+    {
+      "slug": "practice-batch-capacity",
+      "concept": "batch-capacity",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 1155525,
+      "sha256": "91d3c8e9a6a759c69f1fc381481eca88256ed47d2e181ac1e6c945d566a17374"
+    },
+    {
+      "slug": "practice-discount-threshold",
+      "concept": "discount-threshold",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 987906,
+      "sha256": "1308a1e62ec25faad9538c3027862b9a4338b52d73150fdbbee0d04f1505491f"
+    },
+    {
+      "slug": "practice-duration-budget",
+      "concept": "duration-budget",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 1172476,
+      "sha256": "3d17b51724fdfe600e6009d262e351283324bad53eb716186e577eabb5151c5f"
+    },
+    {
+      "slug": "practice-weighted-scores",
+      "concept": "weighted-scores",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 1228408,
+      "sha256": "ea614fad178b618d6735028c392fb7cd7096fa6056414a96663a59ccb1359df0"
+    },
+    {
+      "slug": "practice-ledger-balances",
+      "concept": "ledger-balances",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 1228004,
+      "sha256": "1bd089c73fc937e9c895c9352f4b9872cc284ec2eb4a963f923f8b6b3a922517"
+    },
+    {
+      "slug": "practice-integer-growth",
+      "concept": "integer-growth",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 1144628,
+      "sha256": "e818ecc947fde570b40cf06cb5e73743bc88c86518f200f13ea5033f36576cf4"
+    },
+    {
+      "slug": "practice-fair-allocation",
+      "concept": "fair-allocation",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 1124877,
+      "sha256": "6927b22f6098d59fc4fe02ee11b8ddce6059d1d10e062ea7a01ab94bfb5d9e4b"
+    },
+    {
+      "slug": "practice-grid-distance",
+      "concept": "grid-distance",
+      "group": "Numeric policies",
+      "lessons": 100,
+      "bytes": 1128860,
+      "sha256": "a365194158503b09ee08e0b6ca0fd01b03ab495be11b70704655c4a97838efcb"
+    },
+    {
+      "slug": "practice-threshold-windows",
+      "concept": "threshold-windows",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1121401,
+      "sha256": "9b42b758bf40661af92dc558df424a8809ecd4231390f6dff2bd5659f5908b2b"
+    },
+    {
+      "slug": "practice-recent-unique",
+      "concept": "recent-unique",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1183685,
+      "sha256": "07f07e811c9945e87fcbf35d7f828e99d556830f3a9e940472707d8cc92c24e3"
+    },
+    {
+      "slug": "practice-circular-rotation",
+      "concept": "circular-rotation",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1148828,
+      "sha256": "acc1a983d829bbde0ea3bd7dc13dd2fb6bd58d662ba1f7aa64cecab5f3f1aab0"
+    },
+    {
+      "slug": "practice-padded-chunks",
+      "concept": "padded-chunks",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1263433,
+      "sha256": "04604bdf21a56a70fac4c062ed74e563e248eb3c054ea9aeb6e505087341155c"
+    },
+    {
+      "slug": "practice-running-totals",
+      "concept": "running-totals",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1153847,
+      "sha256": "1e219bbd65c871e4919d7d75cf56291c1f6073bc4a0b3f6a19df52d2c566df0c"
+    },
+    {
+      "slug": "practice-adjacent-deltas",
+      "concept": "adjacent-deltas",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1216646,
+      "sha256": "349a957c332d4cdcc569d49a33d5d8567c225139b49005d46271e401f9cafaf4"
+    },
+    {
+      "slug": "practice-sorted-merge",
+      "concept": "sorted-merge",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1263356,
+      "sha256": "ca11bfdf3bec1e3dbb0502e5b612e1f252438e7c37fb8a8157074f827f21c44b"
+    },
+    {
+      "slug": "practice-stable-top-k",
+      "concept": "stable-top-k",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1438581,
+      "sha256": "55908b08416681e9c290510a826104d3bb33f6a78e8e4e719cc5ef7d95ce27e2"
+    },
+    {
+      "slug": "practice-stable-partition",
+      "concept": "stable-partition",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1241243,
+      "sha256": "4e708b34ea3a12a8472075097efd946550840bbdc9d88efc791d816fd278dcb7"
+    },
+    {
+      "slug": "practice-block-interleave",
+      "concept": "block-interleave",
+      "group": "Array transformations",
+      "lessons": 100,
+      "bytes": 1259599,
+      "sha256": "6e06d292eb77269064e6fe9a8e99ae59c5cc58fe0da73f0233d0bedd8a748c5e"
+    },
+    {
+      "slug": "practice-handle-normalization",
+      "concept": "handle-normalization",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1048882,
+      "sha256": "aabc48a65d11d2dbc9d8b96f4a3ea1bfd8c86ebd89efd0c1a2d622a438504b08"
+    },
+    {
+      "slug": "practice-slug-word-limit",
+      "concept": "slug-word-limit",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 991997,
+      "sha256": "299754dedc8b2e862aee058cb07d1e6541f366b5aa2414c78ad1261a35a28f7e"
+    },
+    {
+      "slug": "practice-word-abbreviation",
+      "concept": "word-abbreviation",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1081123,
+      "sha256": "605b5b4d7159ba4c3287669e3d21979273312b3853fc3623c08d03bf1a85d269"
+    },
+    {
+      "slug": "practice-token-masking",
+      "concept": "token-masking",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 984154,
+      "sha256": "b0843a57f6c1bf59638c26c46dd7fa4de2c87e48a93583b05d14d794fe955e09"
+    },
+    {
+      "slug": "practice-greedy-word-wrap",
+      "concept": "greedy-word-wrap",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1117230,
+      "sha256": "0134604fa64082f9fcc1535426973408a4221b92247fcbad2b79cc7b8dfda7e4"
+    },
+    {
+      "slug": "practice-substring-locations",
+      "concept": "substring-locations",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1133339,
+      "sha256": "6dc315fa8d79cba490ce3e23caaf74b638637d4568046fdb3903616dbe5cbb50"
+    },
+    {
+      "slug": "practice-filtered-acronyms",
+      "concept": "filtered-acronyms",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1007617,
+      "sha256": "af70527ff7df4b92313d8158bd279e696e42337b28e79e0ba523497ab2756c40"
+    },
+    {
+      "slug": "practice-word-frequency",
+      "concept": "word-frequency",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1222127,
+      "sha256": "a711f8c22832cdd68fa9f944ba716a55ebc0443a95e747fef94c37e501fd888f"
+    },
+    {
+      "slug": "practice-prefix-suffix-trim",
+      "concept": "prefix-suffix-trim",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1126727,
+      "sha256": "62d1ea3a30f61b6707703a29ad6da0a5b3efb58868b20b5c331af7eacb8650af"
+    },
+    {
+      "slug": "practice-bracket-depth",
+      "concept": "bracket-depth",
+      "group": "Text processing",
+      "lessons": 100,
+      "bytes": 1156954,
+      "sha256": "da226a6da0b7432766429bd89e94b98cab7cf0776f5833f6851fc1a2581db6e7"
+    },
+    {
+      "slug": "practice-grouped-totals",
+      "concept": "grouped-totals",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1380116,
+      "sha256": "2b5dc1cf1255acd25fcb2976e2bdeaf3f8d602ea0af958e392a70919799761aa"
+    },
+    {
+      "slug": "practice-latest-record-index",
+      "concept": "latest-record-index",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1472612,
+      "sha256": "d04c3e682fa0c17e11184078176c9258299ef1d47e271a4e3cfd65a2cdc4667f"
+    },
+    {
+      "slug": "practice-multi-key-ranking",
+      "concept": "multi-key-ranking",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1323822,
+      "sha256": "71934d350250a17b6d871952fe9e65feb13b6a7f541dd0f302a679a1b4e1c359"
+    },
+    {
+      "slug": "practice-lookup-enrichment",
+      "concept": "lookup-enrichment",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1474883,
+      "sha256": "f20d271e53e566bc00ab7cdf1b1c6f06841705cee34b4a329f7150f6f3863f09"
+    },
+    {
+      "slug": "practice-inventory-reconciliation",
+      "concept": "inventory-reconciliation",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1434876,
+      "sha256": "1844751149ecfece9c76e3cf302c2761a472370afcd908891daaa888d87f4c7c"
+    },
+    {
+      "slug": "practice-record-normalization",
+      "concept": "record-normalization",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1367523,
+      "sha256": "fadd1cfd22b2e122339f052ec2848ec2610ff2d94ff6c297053c3ebdce6dd78c"
+    },
+    {
+      "slug": "practice-deduplicate-keys",
+      "concept": "deduplicate-keys",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1379815,
+      "sha256": "ed2c30282f8983305677cb75889d349d2cfbefbe528e88d524f2e67db1a7605b"
+    },
+    {
+      "slug": "practice-rolling-record-average",
+      "concept": "rolling-record-average",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1707695,
+      "sha256": "e0257e276f7504ea3961fbdd138c08af13d45d4a08c3834d672b876e6be89a71"
+    },
+    {
+      "slug": "practice-group-extremes",
+      "concept": "group-extremes",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1448621,
+      "sha256": "89ffbe56e6324a907066ce7b8b30afb08f2cf3f48ca8190a0268fea88d6886f7"
+    },
+    {
+      "slug": "practice-record-change-log",
+      "concept": "record-change-log",
+      "group": "Record pipelines",
+      "lessons": 100,
+      "bytes": 1619567,
+      "sha256": "0a36e9e2ff5852591fd27a659d49bcbaec80381ce134db285599e23fa5700914"
+    },
+    {
+      "slug": "practice-multiset-subtraction",
+      "concept": "multiset-subtraction",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1332053,
+      "sha256": "726bec4dc89bd794d4116e04eca6ccdfa17734d3cc50467694c8e04615588d8f"
+    },
+    {
+      "slug": "practice-counted-intersection",
+      "concept": "counted-intersection",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1263275,
+      "sha256": "3fd28fff8a8973aa0b01c768c75bc4958d58ec200059bd690abdd27e8bdf5608"
+    },
+    {
+      "slug": "practice-bounded-cartesian",
+      "concept": "bounded-cartesian",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1271840,
+      "sha256": "5dc12d1e5df9d8605b15af1fa3eb3e4d37641eab46d2bb50ae836ae17d56dfdf"
+    },
+    {
+      "slug": "practice-consecutive-groups",
+      "concept": "consecutive-groups",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1268115,
+      "sha256": "73bc332a226e9084e604118508b6c3b2cdb2f98811f5715e51e217f75a5681c1"
+    },
+    {
+      "slug": "practice-schedule-conflicts",
+      "concept": "schedule-conflicts",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1397081,
+      "sha256": "f0079100002970a7253335322291323819118f3d049387c6bf423e70e5ac2039"
+    },
+    {
+      "slug": "practice-histogram-buckets",
+      "concept": "histogram-buckets",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1323100,
+      "sha256": "0556188d6e21896cb9be5c76da9635ab708fb9e1cef88fbffe29d4a83ad614dd"
+    },
+    {
+      "slug": "practice-priority-dispatch",
+      "concept": "priority-dispatch",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1398146,
+      "sha256": "1b60a1ff5319adf84a478309b302ac861596ed0523d20dea69fd89228beadfeb"
+    },
+    {
+      "slug": "practice-prefix-candidates",
+      "concept": "prefix-candidates",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1257284,
+      "sha256": "6cd8d7761ac925c721e73c96caa670857da1357b25384f4e6cc20fb20beecb8b"
+    },
+    {
+      "slug": "practice-matrix-quarter-turn",
+      "concept": "matrix-quarter-turn",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1225856,
+      "sha256": "bd331569aeab46663f1981cd5959db954c09ae3712919a93c0bb8b0a050f8fdb"
+    },
+    {
+      "slug": "practice-matrix-row-selection",
+      "concept": "matrix-row-selection",
+      "group": "Collection reasoning",
+      "lessons": 100,
+      "bytes": 1420813,
+      "sha256": "9a8a614b32fbbe002b27b911aa5ba788c8c06ed23af888417f93be9d1af0b848"
+    },
+    {
+      "slug": "practice-query-pair-parser",
+      "concept": "query-pair-parser",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1524780,
+      "sha256": "b81039c87fb0db1bd099dc013fc9f7fb6b80bfec16234e6e2a4e55819c03dbb0"
+    },
+    {
+      "slug": "practice-simple-delimited-rows",
+      "concept": "simple-delimited-rows",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1492925,
+      "sha256": "6fec7d0c5317a967315cb48248ec66b4cbebc1189e2789c9c4f7673b294848b4"
+    },
+    {
+      "slug": "practice-record-schema-report",
+      "concept": "record-schema-report",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1589937,
+      "sha256": "f5ceb7e1c1a7ac3f5ce4e3872a1d6fb1aeb64836be833c7c5645c696f95a100f"
+    },
+    {
+      "slug": "practice-own-field-projection",
+      "concept": "own-field-projection",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1347714,
+      "sha256": "dfe7d441fb5233660fffa64a1b667639341e19556d43bd49c2450aa983983a7e"
+    },
+    {
+      "slug": "practice-key-alias-migration",
+      "concept": "key-alias-migration",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1272698,
+      "sha256": "dc3d9a9cc5b8f7dc54cff23e5218fe2a3acdc54fdaf6dcdd90255eac8d739032"
+    },
+    {
+      "slug": "practice-safe-dotted-lookup",
+      "concept": "safe-dotted-lookup",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1482744,
+      "sha256": "fdc9c5c124527081efea00c7593d2a470ceb33c9d12c6584ef45d6fae6e8f902"
+    },
+    {
+      "slug": "practice-bounded-json-merge",
+      "concept": "bounded-json-merge",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1757397,
+      "sha256": "101a714c32438d4fddc419d31f158352abef4be4ba55f3366eadf1f214473367"
+    },
+    {
+      "slug": "practice-scored-tree-pruning",
+      "concept": "scored-tree-pruning",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1920837,
+      "sha256": "b1a32f4fcb2a1b428dde17b225dafbcccb379c107ed9d6ca2ad0116d24b870d9"
+    },
+    {
+      "slug": "practice-preorder-tree-report",
+      "concept": "preorder-tree-report",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 2916259,
+      "sha256": "dd66ab684a129c0684353fbe8add96116d083bc89edafca6963c70b389bdafb3"
+    },
+    {
+      "slug": "practice-rolling-integer-checksum",
+      "concept": "rolling-integer-checksum",
+      "group": "Validation and serialization",
+      "lessons": 100,
+      "bytes": 1232071,
+      "sha256": "dca6b741b1406a2196f25af2e11caf4350dd0f1854c8a785e2e2a994331187ca"
+    },
+    {
+      "slug": "practice-todo-reducer",
+      "concept": "todo-reducer",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1715284,
+      "sha256": "c739f500d3287a3fc59719232b260fd001a20caffb544e6739ed8cee4005ab18"
+    },
+    {
+      "slug": "practice-lru-cache-events",
+      "concept": "lru-cache-events",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1768770,
+      "sha256": "4980a83f8dc5560705827614cb323635ace9c06ab43be2d7e3a6bed736dd7f44"
+    },
+    {
+      "slug": "practice-retry-schedule",
+      "concept": "retry-schedule",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1085036,
+      "sha256": "aff630647ecec5e73221912f5e1edd380d0287873caf19af07276d62705b9b60"
+    },
+    {
+      "slug": "practice-token-quota",
+      "concept": "token-quota",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1445295,
+      "sha256": "c2591de4f70b1ab7f0b7377891a7306f5f2f0a50a044bca736bcb1280e95ea31"
+    },
+    {
+      "slug": "practice-cursor-pagination",
+      "concept": "cursor-pagination",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1924426,
+      "sha256": "944a018ae3ffb903f81abdbe3d8a4f641d9651b605180e8dbbccadf9ea2a8f67"
+    },
+    {
+      "slug": "practice-order-state-machine",
+      "concept": "order-state-machine",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1398921,
+      "sha256": "99f868c94ca65f5c49073358c41a76b442e97d1da19b23973660b1e9f6ea07bf"
+    },
+    {
+      "slug": "practice-feature-gate",
+      "concept": "feature-gate",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1323169,
+      "sha256": "2ecd9802c3289e927399ccae9b255ea25dbb8308c98127c8a515b6b66c161890"
+    },
+    {
+      "slug": "practice-voting-tally",
+      "concept": "voting-tally",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1616338,
+      "sha256": "fe0238691716ab81c892c5bcb4f533953b6e7433478b432c69dea30f07493547"
+    },
+    {
+      "slug": "practice-inventory-events",
+      "concept": "inventory-events",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1464191,
+      "sha256": "dad322dddc0e5686910f6b247e503879ccdfe8968b4606820ecc6280fe988341"
+    },
+    {
+      "slug": "practice-event-summary",
+      "concept": "event-summary",
+      "group": "State and events",
+      "lessons": 100,
+      "bytes": 1863371,
+      "sha256": "74ed46c035cf76020d32aa4832ed9f7160034c891cef5a7f52527e89a7294338"
+    },
+    {
+      "slug": "practice-binary-search-range",
+      "concept": "binary-search-range",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1329941,
+      "sha256": "15972a1654b267351207613436614d46d3b6fc16f0acc25581931428f6ba598a"
+    },
+    {
+      "slug": "practice-sliding-window-sum",
+      "concept": "sliding-window-sum",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1393173,
+      "sha256": "b6318ea9bdbd0671c0f403435863785fe4cf11e37efbd9290f7115b2d1be19f9"
+    },
+    {
+      "slug": "practice-longest-target-run",
+      "concept": "longest-target-run",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1275772,
+      "sha256": "1a8c7a5475ae0e3b795e99e9612e339f370ae01a93727f7e7754bbf1eaa55c6f"
+    },
+    {
+      "slug": "practice-two-sum-index-pairs",
+      "concept": "two-sum-index-pairs",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1275837,
+      "sha256": "cba57cf1e94316773f2ef4660a9c43c182a9d36ce30f8b7d85a6fcaa83a1cc98"
+    },
+    {
+      "slug": "practice-grid-neighbors",
+      "concept": "grid-neighbors",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1595700,
+      "sha256": "07ed44a6a0c3d3036a218f888b213c1afe45c48d5e4637ff2c229842c33f912b"
+    },
+    {
+      "slug": "practice-bfs-shortest-path",
+      "concept": "bfs-shortest-path",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1548345,
+      "sha256": "0d615aba451760d0e06569b7e809c489c0d1a0fa56c1ca1361a0c860dc7c0ecc"
+    },
+    {
+      "slug": "practice-dependency-order",
+      "concept": "dependency-order",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1686110,
+      "sha256": "adf72e9b12f6aa77b3fb26d63f6b51329c71844f3dedf514bf8ba83b241a9533"
+    },
+    {
+      "slug": "practice-run-length-encoding",
+      "concept": "run-length-encoding",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1353516,
+      "sha256": "f077eab4fb8d8d5caa978d8607bebab5967c97159fd1cd574f225eeba7371ce6"
+    },
+    {
+      "slug": "practice-longest-common-prefix",
+      "concept": "longest-common-prefix",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1170811,
+      "sha256": "f0a95c7c668891d8682e5f013e23d4aa9e37dd80d9921068fa334ca4828b3d9c"
+    },
+    {
+      "slug": "practice-interval-merging",
+      "concept": "interval-merging",
+      "group": "Algorithms",
+      "lessons": 100,
+      "bytes": 1409901,
+      "sha256": "a0609ef5cf18846de24498e8205dd4c0e1c67dc09bc09f20dfdb6f75d16fb077"
+    }
+  ],
+  "totals": {
+    "lessons": 8000,
+    "knowledgeItems": 32000,
+    "codeLabs": 8000,
+    "testCases": 54736,
+    "contentBlocks": 40000
+  },
+  "note": "8,000 parameterized practice scenarios across 80 concepts; these are not 8,000 distinct algorithms."
+}

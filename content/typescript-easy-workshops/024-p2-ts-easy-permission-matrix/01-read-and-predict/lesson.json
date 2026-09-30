@@ -1,0 +1,127 @@
+{
+  "id": "sf_fd567fe324481de8cd974192",
+  "title": "Render a Role Permission Matrix: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace buildMatrix without running it and distinguish the contract from an implementation.\n\n**The contract.** An admin settings page shows a grid of roles x resources. Write `buildMatrix(roles, resources, grants)`. Each grant is a string `role:resource:action` where action is `create`, `read`, `update` or `delete`; a resource of `*` means every resource and an action of `*` means every action. Return one row per role, in `roles` order: `{ role, cells }` where `cells` maps each resource (in `resources` order) to a 4-character string of `C`, `R`, `U`, `D` in that order, with `-` for a missing permission (e.g. `-R--`, `CRU-`). Grants that mention a role or resource not in the lists are ignored."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export type MatrixRow = { role: string; cells: Record<string, string> };\n\nconst ACTIONS = [\"create\", \"read\", \"update\", \"delete\"] as const;\nconst LETTERS = \"CRUD\";\n\nexport function buildMatrix(roles: string[], resources: string[], grants: string[]): MatrixRow[] {\n  const granted = new Set<string>();\n  for (const grant of grants) {\n    const [role, resource, action] = grant.split(\":\");\n    const targets = resource === \"*\" ? resources : [resource];\n    const actions: readonly string[] = action === \"*\" ? ACTIONS : [action];\n    for (const target of targets) for (const a of actions) granted.add(`${role}:${target}:${a}`);\n  }\n  return roles.map((role) => ({\n    role,\n    cells: Object.fromEntries(\n      resources.map((resource) => [\n        resource,\n        ACTIONS.map((action, i) => (granted.has(`${role}:${resource}:${action}`) ? LETTERS[i] : \"-\")).join(\"\"),\n      ]),\n    ),\n  }));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"viewer:posts:read\",\"viewer:users:read\"]]` to the function's parameters. The required result is `[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}}]`.\n\nFirst expand every grant into plain facts like `viewer:posts:read`, turning each `*` into the full list, and put those facts into a Set. Then build the output: for each role, for each resource, go through the four actions in order and write the letter if the Set has that fact, otherwise a dash. Because you only ever look up facts for the roles and resources you were given, grants for unknown ones simply never show up."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Normalising first (expand wildcards into a `Set<string>` of `role:resource:action` keys) separates parsing from rendering and makes lookups O(1); the render is O(roles * resources * 4). Keep the action list as a `const` tuple so the letter string and the action order can never drift apart. `Object.fromEntries(resources.map(...))` builds `cells` in resource order, which is the column order the UI will iterate. Fixed-width cells (`-R--`) are easier to scan and diff than `R`. Watch out for grants with extra colons or typos in the action name: here they are silently ignored, but a real admin tool should validate grants at write time and surface bad ones."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"resource === \\\"*\\\" ? resources : [resource]\"` with `\"resource === \\\"*\\\" ? [resource] : resources\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Render a Role Permission Matrix in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_295e4c6e77e710b583c84781",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildMatrix([\"admin\",\"editor\",\"viewer\"], [\"posts\",\"users\"], [\"viewer:posts:read\",\"viewer:users:read\"]).",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}}]",
+        "choices": [
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}}]",
+          "[{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}}]",
+          "[{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}},{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]"
+        ],
+        "explanation": "The read-only viewer case returns [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}}]. Follow the implementation with these arguments, preserving types and collection order. First expand every grant into plain facts like `viewer:posts:read`, turning each `*` into the full list, and put those facts into a Set. Then build the output: for each role, for each resource, go through the four actions in order and write the letter if the Set has that fact, otherwise a dash. Because you only ever look up facts for the roles and resources you were given, grants for unknown ones simply never show up."
+      }
+    },
+    {
+      "id": "sf_4d5cd5019e952251b69309f1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildMatrix([\"admin\",\"editor\",\"viewer\"], [\"posts\",\"users\"], [\"admin:*:*\"]).",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+        "choices": [
+          "[{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}}]",
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}}]",
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]"
+        ],
+        "explanation": "The a double wildcard grants everything case returns [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]. Follow the implementation with these arguments, preserving types and collection order. First expand every grant into plain facts like `viewer:posts:read`, turning each `*` into the full list, and put those facts into a Set. Then build the output: for each role, for each resource, go through the four actions in order and write the letter if the Set has that fact, otherwise a dash. Because you only ever look up facts for the roles and resources you were given, grants for unknown ones simply never show up."
+      }
+    },
+    {
+      "id": "sf_b9399d220e6397f39b27f3b3",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildMatrix([\"admin\",\"editor\",\"viewer\"], [\"posts\",\"users\"], [\"editor:posts:update\",\"editor:posts:create\",\"editor:posts:read\"]).",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"CRU-\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+        "choices": [
+          "[{\"role\":\"editor\",\"cells\":{\"posts\":\"CRU-\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"CRU-\",\"users\":\"----\"}},{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"CRU-\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"CRU-\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]"
+        ],
+        "explanation": "The letters keep CRUD order regardless of grant order case returns [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"CRU-\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]. Follow the implementation with these arguments, preserving types and collection order. First expand every grant into plain facts like `viewer:posts:read`, turning each `*` into the full list, and put those facts into a Set. Then build the output: for each role, for each resource, go through the four actions in order and write the letter if the Set has that fact, otherwise a dash. Because you only ever look up facts for the roles and resources you were given, grants for unknown ones simply never show up."
+      }
+    },
+    {
+      "id": "sf_6a7b204bb25beca1bd9dcc63",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"resource === \\\"*\\\" ? resources : [resource]\"` to `\"resource === \\\"*\\\" ? [resource] : resources\"`. For arguments `[[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+        "choices": [
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "[{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]"
+        ],
+        "explanation": "The edited code returns [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}], while the contract requires [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

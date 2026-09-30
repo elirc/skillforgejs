@@ -1,0 +1,119 @@
+{
+  "id": "sf_647cc96e3da374766fb68781",
+  "title": "Temperature Total Amount: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace temperatureTotalAmount without running it and distinguish the contract from an implementation.\n\n**The contract.** A temperature summary receives rows with amount values. Write a function that returns the sum of all row amounts."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function temperatureTotalAmount(rows) {\n    return rows.reduce((total, row) => total + row.amount, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"amount\":3},{\"amount\":7}]]` to the function's parameters. The required result is `10`.\n\nExample: temperatureTotalAmount([{\"amount\":3},{\"amount\":7}]) produces 10. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “returns zero for no rows”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for no rows”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Temperature Total Amount in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_06f28bebb07f5c97ea6b6d92",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureTotalAmount([{\"amount\":3},{\"amount\":7}]).",
+      "conceptTags": [
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "10",
+        "choices": [
+          "11",
+          "9",
+          "\"10\"",
+          "10"
+        ],
+        "explanation": "The totals amounts case returns 10. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureTotalAmount([{\"amount\":3},{\"amount\":7}]) produces 10. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_ff4c278f90cd37c25e04d6fc",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureTotalAmount([]).",
+      "conceptTags": [
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "0",
+          "1",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The returns zero for no rows case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureTotalAmount([{\"amount\":3},{\"amount\":7}]) produces 10. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_2db81af8611edd8883ce414b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureTotalAmount([{\"amount\":5},{\"amount\":-2}]).",
+      "conceptTags": [
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "4",
+          "2",
+          "\"3\"",
+          "3"
+        ],
+        "explanation": "The handles negatives case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureTotalAmount([{\"amount\":3},{\"amount\":7}]) produces 10. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_83d5bae00b1cbd8aafa244d7",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[{\"amount\":3},{\"amount\":7}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "11",
+        "choices": [
+          "10",
+          "12",
+          "11",
+          "\"11\""
+        ],
+        "explanation": "The edited code returns 11, while the contract requires 10. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

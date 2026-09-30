@@ -1,0 +1,127 @@
+{
+  "id": "sf_1f4eee764a9ae0cafb43a4ec",
+  "title": "Unique Slug with Numeric Suffix: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace uniqueSlug without running it and distinguish the contract from an implementation.\n\n**The contract.** A CMS builds URL slugs from post titles and must never reuse one. Write `uniqueSlug(title, existing)`. First slugify: lowercase, replace every run of characters that are not `a-z` or `0-9` with a single `-`, and trim `-` from both ends; if nothing is left, use `untitled`. If that base slug is not in `existing`, return it. Otherwise return `base-2`, `base-3`, ... - the first one not in `existing` (fill gaps: if `post` and `post-3` exist, return `post-2`)."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function uniqueSlug(title, existing) {\n    const base = title\n        .toLowerCase()\n        .replace(/[^a-z0-9]+/g, \"-\")\n        .replace(/^-+|-+$/g, \"\") || \"untitled\";\n    const taken = new Set(existing);\n    if (!taken.has(base))\n        return base;\n    let n = 2;\n    while (taken.has(`${base}-${n}`))\n        n++;\n    return `${base}-${n}`;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"Hello World\",[]]` to the function's parameters. The required result is `\"hello-world\"`.\n\nDo it in two steps. Step one turns the title into a slug: lowercase it, then use a regular expression like `/[^a-z0-9]+/g` to replace every run of 'bad' characters with one dash, then remove dashes at the start and end. If the result is empty (the title was only punctuation), use `untitled`. Step two checks for collisions: put the existing slugs into a Set so each lookup is instant. If the base is free, you are done. If not, start a counter at 2 and keep trying `base-2`, `base-3` until you find one that is not in the Set."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Normalising with one regex that matches runs (`+`) is what prevents `c-net--tips`; trimming afterwards handles leading and trailing symbols. Build a `Set` once (O(n)) so the probe loop is O(k) for k collisions instead of O(n*k) with `includes`. Start at 2, not 1: that is the convention users expect (`post`, `post-2`). Only suffix when the base itself is taken - `post-2` existing alone does not stop you returning `post`. Watch the digit case `release-2-0`: its suffixed form is `release-2-0-2`, which is why you never try to parse an existing numeric tail. In a real app check-then-insert is racy; back it with a unique index and retry on a constraint violation."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"||\"` with `\"&&\"`. OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Unique Slug with Numeric Suffix in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d3448d703b66578729205391",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of uniqueSlug(\"Hello World\", []).",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "sets",
+        "crud",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"hello-world\"",
+        "choices": [
+          "\"hello-world\"",
+          "\"HELLO-WORLD\"",
+          "\"hello-world \"",
+          "null"
+        ],
+        "explanation": "The a free slug is returned as-is case returns \"hello-world\". Follow the implementation with these arguments, preserving types and collection order. Do it in two steps. Step one turns the title into a slug: lowercase it, then use a regular expression like `/[^a-z0-9]+/g` to replace every run of 'bad' characters with one dash, then remove dashes at the start and end. If the result is empty (the title was only punctuation), use `untitled`. Step two checks for collisions: put the existing slugs into a Set so each lookup is instant. If the base is free, you are done. If not, start a counter at 2 and keep trying `base-2`, `base-3` until you find one that is not in the Set."
+      }
+    },
+    {
+      "id": "sf_f72a7accddc44142d120259e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of uniqueSlug(\"Hello World\", [\"hello-world\"]).",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "sets",
+        "crud",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"hello-world-2\"",
+        "choices": [
+          "\"HELLO-WORLD-2\"",
+          "\"hello-world-2 \"",
+          "\"hello-world-2\"",
+          "null"
+        ],
+        "explanation": "The a taken slug gets -2 case returns \"hello-world-2\". Follow the implementation with these arguments, preserving types and collection order. Do it in two steps. Step one turns the title into a slug: lowercase it, then use a regular expression like `/[^a-z0-9]+/g` to replace every run of 'bad' characters with one dash, then remove dashes at the start and end. If the result is empty (the title was only punctuation), use `untitled`. Step two checks for collisions: put the existing slugs into a Set so each lookup is instant. If the base is free, you are done. If not, start a counter at 2 and keep trying `base-2`, `base-3` until you find one that is not in the Set."
+      }
+    },
+    {
+      "id": "sf_21a5b3b6924cdb402dae2f19",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of uniqueSlug(\"Hello World\", [\"hello-world\",\"hello-world-2\",\"hello-world-3\"]).",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "sets",
+        "crud",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"hello-world-4\"",
+        "choices": [
+          "\"HELLO-WORLD-4\"",
+          "\"hello-world-4 \"",
+          "\"hello-world-4\"",
+          "null"
+        ],
+        "explanation": "The keeps counting past taken suffixes case returns \"hello-world-4\". Follow the implementation with these arguments, preserving types and collection order. Do it in two steps. Step one turns the title into a slug: lowercase it, then use a regular expression like `/[^a-z0-9]+/g` to replace every run of 'bad' characters with one dash, then remove dashes at the start and end. If the result is empty (the title was only punctuation), use `untitled`. Step two checks for collisions: put the existing slugs into a Set so each lookup is instant. If the base is free, you are done. If not, start a counter at 2 and keep trying `base-2`, `base-3` until you find one that is not in the Set."
+      }
+    },
+    {
+      "id": "sf_14c8c553ed3222f84a64d22a",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"||\"` to `\"&&\"`. For arguments `[\"Hello World\",[]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "sets",
+        "crud",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"untitled\"",
+        "choices": [
+          "\"untitled\"",
+          "\"hello-world\"",
+          "\"UNTITLED\"",
+          "\"untitled \""
+        ],
+        "explanation": "The edited code returns \"untitled\", while the contract requires \"hello-world\". OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+      }
+    }
+  ]
+}

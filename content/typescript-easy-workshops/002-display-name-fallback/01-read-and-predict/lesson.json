@@ -1,0 +1,119 @@
+{
+  "id": "sf_0b9ba963f669e6284f4e28fd",
+  "title": "Display Name Fallback: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace displayNameFallback without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript profile card can receive first and last names, but some accounts only have a username. Write a function that returns \"first last\" when both names exist, otherwise returns the username."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Profile = { firstName?: string; lastName?: string; username: string };\n\nexport function displayNameFallback(profile: Profile): string {\n  if (profile.firstName && profile.lastName) return `${profile.firstName} ${profile.lastName}`;\n  return profile.username;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"username\":\"ada\"}]` to the function's parameters. The required result is `\"Ada Lovelace\"`.\n\nExample: displayNameFallback({\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"username\":\"ada\"}) produces \"Ada Lovelace\". Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nCompare “falls back to username”: input [{\"firstName\":\"Ada\",\"username\":\"ada\"}] produces \"ada\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nTempting mistake: A truthiness check also replaces 0, false, and an empty string. Nullish absence and falsiness are different rules.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “falls back to username”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"&&\"` with `\"||\"`. AND requires both conditions; OR accepts either. Build a small truth table: the two operators differ when exactly one condition is true."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Display Name Fallback in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_a4c36f659fb730d971a01733",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of displayNameFallback({\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"username\":\"ada\"}).",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Ada Lovelace\"",
+        "choices": [
+          "\"ADA LOVELACE\"",
+          "\"ada lovelace\"",
+          "\"Ada Lovelace\"",
+          "\"Ada Lovelace \""
+        ],
+        "explanation": "The uses first and last name case returns \"Ada Lovelace\". Follow the implementation with these arguments, preserving types and collection order. Example: displayNameFallback({\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"username\":\"ada\"}) produces \"Ada Lovelace\". Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_47f81004ad1bfb7b672a284e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of displayNameFallback({\"firstName\":\"Ada\",\"username\":\"ada\"}).",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"ada\"",
+        "choices": [
+          "\"ADA\"",
+          "\"ada \"",
+          "\"ada\"",
+          "null"
+        ],
+        "explanation": "The falls back to username case returns \"ada\". Follow the implementation with these arguments, preserving types and collection order. Example: displayNameFallback({\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"username\":\"ada\"}) produces \"Ada Lovelace\". Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_79cfa4d9843defcffeafb8a6",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of displayNameFallback({\"username\":\"ghost-user\"}).",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"ghost-user\"",
+        "choices": [
+          "\"GHOST-USER\"",
+          "\"ghost-user \"",
+          "null",
+          "\"ghost-user\""
+        ],
+        "explanation": "The falls back when names are missing case returns \"ghost-user\". Follow the implementation with these arguments, preserving types and collection order. Example: displayNameFallback({\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"username\":\"ada\"}) produces \"Ada Lovelace\". Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_928ccb2bbf809c65cdb7a438",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"&&\"` to `\"||\"`. For arguments `[{\"firstName\":\"Ada\",\"username\":\"ada\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Ada undefined\"",
+        "choices": [
+          "\"ada\"",
+          "\"ADA UNDEFINED\"",
+          "\"Ada undefined\"",
+          "\"ada undefined\""
+        ],
+        "explanation": "The edited code returns \"Ada undefined\", while the contract requires \"ada\". AND requires both conditions; OR accepts either. Build a small truth table: the two operators differ when exactly one condition is true."
+      }
+    }
+  ]
+}

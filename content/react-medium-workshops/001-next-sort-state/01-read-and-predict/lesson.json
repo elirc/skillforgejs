@@ -1,0 +1,123 @@
+{
+  "id": "sf_1ea621ddaf30cfed09947540",
+  "title": "Next Sort State: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace nextSortState without running it and distinguish the contract from an implementation.\n\n**The contract.** A React table header cycles through sort states when clicked. Write a helper that returns \"asc\" after \"none\", \"desc\" after \"asc\", and \"none\" after \"desc\"."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function nextSortState(current) {\n    if (current === \"none\")\n        return \"asc\";\n    if (current === \"asc\")\n        return \"desc\";\n    return \"none\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"none\"]` to the function's parameters. The required result is `\"asc\"`.\n\nExample: nextSortState(\"none\") produces \"asc\". State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nCompare “ascending becomes descending”: input [\"asc\"] produces \"desc\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nTempting mistake: A boolean comparator is not a valid three-way numeric comparator. Equal keys also need a predictable tie policy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “ascending becomes descending”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"===\"` with `\"!==\"`. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Next Sort State in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_3c3037a628ce4fb907e96144",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of nextSortState(\"none\").",
+      "conceptTags": [
+        "react",
+        "state-machines",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"asc\"",
+        "choices": [
+          "\"ASC\"",
+          "\"asc\"",
+          "\"asc \"",
+          "null"
+        ],
+        "explanation": "The none becomes ascending case returns \"asc\". Follow the implementation with these arguments, preserving types and collection order. Example: nextSortState(\"none\") produces \"asc\". State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_0a2ad4bba3a5c558999e56bc",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of nextSortState(\"asc\").",
+      "conceptTags": [
+        "react",
+        "state-machines",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"desc\"",
+        "choices": [
+          "\"desc\"",
+          "\"DESC\"",
+          "\"desc \"",
+          "null"
+        ],
+        "explanation": "The ascending becomes descending case returns \"desc\". Follow the implementation with these arguments, preserving types and collection order. Example: nextSortState(\"none\") produces \"asc\". State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_2c24fc9291f8dd93d06de49c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of nextSortState(\"desc\").",
+      "conceptTags": [
+        "react",
+        "state-machines",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"none\"",
+        "choices": [
+          "\"NONE\"",
+          "\"none \"",
+          "\"none\"",
+          "null"
+        ],
+        "explanation": "The descending clears sorting case returns \"none\". Follow the implementation with these arguments, preserving types and collection order. Example: nextSortState(\"none\") produces \"asc\". State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_c39ec4e49362e3016ecd54f1",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"===\"` to `\"!==\"`. For arguments `[\"asc\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "state-machines",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"none\"",
+        "choices": [
+          "\"desc\"",
+          "\"none\"",
+          "\"NONE\"",
+          "\"none \""
+        ],
+        "explanation": "The edited code returns \"none\", while the contract requires \"desc\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    }
+  ]
+}

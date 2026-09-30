@@ -1,0 +1,119 @@
+{
+  "id": "sf_b3f1653847d1bc5a5060e0c9",
+  "title": "Temperature Clamp All: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace temperatureClampAll without running it and distinguish the contract from an implementation.\n\n**The contract.** A temperature chart must keep every reading inside a visible range. Write a function that returns a new array where values below min become min and values above max become max."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function temperatureClampAll(values, min, max) {\n    return values.map((value) => Math.min(Math.max(value, min), max));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[-15,5,30],-10,25]` to the function's parameters. The required result is `[-10,5,25]`.\n\nExample: temperatureClampAll([-15,5,30], -10, 25) produces [-10,5,25]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound.\n\nCompare “keeps values inside the range”: input [[-10,5],-10,25] produces [-10,5]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound.\n\nTempting mistake: A check for only one boundary leaves the other side invalid. Include exact boundaries in the examples.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “keeps values inside the range”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"min\"` with `\"max\"`. The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Temperature Clamp All in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_988995444707c9ce39b0dbd1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureClampAll([-15,5,30], -10, 25).",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[-10,5,25]",
+        "choices": [
+          "[5,25]",
+          "[25,5,-10]",
+          "[-10,5,25,-10]",
+          "[-10,5,25]"
+        ],
+        "explanation": "The clamps low and high values case returns [-10,5,25]. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureClampAll([-15,5,30], -10, 25) produces [-10,5,25]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound."
+      }
+    },
+    {
+      "id": "sf_5e12b4b50ed97554e6b06f90",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureClampAll([-10,5], -10, 25).",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[-10,5]",
+        "choices": [
+          "[5]",
+          "[-10,5]",
+          "[5,-10]",
+          "[-10,5,-10]"
+        ],
+        "explanation": "The keeps values inside the range case returns [-10,5]. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureClampAll([-15,5,30], -10, 25) produces [-10,5,25]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound."
+      }
+    },
+    {
+      "id": "sf_5a92b57a27cd8c37187e2a93",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureClampAll([], -10, 25).",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[]",
+          "[null]",
+          "null",
+          "[-10,5,25]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureClampAll([-15,5,30], -10, 25) produces [-10,5,25]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound."
+      }
+    },
+    {
+      "id": "sf_7e3a64ef39a9adf78366d741",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"min\"` to `\"max\"`. For arguments `[[-15,5,30],-10,25]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[25,25,30]",
+        "choices": [
+          "[-10,5,25]",
+          "[25,30]",
+          "[30,25,25]",
+          "[25,25,30]"
+        ],
+        "explanation": "The edited code returns [25,25,30], while the contract requires [-10,5,25]. The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sf_615b4e5490e4734e957de499",
+  "title": "Latency Uppercase Labels: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace latencyUppercaseLabels without running it and distinguish the contract from an implementation.\n\n**The contract.** A latency badge list should highlight important labels. Write a function that returns a new array with every label uppercased."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function latencyUppercaseLabels(labels) {\n    return labels.map((label) => label.toUpperCase());\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"open\",\"Done\"]]` to the function's parameters. The required result is `[\"OPEN\",\"DONE\"]`.\n\nExample: latencyUppercaseLabels([\"open\",\"Done\"]) produces [\"OPEN\",\"DONE\"]. Project each included record into the requested output shape, keeping the required input order.\n\nCompare “handles empty strings”: input [[\"\"]] produces [\"\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty strings”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"toUpperCase\"` with `\"toLowerCase\"`. The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Latency Uppercase Labels in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_ea0dc6e28da889b54df81933",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyUppercaseLabels([\"open\",\"Done\"]).",
+      "conceptTags": [
+        "strings",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"OPEN\",\"DONE\"]",
+        "choices": [
+          "[\"OPEN\",\"DONE\"]",
+          "[\"DONE\"]",
+          "[\"DONE\",\"OPEN\"]",
+          "[\"OPEN\",\"DONE\",\"OPEN\"]"
+        ],
+        "explanation": "The uppercases labels case returns [\"OPEN\",\"DONE\"]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyUppercaseLabels([\"open\",\"Done\"]) produces [\"OPEN\",\"DONE\"]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_9d0a00fde72270beae490f66",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyUppercaseLabels([\"\"]).",
+      "conceptTags": [
+        "strings",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"\"]",
+        "choices": [
+          "[]",
+          "[\"\",\"\"]",
+          "[\"\"]",
+          "null"
+        ],
+        "explanation": "The handles empty strings case returns [\"\"]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyUppercaseLabels([\"open\",\"Done\"]) produces [\"OPEN\",\"DONE\"]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_b2fff2dc8f69d10c34978f30",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyUppercaseLabels([]).",
+      "conceptTags": [
+        "strings",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[\"OPEN\",\"DONE\"]",
+          "[]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: latencyUppercaseLabels([\"open\",\"Done\"]) produces [\"OPEN\",\"DONE\"]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_c243a5fbe35c2870ae75d072",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"toUpperCase\"` to `\"toLowerCase\"`. For arguments `[[\"open\",\"Done\"]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"open\",\"done\"]",
+        "choices": [
+          "[\"OPEN\",\"DONE\"]",
+          "[\"open\",\"done\"]",
+          "[\"done\"]",
+          "[\"done\",\"open\"]"
+        ],
+        "explanation": "The edited code returns [\"open\",\"done\"], while the contract requires [\"OPEN\",\"DONE\"]. The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

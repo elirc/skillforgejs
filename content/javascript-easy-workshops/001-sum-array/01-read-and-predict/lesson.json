@@ -1,0 +1,119 @@
+{
+  "id": "sf_b47d447d4212af97148ff5cc",
+  "title": "Sum an Array: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace sumArray without running it and distinguish the contract from an implementation.\n\n**The contract.** A dashboard receives a list of daily point totals. Write a function that returns the sum of all numbers in the array. If there are no entries yet, return 0."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function sumArray(numbers) {\n    return numbers.reduce((total, value) => total + value, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3]]` to the function's parameters. The required result is `6`.\n\nExample: sumArray([1,2,3]) produces 6. Keep a running sum initialized to zero. Each element contributes once; the empty list contributes nothing.\n\nCompare “sums to zero for an empty list”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Keep a running sum initialized to zero. Each element contributes once; the empty list contributes nothing.\n\nTempting mistake: Starting from the first element without an empty-list guard can produce undefined or throw.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost. One pass costs O(n) time and O(1) accumulator space.\n\nRegression check: preserve the contract illustrated by “sums to zero for an empty list”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Sum an Array in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0dc7a614792e17cced6bb372",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of sumArray([1,2,3]).",
+      "conceptTags": [
+        "arrays",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "6",
+        "choices": [
+          "7",
+          "5",
+          "\"6\"",
+          "6"
+        ],
+        "explanation": "The sums a small list case returns 6. Follow the implementation with these arguments, preserving types and collection order. Example: sumArray([1,2,3]) produces 6. Keep a running sum initialized to zero. Each element contributes once; the empty list contributes nothing."
+      }
+    },
+    {
+      "id": "sf_c4426d1763e147e178906e03",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of sumArray([]).",
+      "conceptTags": [
+        "arrays",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "0",
+          "1",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The sums to zero for an empty list case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: sumArray([1,2,3]) produces 6. Keep a running sum initialized to zero. Each element contributes once; the empty list contributes nothing."
+      }
+    },
+    {
+      "id": "sf_00bbcb0bc957e618f67d564a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of sumArray([10,-4,2]).",
+      "conceptTags": [
+        "arrays",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "8",
+        "choices": [
+          "9",
+          "7",
+          "8",
+          "\"8\""
+        ],
+        "explanation": "The handles negatives case returns 8. Follow the implementation with these arguments, preserving types and collection order. Example: sumArray([1,2,3]) produces 6. Keep a running sum initialized to zero. Each element contributes once; the empty list contributes nothing."
+      }
+    },
+    {
+      "id": "sf_a03b2868bd983d5a0d44cdb3",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[1,2,3]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "7",
+        "choices": [
+          "6",
+          "7",
+          "8",
+          "\"7\""
+        ],
+        "explanation": "The edited code returns 7, while the contract requires 6. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

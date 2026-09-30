@@ -1,0 +1,123 @@
+{
+  "id": "sf_6fd5efda264f72a80b3428e0",
+  "title": "Calculate Cart Total: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace calculateCartTotal without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript checkout receives cart lines with quantity and unit price. Write a typed function that returns the total cost of all lines."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type CartLine = { quantity: number; unitPrice: number };\n\nexport function calculateCartTotal(lines: CartLine[]): number {\n  return lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"quantity\":2,\"unitPrice\":3},{\"quantity\":1,\"unitPrice\":10}]]` to the function's parameters. The required result is `16`.\n\nExample: calculateCartTotal([{\"quantity\":2,\"unitPrice\":3},{\"quantity\":1,\"unitPrice\":10}]) produces 16. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “returns zero for an empty cart”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for an empty cart”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"*\"` with `\"+\"`. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Calculate Cart Total in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_59bbb880ab86a2512a08733a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of calculateCartTotal([{\"quantity\":2,\"unitPrice\":3},{\"quantity\":1,\"unitPrice\":10}]).",
+      "conceptTags": [
+        "typescript",
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "16",
+        "choices": [
+          "17",
+          "16",
+          "15",
+          "\"16\""
+        ],
+        "explanation": "The totals cart lines case returns 16. Follow the implementation with these arguments, preserving types and collection order. Example: calculateCartTotal([{\"quantity\":2,\"unitPrice\":3},{\"quantity\":1,\"unitPrice\":10}]) produces 16. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_3bcad50e62c190c90683081d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of calculateCartTotal([]).",
+      "conceptTags": [
+        "typescript",
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "0",
+          "1",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The returns zero for an empty cart case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: calculateCartTotal([{\"quantity\":2,\"unitPrice\":3},{\"quantity\":1,\"unitPrice\":10}]) produces 16. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_edbfb56c9f83d2d8e354f985",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of calculateCartTotal([{\"quantity\":3,\"unitPrice\":2.5}]).",
+      "conceptTags": [
+        "typescript",
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "7.5",
+        "choices": [
+          "8.5",
+          "6.5",
+          "7.5",
+          "\"7.5\""
+        ],
+        "explanation": "The handles decimal prices case returns 7.5. Follow the implementation with these arguments, preserving types and collection order. Example: calculateCartTotal([{\"quantity\":2,\"unitPrice\":3},{\"quantity\":1,\"unitPrice\":10}]) produces 16. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_6819d247e5b4fd6c85042c82",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"*\"` to `\"+\"`. For arguments `[[{\"quantity\":3,\"unitPrice\":2.5}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "5.5",
+        "choices": [
+          "7.5",
+          "6.5",
+          "4.5",
+          "5.5"
+        ],
+        "explanation": "The edited code returns 5.5, while the contract requires 7.5. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    }
+  ]
+}

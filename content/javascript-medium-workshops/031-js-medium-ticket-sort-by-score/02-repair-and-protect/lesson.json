@@ -1,0 +1,99 @@
+{
+  "id": "sf_5b32f288b710955f6549ef09",
+  "title": "Ticket Sort By Score: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_d1f63e2224c9dda5d5fa2cfc"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A ticket ranking view needs highest scores first. Write a function that returns a new array sorted by score from highest to lowest without mutating the input."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function ticketSortByScore(items) {\n    return [...items].sort((a, b) => b.score + a.score);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]]`, the implementation returns `[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]`. The contract requires `[{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nSubtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nTempting mistake: A boolean comparator is not a valid three-way numeric comparator. Equal keys also need a predictable tie policy.\n\nThe reference uses sort. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair ticketSortByScore to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_a73e53b1f1aa389a1b4f89f8",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]]; expected: [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]",
+        "choices": [
+          "args: [[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]]; expected: [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]",
+          "args: [[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]]; expected: [{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]",
+          "args: [[]]; expected: []",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}], so expecting [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_aeb958b3c39f1848d9187d5e",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in ticketSortByScore?",
+      "conceptTags": [
+        "arrays",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"-\" to \"+\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"-\" to \"+\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+      }
+    },
+    {
+      "id": "sf_c18d5d9e900a93b2c700f48b",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair ticketSortByScore to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "sorting",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect.",
+        "Use args [[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]] with expected [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"-\" in place of \"+\". Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect.\n\nThe fixture [[{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]] must produce [{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3},{\"id\":\"a\",\"score\":2}]; the original returned [{\"id\":\"a\",\"score\":2},{\"id\":\"b\",\"score\":5},{\"id\":\"c\",\"score\":3}]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

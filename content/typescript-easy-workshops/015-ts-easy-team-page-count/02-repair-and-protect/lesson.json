@@ -1,0 +1,99 @@
+{
+  "id": "sf_703fa430bf9e740fbf1b555c",
+  "title": "Team Page Count: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_538a1772f1874f016472abdf"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript list view paginates teams. Write a function that returns how many pages are needed for a total item count and page size."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export function teamPageCount(totalItems: number, pageSize: number): number {\n  return Math.floor(totalItems / pageSize);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[21,10]`, the implementation returns `2`. The contract requires `3`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe methods ceil and floor encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Divide the item count by page size and round upward so a partial final page still counts.\n\nTempting mistake: Truncation or ordinary rounding loses a partially filled page; zero items and exact multiples are useful boundaries.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles exact pages”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair teamPageCount to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0f99aebced17cf0b3858e7df",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [21,10]; expected: 3",
+        "choices": [
+          "args: [21,10]; expected: 2",
+          "args: [21,10]; expected: 3",
+          "args: [20,10]; expected: 2",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns 2, so expecting 3 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_ce3f37ed518d62a0486699c9",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in teamPageCount?",
+      "conceptTags": [
+        "typescript",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"ceil\" to \"floor\" changes the required method selection",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"ceil\" to \"floor\" changes the required method selection"
+        ],
+        "explanation": "The methods ceil and floor encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    },
+    {
+      "id": "sf_b8a74d579b7d49bdf385b468",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair teamPageCount to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "math",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The methods ceil and floor encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.",
+        "Use args [21,10] with expected 3 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"ceil\" in place of \"floor\". The methods ceil and floor encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.\n\nThe fixture [21,10] must produce 3; the original returned 2. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

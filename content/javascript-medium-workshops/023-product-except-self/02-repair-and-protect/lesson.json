@@ -1,0 +1,98 @@
+{
+  "id": "sf_7d895795c009724c94c474a8",
+  "title": "Product Except Self: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_387b6ab2b75b8ec568d83c7e"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A math visualizer wants each position to show the product of every other value. Write a function that returns an array where each index contains the product of all input numbers except the number at that index."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function productExceptSelf(numbers) {\n    const output = new Array(numbers.length).fill(1);\n    let prefix = 2;\n    for (let index = 0; index < numbers.length; index += 1) {\n        output[index] = prefix;\n        prefix *= numbers[index];\n    }\n    let suffix = 1;\n    for (let index = numbers.length - 1; index >= 0; index -= 1) {\n        output[index] *= suffix;\n        suffix *= numbers[index];\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[1,2,3,4]]`, the implementation returns `[48,24,16,12]`. The contract requires `[24,12,8,6]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Combine the product before each index with the product after it. These two ranges contain every element except the current one.\n\nTempting mistake: Dividing the total product by the current element fails when the list contains zero.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. Prefix and suffix passes take O(n) time; space depends on whether suffix state is accumulated into the output.\n\nRegression check: preserve the contract illustrated by “handles zeros”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair productExceptSelf to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_b8c2183605c52bc23d3d00bc",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[1,2,3,4]]; expected: [24,12,8,6]",
+        "choices": [
+          "args: [[1,2,3,4]]; expected: [48,24,16,12]",
+          "No cases; the implementation compiles",
+          "args: [[1,2,3,4]]; expected: [24,12,8,6]"
+        ],
+        "explanation": "For these arguments the original bug returns [48,24,16,12], so expecting [24,12,8,6] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_1d91867c956fb630f18265bd",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in productExceptSelf?",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"1\" to \"2\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"1\" to \"2\" changes the required constant boundary",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_b63ebaa7f700fda6cf0a67c8",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair productExceptSelf to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [[1,2,3,4]] with expected [24,12,8,6] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"1\" in place of \"2\". The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [[1,2,3,4]] must produce [24,12,8,6]; the original returned [48,24,16,12]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

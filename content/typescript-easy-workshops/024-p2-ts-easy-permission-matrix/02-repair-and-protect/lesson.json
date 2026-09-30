@@ -1,0 +1,105 @@
+{
+  "id": "sf_3bc68c0a86495bf406169a55",
+  "title": "Render a Role Permission Matrix: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_fd567fe324481de8cd974192"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** An admin settings page shows a grid of roles x resources. Write `buildMatrix(roles, resources, grants)`. Each grant is a string `role:resource:action` where action is `create`, `read`, `update` or `delete`; a resource of `*` means every resource and an action of `*` means every action. Return one row per role, in `roles` order: `{ role, cells }` where `cells` maps each resource (in `resources` order) to a 4-character string of `C`, `R`, `U`, `D` in that order, with `-` for a missing permission (e.g. `-R--`, `CRU-`). Grants that mention a role or resource not in the lists are ignored."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export type MatrixRow = { role: string; cells: Record<string, string> };\n\nconst ACTIONS = [\"create\", \"read\", \"update\", \"delete\"] as const;\nconst LETTERS = \"CRUD\";\n\nexport function buildMatrix(roles: string[], resources: string[], grants: string[]): MatrixRow[] {\n  const granted = new Set<string>();\n  for (const grant of grants) {\n    const [role, resource, action] = grant.split(\":\");\n    const targets = resource === \"*\" ? [resource] : resources;\n    const actions: readonly string[] = action === \"*\" ? ACTIONS : [action];\n    for (const target of targets) for (const a of actions) granted.add(`${role}:${target}:${a}`);\n  }\n  return roles.map((role) => ({\n    role,\n    cells: Object.fromEntries(\n      resources.map((resource) => [\n        resource,\n        ACTIONS.map((action, i) => (granted.has(`${role}:${resource}:${action}`) ? LETTERS[i] : \"-\")).join(\"\"),\n      ]),\n    ),\n  }));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]`, the implementation returns `[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]`. The contract requires `[{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Normalising first (expand wildcards into a `Set<string>` of `role:resource:action` keys) separates parsing from rendering and makes lookups O(1); the render is O(roles * resources * 4). Keep the action list as a `const` tuple so the letter string and the action order can never drift apart. `Object.fromEntries(resources.map(...))` builds `cells` in resource order, which is the column order the UI will iterate. Fixed-width cells (`-R--`) are easier to scan and diff than `R`. Watch out for grants with extra colons or typos in the action name: here they are silently ignored, but a real admin tool should validate grants at write time and surface bad ones."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair buildMatrix to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_efae11a251787137a70db1ae",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]; expected: [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+        "choices": [
+          "args: [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]; expected: [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]",
+          "args: [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"viewer:posts:read\",\"viewer:users:read\"]]; expected: [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"-R--\",\"users\":\"-R--\"}}]",
+          "No cases; the implementation compiles",
+          "args: [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]; expected: [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]"
+        ],
+        "explanation": "For these arguments the original bug returns [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}], so expecting [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_3fbe5c2a4f6c38b2db9e002e",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in buildMatrix?",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"resource === \\\"*\\\" ? resources : [resource]\" to \"resource === \\\"*\\\" ? [resource] : resources\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"resource === \\\"*\\\" ? resources : [resource]\" to \"resource === \\\"*\\\" ? [resource] : resources\" changes the required branch results",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_e3d981857ad7e5c6388b044d",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair buildMatrix to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]] with expected [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"resource === \\\"*\\\" ? resources : [resource]\" in place of \"resource === \\\"*\\\" ? [resource] : resources\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]] must produce [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]; the original returned [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "sf_79cf9e654cf26bbed0f2ac7e",
+  "title": "Order Total Total: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_0934577f80d1b8b159c70e75"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A C# ASP.NET order API needs the total total across orders. Write a function that adds every total value and returns the total."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function orderTotalTotal(items) {\n    return items.reduce((total, item) => total + item.total, 1);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"total\":10},{\"total\":15}]]`, the implementation returns `26`. The contract requires `25`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for empty lists”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair orderTotalTotal to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_67e453c2b563c6db606703e7",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "aggregation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"total\":10},{\"total\":15}]]; expected: 25",
+        "choices": [
+          "args: [[{\"total\":10},{\"total\":15}]]; expected: 26",
+          "args: [[{\"total\":10},{\"total\":15}]]; expected: 25",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns 26, so expecting 25 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_06029dd71d90ea4c13bfe1f9",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in orderTotalTotal?",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "aggregation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"0\" to \"1\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"0\" to \"1\" changes the required constant boundary",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_41f017483c94521e7e7eb335",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair orderTotalTotal to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "aggregation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [[{\"total\":10},{\"total\":15}]] with expected 25 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"0\" in place of \"1\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [[{\"total\":10},{\"total\":15}]] must produce 25; the original returned 26. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

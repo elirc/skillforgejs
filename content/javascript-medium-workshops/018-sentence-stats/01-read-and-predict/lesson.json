@@ -1,0 +1,119 @@
+{
+  "id": "sf_a8b1a1ec5631dc769b042191",
+  "title": "Sentence Stats: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace sentenceStats without running it and distinguish the contract from an implementation.\n\n**The contract.** A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function sentenceStats(sentence) {\n    const trimmed = sentence.trim();\n    const words = trimmed.length === 0 ? 0 : trimmed.split(/\\s+/).length;\n    const characters = sentence.replace(/\\s/g, \"\").length;\n    return { words, characters };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"hello world\"]` to the function's parameters. The required result is `{\"words\":2,\"characters\":10}`.\n\nExample: sentenceStats(\"hello world\") produces {\"words\":2,\"characters\":10}. The result must follow this precise rule: A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “ignores extra spaces for words”: input [\"  one   two  \"] produces {\"words\":2,\"characters\":6}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the ignores extra spaces for words case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses split. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “ignores extra spaces for words”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"trimmed.length === 0 ? 0 : trimmed.split(/\\\\s+/).length\"` with `\"trimmed.length === 0 ? trimmed.split(/\\\\s+/).length : 0\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Sentence Stats in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0c68defd5748bd9af0fb1be4",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of sentenceStats(\"hello world\").",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"words\":2,\"characters\":10}",
+        "choices": [
+          "{\"characters\":10}",
+          "[2,10]",
+          "null",
+          "{\"words\":2,\"characters\":10}"
+        ],
+        "explanation": "The counts words and characters case returns {\"words\":2,\"characters\":10}. Follow the implementation with these arguments, preserving types and collection order. Example: sentenceStats(\"hello world\") produces {\"words\":2,\"characters\":10}. The result must follow this precise rule: A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_6f09777e3777404776ead694",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of sentenceStats(\"  one   two  \").",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"words\":2,\"characters\":6}",
+        "choices": [
+          "{\"words\":2,\"characters\":6}",
+          "{\"characters\":6}",
+          "[2,6]",
+          "null"
+        ],
+        "explanation": "The ignores extra spaces for words case returns {\"words\":2,\"characters\":6}. Follow the implementation with these arguments, preserving types and collection order. Example: sentenceStats(\"hello world\") produces {\"words\":2,\"characters\":10}. The result must follow this precise rule: A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_6e0a87d8877d509fe8aa300c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of sentenceStats(\"   \").",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"words\":0,\"characters\":0}",
+        "choices": [
+          "{\"characters\":0}",
+          "[0,0]",
+          "{\"words\":0,\"characters\":0}",
+          "null"
+        ],
+        "explanation": "The handles empty text case returns {\"words\":0,\"characters\":0}. Follow the implementation with these arguments, preserving types and collection order. Example: sentenceStats(\"hello world\") produces {\"words\":2,\"characters\":10}. The result must follow this precise rule: A writing assistant needs basic stats for a sentence. Write a function that returns { words, characters } where words counts non-empty space-separated words and characters counts all non-space characters. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_b583bbda63202c485c23d3a1",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"trimmed.length === 0 ? 0 : trimmed.split(/\\\\s+/).length\"` to `\"trimmed.length === 0 ? trimmed.split(/\\\\s+/).length : 0\"`. For arguments `[\"hello world\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"words\":0,\"characters\":10}",
+        "choices": [
+          "{\"words\":2,\"characters\":10}",
+          "{\"characters\":10}",
+          "{\"words\":0,\"characters\":10}",
+          "[0,10]"
+        ],
+        "explanation": "The edited code returns {\"words\":0,\"characters\":10}, while the contract requires {\"words\":2,\"characters\":10}. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

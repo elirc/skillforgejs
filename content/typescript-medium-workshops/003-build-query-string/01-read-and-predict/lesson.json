@@ -1,0 +1,123 @@
+{
+  "id": "sf_08e0f2b16ab3496255da2e72",
+  "title": "Build Query String: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace buildQueryString without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript client builds URLs from filter objects. Write a function that skips undefined values, sorts keys alphabetically, encodes keys and values, and returns a query string without the leading question mark."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type QueryValue = string | number | boolean | undefined;\n\nexport function buildQueryString(params: Record<string, QueryValue>): string {\n  return Object.keys(params)\n    .filter((key) => params[key] !== undefined)\n    .sort()\n    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(String(params[key]))}`)\n    .join(\"&\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"page\":2,\"q\":\"react\"}]` to the function's parameters. The required result is `\"page=2&q=react\"`.\n\nExample: buildQueryString({\"page\":2,\"q\":\"react\"}) produces \"page=2&q=react\". The result must follow this precise rule: A TypeScript client builds URLs from filter objects. Write a function that skips undefined values, sorts keys alphabetically, encodes keys and values, and returns a query string without the leading question mark. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “skips undefined values”: input [{\"q\":\"js\"}] produces \"q=js\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A TypeScript client builds URLs from filter objects. Write a function that skips undefined values, sorts keys alphabetically, encodes keys and values, and returns a query string without the leading question mark. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the skips undefined values case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses filter, sort, map, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “skips undefined values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"!==\"` with `\"===\"`. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Build Query String in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_ad1bf5377975636dbe51a220",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildQueryString({\"page\":2,\"q\":\"react\"}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"page=2&q=react\"",
+        "choices": [
+          "\"PAGE=2&Q=REACT\"",
+          "\"page=2&q=react\"",
+          "\"page=2&q=react \"",
+          "null"
+        ],
+        "explanation": "The sorts keys and joins values case returns \"page=2&q=react\". Follow the implementation with these arguments, preserving types and collection order. Example: buildQueryString({\"page\":2,\"q\":\"react\"}) produces \"page=2&q=react\". The result must follow this precise rule: A TypeScript client builds URLs from filter objects. Write a function that skips undefined values, sorts keys alphabetically, encodes keys and values, and returns a query string without the leading question mark. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_d89c7564cc2dd0197c432d5d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildQueryString({\"q\":\"js\"}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"q=js\"",
+        "choices": [
+          "\"Q=JS\"",
+          "\"q=js \"",
+          "\"q=js\"",
+          "null"
+        ],
+        "explanation": "The skips undefined values case returns \"q=js\". Follow the implementation with these arguments, preserving types and collection order. Example: buildQueryString({\"page\":2,\"q\":\"react\"}) produces \"page=2&q=react\". The result must follow this precise rule: A TypeScript client builds URLs from filter objects. Write a function that skips undefined values, sorts keys alphabetically, encodes keys and values, and returns a query string without the leading question mark. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_eba59a4eb0505783b1967a46",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildQueryString({\"q\":\"hello world\"}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"q=hello%20world\"",
+        "choices": [
+          "\"q=hello%20world\"",
+          "\"Q=HELLO%20WORLD\"",
+          "\"q=hello%20world \"",
+          "null"
+        ],
+        "explanation": "The encodes spaces case returns \"q=hello%20world\". Follow the implementation with these arguments, preserving types and collection order. Example: buildQueryString({\"page\":2,\"q\":\"react\"}) produces \"page=2&q=react\". The result must follow this precise rule: A TypeScript client builds URLs from filter objects. Write a function that skips undefined values, sorts keys alphabetically, encodes keys and values, and returns a query string without the leading question mark. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_193b2a7ada3a75b89ffd5626",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"!==\"` to `\"===\"`. For arguments `[{\"page\":2,\"q\":\"react\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"page=2&q=react\"",
+          "\"\"",
+          "\" \"",
+          "null"
+        ],
+        "explanation": "The edited code returns \"\", while the contract requires \"page=2&q=react\". An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    }
+  ]
+}

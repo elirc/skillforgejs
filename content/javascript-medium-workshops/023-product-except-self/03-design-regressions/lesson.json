@@ -1,0 +1,108 @@
+{
+  "id": "sf_b6d6b56dab8097fa6c19981d",
+  "title": "Product Except Self: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_7d895795c009724c94c474a8"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A math visualizer wants each position to show the product of every other value. Write a function that returns an array where each index contains the product of all input numbers except the number at that index."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function productExceptSelf(numbers) {\n    const output = new Array(numbers.length).fill(1);\n    let prefix = 1;\n    for (let index = 0; index < numbers.length; index += 1) {\n        output[index] = prefix;\n        prefix *= numbers[index];\n    }\n    let suffix = 1;\n    for (let index = numbers.length - 1; index >= 0; index -= 1) {\n        output[index] *= suffix;\n        suffix *= numbers[index];\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"1\"` into `\"2\"`. With arguments `[[1,2,3,4]]`, the correct implementation returns `[24,12,8,6]`, while the defect returns `[48,24,16,12]`. That difference is evidence that this input distinguishes the behaviors.\n\nThe constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [[1,2,3,4]]; expected: [48,24,16,12] records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[[1,2,3,4]]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied productExceptSelf implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_fd44749080d48d84ce3db11e",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [[1,2,3,4]]; expected: [48,24,16,12]\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name",
+          "It records the original defect and disagrees with the documented contract"
+        ],
+        "explanation": "The contract requires [24,12,8,6], not [48,24,16,12]. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_b7922c4af9ab7e2b7c3e6a31",
+      "type": "MCQ",
+      "prompt": "Your tests for productExceptSelf pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [[1,2,3,4]] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_2f1d771bf761753dd86f8de3",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied productExceptSelf implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [[1,2,3,4]]; expected: [24,12,8,6]."
+      ],
+      "walkthrough": "The args list [[1,2,3,4]] with expected [24,12,8,6] passes the trusted implementation and fails the original, which returns [48,24,16,12]. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function productExceptSelf(numbers) {\n    const output = new Array(numbers.length).fill(1);\n    let prefix = 1;\n    for (let index = 0; index < numbers.length; index += 1) {\n        output[index] = prefix;\n        prefix *= numbers[index];\n    }\n    let suffix = 1;\n    for (let index = numbers.length - 1; index >= 0; index -= 1) {\n        output[index] *= suffix;\n        suffix *= numbers[index];\n    }\n    return output;\n}\n",
+        "mutants": [
+          "function productExceptSelf(numbers) {\n    const output = new Array(numbers.length).fill(1);\n    let prefix = 2;\n    for (let index = 0; index < numbers.length; index += 1) {\n        output[index] = prefix;\n        prefix *= numbers[index];\n    }\n    let suffix = 1;\n    for (let index = numbers.length - 1; index >= 0; index -= 1) {\n        output[index] *= suffix;\n        suffix *= numbers[index];\n    }\n    return output;\n}\n"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sf_8ed077541afe36f43316f3cf",
+  "title": "Find Missing Letters: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace findMissingLetters without running it and distinguish the contract from an implementation.\n\n**The contract.** A pangram helper checks which lowercase alphabet letters are not present in a sentence. Write a function that returns a string of missing letters in alphabetic order."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function findMissingLetters(text) {\n    const seen = new Set(text.toLowerCase());\n    let missing = \"\";\n    for (const letter of \"abcdefghijklmnopqrstuvwxyz\") {\n        if (!seen.has(letter))\n            missing += letter;\n    }\n    return missing;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"abc xyz\"]` to the function's parameters. The required result is `\"defghijklmnopqrstuvw\"`.\n\nExample: findMissingLetters(\"abc xyz\") produces \"defghijklmnopqrstuvw\". The result must follow this precise rule: A pangram helper checks which lowercase alphabet letters are not present in a sentence. Write a function that returns a string of missing letters in alphabetic order. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “returns empty for pangrams”: input [\"the quick brown fox jumps over a lazy dog\"] produces \"\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A pangram helper checks which lowercase alphabet letters are not present in a sentence. Write a function that returns a string of missing letters in alphabetic order. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns empty for pangrams case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “returns empty for pangrams”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"toLowerCase\"` with `\"toUpperCase\"`. The methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Find Missing Letters in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_3706f402758fcbbcdeeec6c1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of findMissingLetters(\"abc xyz\").",
+      "conceptTags": [
+        "strings",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"defghijklmnopqrstuvw\"",
+        "choices": [
+          "\"DEFGHIJKLMNOPQRSTUVW\"",
+          "\"defghijklmnopqrstuvw\"",
+          "\"defghijklmnopqrstuvw \"",
+          "null"
+        ],
+        "explanation": "The finds missing letters case returns \"defghijklmnopqrstuvw\". Follow the implementation with these arguments, preserving types and collection order. Example: findMissingLetters(\"abc xyz\") produces \"defghijklmnopqrstuvw\". The result must follow this precise rule: A pangram helper checks which lowercase alphabet letters are not present in a sentence. Write a function that returns a string of missing letters in alphabetic order. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_0fc04756c68a649517a1ffdd",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of findMissingLetters(\"the quick brown fox jumps over a lazy dog\").",
+      "conceptTags": [
+        "strings",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"defghijklmnopqrstuvw\"",
+          "\"\""
+        ],
+        "explanation": "The returns empty for pangrams case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: findMissingLetters(\"abc xyz\") produces \"defghijklmnopqrstuvw\". The result must follow this precise rule: A pangram helper checks which lowercase alphabet letters are not present in a sentence. Write a function that returns a string of missing letters in alphabetic order. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_51606d9760580afb09b886af",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of findMissingLetters(\"ABC\").",
+      "conceptTags": [
+        "strings",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"defghijklmnopqrstuvwxyz\"",
+        "choices": [
+          "\"DEFGHIJKLMNOPQRSTUVWXYZ\"",
+          "\"defghijklmnopqrstuvwxyz\"",
+          "\"defghijklmnopqrstuvwxyz \"",
+          "null"
+        ],
+        "explanation": "The ignores uppercase differences case returns \"defghijklmnopqrstuvwxyz\". Follow the implementation with these arguments, preserving types and collection order. Example: findMissingLetters(\"abc xyz\") produces \"defghijklmnopqrstuvw\". The result must follow this precise rule: A pangram helper checks which lowercase alphabet letters are not present in a sentence. Write a function that returns a string of missing letters in alphabetic order. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_82317786f12ab50c45564c91",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"toLowerCase\"` to `\"toUpperCase\"`. For arguments `[\"abc xyz\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"abcdefghijklmnopqrstuvwxyz\"",
+        "choices": [
+          "\"defghijklmnopqrstuvw\"",
+          "\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"",
+          "\"abcdefghijklmnopqrstuvwxyz \"",
+          "\"abcdefghijklmnopqrstuvwxyz\""
+        ],
+        "explanation": "The edited code returns \"abcdefghijklmnopqrstuvwxyz\", while the contract requires \"defghijklmnopqrstuvw\". The methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

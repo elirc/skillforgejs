@@ -1,0 +1,98 @@
+{
+  "id": "sf_a4bc3841ced9bb6d1a91c383",
+  "title": "Capitalize Names: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_441e776e6498ec24c1b3e54b"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function capitalizeNames(names) {\n    return names.map((name) => (name.length === 0 ? \"\" : name[0].toLowerCase() + name.slice(1).toLowerCase()));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[\"ada\",\"grace\"]]`, the implementation returns `[\"ada\",\"grace\"]`. The contract requires `[\"Ada\",\"Grace\"]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the normalizes mixed case case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses map, slice. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “normalizes mixed case”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair capitalizeNames to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0f527ebd22edecfd56cb8b9a",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[\"ada\",\"grace\"]]; expected: [\"Ada\",\"Grace\"]",
+        "choices": [
+          "args: [[\"ada\",\"grace\"]]; expected: [\"ada\",\"grace\"]",
+          "args: [[\"ada\",\"grace\"]]; expected: [\"Ada\",\"Grace\"]",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [\"ada\",\"grace\"], so expecting [\"Ada\",\"Grace\"] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_323416a574fc789595175a54",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in capitalizeNames?",
+      "conceptTags": [
+        "arrays",
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"toUpperCase\" to \"toLowerCase\" changes the required method selection",
+        "choices": [
+          "The change from \"toUpperCase\" to \"toLowerCase\" changes the required method selection",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    },
+    {
+      "id": "sf_f95215d54a14b499456e6f60",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair capitalizeNames to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "strings",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.",
+        "Use args [[\"ada\",\"grace\"]] with expected [\"Ada\",\"Grace\"] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"toUpperCase\" in place of \"toLowerCase\". The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.\n\nThe fixture [[\"ada\",\"grace\"]] must produce [\"Ada\",\"Grace\"]; the original returned [\"ada\",\"grace\"]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

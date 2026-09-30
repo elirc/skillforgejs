@@ -1,0 +1,24 @@
+{
+  "slug": "typescript-medium-workshops",
+  "title": "TypeScript Workshops: Applied",
+  "version": "1",
+  "language": "typescript",
+  "description": "16 three-part workshops (48 lessons). Predict concrete outputs, repair behavioral defects, then write regression cases that catch the original bug. Build on the existing practice bank with distinct code-reading, debugging, and test-design tasks.",
+  "difficulty": "INTERMEDIATE",
+  "order": 35,
+  "prerequisites": [
+    "typescript-starter"
+  ],
+  "topicTags": [
+    "workshops",
+    "code-reading",
+    "debugging",
+    "regression",
+    "typescript"
+  ],
+  "outcomes": [
+    "Trace input values through real implementations",
+    "Isolate a defect with a concrete counterexample",
+    "Repair behavior and prove the regression catches the bug"
+  ]
+}

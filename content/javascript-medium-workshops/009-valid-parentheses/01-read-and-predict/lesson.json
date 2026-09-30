@@ -1,0 +1,119 @@
+{
+  "id": "sf_cd8dafea7331d75f3dbad2ce",
+  "title": "Valid Parentheses: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace validParentheses without running it and distinguish the contract from an implementation.\n\n**The contract.** A code editor wants to warn about unmatched brackets. Write a function that returns true when every opening bracket is closed by the correct type of bracket in the correct order. Brackets may be (), [], or {}."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function validParentheses(input) {\n    const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n    const openings = new Set(Object.values(pairs));\n    const stack = [];\n    for (const char of input) {\n        if (openings.has(char)) {\n            stack.push(char);\n        }\n        else if (char in pairs) {\n            if (stack.pop() !== pairs[char])\n                return false;\n        }\n    }\n    return stack.length === 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"({[]})\"]` to the function's parameters. The required result is `true`.\n\nExample: validParentheses(\"({[]})\") produces true. Push opening delimiters onto a stack. A closing delimiter must match the most recent unmatched opener, then remove it. The stack must be empty at the end.\n\nCompare “rejects mismatched pairs”: input [\"([)]\"] produces false. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Push opening delimiters onto a stack. A closing delimiter must match the most recent unmatched opener, then remove it. The stack must be empty at the end.\n\nTempting mistake: Equal numbers of opening and closing symbols do not prove correct nesting: ([)] has balanced counts and wrong order.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. One scan costs O(n) time and up to O(n) stack space.\n\nRegression check: preserve the contract illustrated by “rejects mismatched pairs”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"!==\"` with `\"===\"`. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Valid Parentheses in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7a324f4b6499c64fe56ea67e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of validParentheses(\"({[]})\").",
+      "conceptTags": [
+        "strings",
+        "stacks",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "\"true\"",
+          "null",
+          "true"
+        ],
+        "explanation": "The accepts nested pairs case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: validParentheses(\"({[]})\") produces true. Push opening delimiters onto a stack. A closing delimiter must match the most recent unmatched opener, then remove it. The stack must be empty at the end."
+      }
+    },
+    {
+      "id": "sf_a0a6192ffbc1bb18389f1256",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of validParentheses(\"([)]\").",
+      "conceptTags": [
+        "strings",
+        "stacks",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "\"false\"",
+          "false",
+          "null"
+        ],
+        "explanation": "The rejects mismatched pairs case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: validParentheses(\"({[]})\") produces true. Push opening delimiters onto a stack. A closing delimiter must match the most recent unmatched opener, then remove it. The stack must be empty at the end."
+      }
+    },
+    {
+      "id": "sf_7327e555932c0660aace7168",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of validParentheses(\"(()\").",
+      "conceptTags": [
+        "strings",
+        "stacks",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "false",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The rejects unclosed brackets case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: validParentheses(\"({[]})\") produces true. Push opening delimiters onto a stack. A closing delimiter must match the most recent unmatched opener, then remove it. The stack must be empty at the end."
+      }
+    },
+    {
+      "id": "sf_8367eacf79cb5c86493737c5",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"!==\"` to `\"===\"`. For arguments `[\"({[]})\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "stacks",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "false",
+          "true",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The edited code returns false, while the contract requires true. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    }
+  ]
+}

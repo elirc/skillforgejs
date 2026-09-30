@@ -1,0 +1,98 @@
+{
+  "id": "sf_3b3b56715fd08ae86e3ee7ac",
+  "title": "Make Initials: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_0333f2a43a4b25a56052960a"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function makeInitials(fullName) {\n    return fullName\n        .trim()\n        .split(\" \")\n        .filter((part) => part.length > 0)\n        .map((part) => part[0].toLowerCase())\n        .join(\"\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"Ada Lovelace\"]`, the implementation returns `\"al\"`. The contract requires `\"AL\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the handles extra spaces case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses split, filter, map, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles extra spaces”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair makeInitials to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_5800f0a27bec6d181e46cb55",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"Ada Lovelace\"]; expected: \"AL\"",
+        "choices": [
+          "args: [\"Ada Lovelace\"]; expected: \"al\"",
+          "No cases; the implementation compiles",
+          "args: [\"Ada Lovelace\"]; expected: \"AL\""
+        ],
+        "explanation": "For these arguments the original bug returns \"al\", so expecting \"AL\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_60d5caf253d86afe55117cc7",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in makeInitials?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"toUpperCase\" to \"toLowerCase\" changes the required method selection",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"toUpperCase\" to \"toLowerCase\" changes the required method selection",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    },
+    {
+      "id": "sf_64f4eb3ee12b24bd0308a32a",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair makeInitials to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.",
+        "Use args [\"Ada Lovelace\"] with expected \"AL\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"toUpperCase\" in place of \"toLowerCase\". The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.\n\nThe fixture [\"Ada Lovelace\"] must produce \"AL\"; the original returned \"al\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

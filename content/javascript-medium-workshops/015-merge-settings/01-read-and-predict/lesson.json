@@ -1,0 +1,119 @@
+{
+  "id": "sf_66c09cd73c33b6673efaabbc",
+  "title": "Merge Settings: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace mergeSettings without running it and distinguish the contract from an implementation.\n\n**The contract.** A preferences screen has default settings and user overrides. Write a function that returns a new object where user settings replace matching default keys while untouched defaults remain."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function mergeSettings(defaults, overrides) {\n    return { ...defaults, ...overrides };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"theme\":\"light\",\"density\":\"comfortable\"},{\"theme\":\"dark\"}]` to the function's parameters. The required result is `{\"theme\":\"dark\",\"density\":\"comfortable\"}`.\n\nExample: mergeSettings({\"theme\":\"light\",\"density\":\"comfortable\"}, {\"theme\":\"dark\"}) produces {\"theme\":\"dark\",\"density\":\"comfortable\"}. The result must follow this precise rule: A preferences screen has default settings and user overrides. Write a function that returns a new object where user settings replace matching default keys while untouched defaults remain. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “adds new override keys”: input [{\"theme\":\"light\"},{\"beta\":true}] produces {\"theme\":\"light\",\"beta\":true}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A preferences screen has default settings and user overrides. Write a function that returns a new object where user settings replace matching default keys while untouched defaults remain. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the adds new override keys case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “adds new override keys”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"{ ...defaults, ...overrides }\"` with `\"{...overrides, ...defaults}\"`. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Merge Settings in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_44c0156abf9dcb5119049ab4",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of mergeSettings({\"theme\":\"light\",\"density\":\"comfortable\"}, {\"theme\":\"dark\"}).",
+      "conceptTags": [
+        "objects",
+        "spread",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"theme\":\"dark\",\"density\":\"comfortable\"}",
+        "choices": [
+          "{\"density\":\"comfortable\"}",
+          "{\"theme\":\"dark\",\"density\":\"comfortable\"}",
+          "[\"dark\",\"comfortable\"]",
+          "null"
+        ],
+        "explanation": "The overrides matching keys case returns {\"theme\":\"dark\",\"density\":\"comfortable\"}. Follow the implementation with these arguments, preserving types and collection order. Example: mergeSettings({\"theme\":\"light\",\"density\":\"comfortable\"}, {\"theme\":\"dark\"}) produces {\"theme\":\"dark\",\"density\":\"comfortable\"}. The result must follow this precise rule: A preferences screen has default settings and user overrides. Write a function that returns a new object where user settings replace matching default keys while untouched defaults remain. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_1fd802d54bb23efa8a37517c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of mergeSettings({\"theme\":\"light\"}, {\"beta\":true}).",
+      "conceptTags": [
+        "objects",
+        "spread",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"theme\":\"light\",\"beta\":true}",
+        "choices": [
+          "{\"beta\":true}",
+          "[\"light\",true]",
+          "{\"theme\":\"light\",\"beta\":true}",
+          "null"
+        ],
+        "explanation": "The adds new override keys case returns {\"theme\":\"light\",\"beta\":true}. Follow the implementation with these arguments, preserving types and collection order. Example: mergeSettings({\"theme\":\"light\",\"density\":\"comfortable\"}, {\"theme\":\"dark\"}) produces {\"theme\":\"dark\",\"density\":\"comfortable\"}. The result must follow this precise rule: A preferences screen has default settings and user overrides. Write a function that returns a new object where user settings replace matching default keys while untouched defaults remain. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_a06e7b53ca4db463f8716907",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of mergeSettings({\"pageSize\":20}, {}).",
+      "conceptTags": [
+        "objects",
+        "spread",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"pageSize\":20}",
+        "choices": [
+          "{}",
+          "{\"pageSize\":20}",
+          "[20]",
+          "null"
+        ],
+        "explanation": "The does not require overrides case returns {\"pageSize\":20}. Follow the implementation with these arguments, preserving types and collection order. Example: mergeSettings({\"theme\":\"light\",\"density\":\"comfortable\"}, {\"theme\":\"dark\"}) produces {\"theme\":\"dark\",\"density\":\"comfortable\"}. The result must follow this precise rule: A preferences screen has default settings and user overrides. Write a function that returns a new object where user settings replace matching default keys while untouched defaults remain. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_a5b8bb47ed435c22c0f4169f",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"{ ...defaults, ...overrides }\"` to `\"{...overrides, ...defaults}\"`. For arguments `[{\"theme\":\"light\",\"density\":\"comfortable\"},{\"theme\":\"dark\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "objects",
+        "spread",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"theme\":\"light\",\"density\":\"comfortable\"}",
+        "choices": [
+          "{\"theme\":\"dark\",\"density\":\"comfortable\"}",
+          "{\"density\":\"comfortable\"}",
+          "{\"theme\":\"light\",\"density\":\"comfortable\"}",
+          "[\"light\",\"comfortable\"]"
+        ],
+        "explanation": "The edited code returns {\"theme\":\"light\",\"density\":\"comfortable\"}, while the contract requires {\"theme\":\"dark\",\"density\":\"comfortable\"}. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    }
+  ]
+}

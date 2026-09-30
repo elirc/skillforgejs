@@ -1,0 +1,111 @@
+{
+  "id": "sf_72e7611b2c19a4460028c9f1",
+  "title": "Active Nav Class: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_e7f638a85d0a6e011fccf8fb"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A React navigation link needs a className based on the current path. Write a helper that returns \"nav-item active\" when href equals currentPath and \"nav-item\" otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function activeNavClass(href, currentPath) {\n    return href === currentPath ? \"nav-item active\" : \"nav-item\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"href === currentPath ? \\\"nav-item active\\\" : \\\"nav-item\\\"\"` into `\"href === currentPath ? \\\"nav-item\\\" : \\\"nav-item active\\\"\"`. With arguments `[\"/problems\",\"/problems\"]`, the correct implementation returns `\"nav-item active\"`, while the defect returns `\"nav-item\"`. That difference is evidence that this input distinguishes the behaviors.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"/problems\",\"/problems\"]; expected: \"nav-item\" records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"/problems\",\"/problems\"]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied activeNavClass implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_6e77b7977215b62bb10d2897",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"/problems\\\",\\\"/problems\\\"]; expected: \\\"nav-item\\\"\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires \"nav-item active\", not \"nav-item\". A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_4647bd72e9e075908f187be6",
+      "type": "MCQ",
+      "prompt": "Your tests for activeNavClass pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"/problems\",\"/problems\"] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_97e7d62403345c8d868b59f9",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied activeNavClass implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"/problems\",\"/problems\"]; expected: \"nav-item active\"."
+      ],
+      "walkthrough": "The args list [\"/problems\",\"/problems\"] with expected \"nav-item active\" passes the trusted implementation and fails the original, which returns \"nav-item\". Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function activeNavClass(href, currentPath) {\n    return href === currentPath ? \"nav-item active\" : \"nav-item\";\n}\n",
+        "mutants": [
+          "function activeNavClass(href, currentPath) {\n    return href === currentPath ? \"nav-item\" : \"nav-item active\";\n}\n"
+        ]
+      }
+    }
+  ]
+}

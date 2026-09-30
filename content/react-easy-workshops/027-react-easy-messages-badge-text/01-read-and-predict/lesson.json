@@ -1,0 +1,119 @@
+{
+  "id": "sf_0495eee24d1c7ec3eb0d3bd7",
+  "title": "Messages Badge Text: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace messagesBadgeText without running it and distinguish the contract from an implementation.\n\n**The contract.** A React messages badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function messagesBadgeText(count) {\n    if (count <= 0)\n        return \"\";\n    if (count > 9)\n        return \"9+\";\n    return String(count);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[0]` to the function's parameters. The required result is `\"\"`.\n\nExample: messagesBadgeText(0) produces \"\". The result must follow this precise rule: A React messages badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “shows small counts”: input [5] produces \"5\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React messages badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the shows small counts case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “shows small counts”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"<=\"` with `\"<\"`. An inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Messages Badge Text in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7cbd389f5d9cc438dd2c7245",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of messagesBadgeText(0).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"\"",
+          "\"5\""
+        ],
+        "explanation": "The hides zero counts case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: messagesBadgeText(0) produces \"\". The result must follow this precise rule: A React messages badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_126bea9c1fd50833ca0b769e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of messagesBadgeText(5).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"5\"",
+        "choices": [
+          "\"5 \"",
+          "null",
+          "\"\"",
+          "\"5\""
+        ],
+        "explanation": "The shows small counts case returns \"5\". Follow the implementation with these arguments, preserving types and collection order. Example: messagesBadgeText(0) produces \"\". The result must follow this precise rule: A React messages badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_bfaea660f6c85a2a7c22bf7c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of messagesBadgeText(12).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"9+\"",
+        "choices": [
+          "\"9+ \"",
+          "\"9+\"",
+          "null",
+          "\"\""
+        ],
+        "explanation": "The caps large counts case returns \"9+\". Follow the implementation with these arguments, preserving types and collection order. Example: messagesBadgeText(0) produces \"\". The result must follow this precise rule: A React messages badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_0e94e42ae7f8b47c47be9d06",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"<=\"` to `\"<\"`. For arguments `[0]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"0\"",
+        "choices": [
+          "\"\"",
+          "\"0 \"",
+          "null",
+          "\"0\""
+        ],
+        "explanation": "The edited code returns \"0\", while the contract requires \"\". An inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential."
+      }
+    }
+  ]
+}

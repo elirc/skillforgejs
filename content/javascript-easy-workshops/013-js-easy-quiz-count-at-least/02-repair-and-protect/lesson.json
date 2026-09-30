@@ -1,0 +1,99 @@
+{
+  "id": "sf_32ed4dd3c0d4a71faa32f56d",
+  "title": "Quiz Count At Least: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_0865afc2e65c849390661ad6"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A quiz dashboard receives quiz scores. Write a function that returns how many values are greater than or equal to the minimum score."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function quizCountAtLeast(values, minimum) {\n    return values.filter((value) => value > minimum).length;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[80,79,81],80]`, the implementation returns `1`. The contract requires `2`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nAn inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A quiz dashboard receives quiz scores. Write a function that returns how many values are greater than or equal to the minimum score. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns zero when none qualify case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero when none qualify”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair quizCountAtLeast to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_2f35f5bd4dfe99c1f2fe36cc",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[80,79,81],80]; expected: 2",
+        "choices": [
+          "args: [[80,79,81],80]; expected: 1",
+          "args: [[72,88,91,64],80]; expected: 2",
+          "No cases; the implementation compiles",
+          "args: [[80,79,81],80]; expected: 2"
+        ],
+        "explanation": "For these arguments the original bug returns 1, so expecting 2 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_2dae14f2c762de07f3071a34",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in quizCountAtLeast?",
+      "conceptTags": [
+        "arrays",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \">=\" to \">\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \">=\" to \">\" changes the required operator semantics",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+      }
+    },
+    {
+      "id": "sf_863d7bf96e4e866c51308423",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair quizCountAtLeast to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "counting",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work.",
+        "Use args [[80,79,81],80] with expected 2 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \">=\" in place of \">\". An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work.\n\nThe fixture [[80,79,81],80] must produce 2; the original returned 1. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

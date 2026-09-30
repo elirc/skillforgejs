@@ -1,0 +1,108 @@
+{
+  "id": "sf_219c6e4727ecc29b761da115",
+  "title": "Display Name Fallback: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_6da57d5e031c5d8226e4e429"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A TypeScript profile card can receive first and last names, but some accounts only have a username. Write a function that returns \"first last\" when both names exist, otherwise returns the username."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Profile = { firstName?: string; lastName?: string; username: string };\n\nexport function displayNameFallback(profile: Profile): string {\n  if (profile.firstName && profile.lastName) return `${profile.firstName} ${profile.lastName}`;\n  return profile.username;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"&&\"` into `\"||\"`. With arguments `[{\"firstName\":\"Ada\",\"username\":\"ada\"}]`, the correct implementation returns `\"ada\"`, while the defect returns `\"Ada undefined\"`. That difference is evidence that this input distinguishes the behaviors.\n\nAND requires both conditions; OR accepts either. Build a small truth table: the two operators differ when exactly one condition is true."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [{\"firstName\":\"Ada\",\"username\":\"ada\"}]; expected: \"Ada undefined\" records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[{\"firstName\":\"Ada\",\"username\":\"ada\"}]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied displayNameFallback implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_4fe295ceec7b4cc8b126a1a7",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [{\\\"firstName\\\":\\\"Ada\\\",\\\"username\\\":\\\"ada\\\"}]; expected: \\\"Ada undefined\\\"\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires \"ada\", not \"Ada undefined\". A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_726afcce262b5db40cafaed8",
+      "type": "MCQ",
+      "prompt": "Your tests for displayNameFallback pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [{\"firstName\":\"Ada\",\"username\":\"ada\"}] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_8dc4365b8b4e32374de4d9b8",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "typescript",
+      "prompt": "Keep the supplied displayNameFallback implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [{\"firstName\":\"Ada\",\"username\":\"ada\"}]; expected: \"ada\"."
+      ],
+      "walkthrough": "The args list [{\"firstName\":\"Ada\",\"username\":\"ada\"}] with expected \"ada\" passes the trusted implementation and fails the original, which returns \"Ada undefined\". Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function displayNameFallback(profile) {\n    if (profile.firstName && profile.lastName)\n        return `${profile.firstName} ${profile.lastName}`;\n    return profile.username;\n}\n",
+        "mutants": [
+          "function displayNameFallback(profile) {\n    if (profile.firstName || profile.lastName)\n        return `${profile.firstName} ${profile.lastName}`;\n    return profile.username;\n}\n"
+        ]
+      }
+    }
+  ]
+}

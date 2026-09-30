@@ -1,0 +1,99 @@
+{
+  "id": "sf_762574c44f9f98109ca3d3d4",
+  "title": "Group by Even and Odd: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_30c9163a25a4702fd58d6751"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A number sorter needs to split values into even and odd lanes. Write a function that returns an object { even, odd } where each key holds the matching numbers in their original order."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function groupByParity(numbers) {\n    const groups = { even: [], odd: [] };\n    for (const value of numbers) {\n        if (value % 2 !== 0)\n            groups.even.push(value);\n        else\n            groups.odd.push(value);\n    }\n    return groups;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[1,2,3,4]]`, the implementation returns `{\"even\":[1,3],\"odd\":[2,4]}`. The contract requires `{\"even\":[2,4],\"odd\":[1,3]}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Use a key-specific bucket or count so each occurrence changes only its own group.\n\nTempting mistake: Reinitializing an existing group erases earlier contributions. Distinct-key counts differ from total occurrences.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles all even”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair groupByParity to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7f0bb6184ced07c99e57ff54",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[1,2,3,4]]; expected: {\"even\":[2,4],\"odd\":[1,3]}",
+        "choices": [
+          "args: [[1,2,3,4]]; expected: {\"even\":[1,3],\"odd\":[2,4]}",
+          "args: [[1,2,3,4]]; expected: {\"even\":[2,4],\"odd\":[1,3]}",
+          "args: [[]]; expected: {\"even\":[],\"odd\":[]}",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns {\"even\":[1,3],\"odd\":[2,4]}, so expecting {\"even\":[2,4],\"odd\":[1,3]} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_34139df8c6e0088e9bd325ba",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in groupByParity?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"===\" to \"!==\" changes the required operator semantics",
+        "choices": [
+          "The change from \"===\" to \"!==\" changes the required operator semantics",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    },
+    {
+      "id": "sf_1b7f7ef6c7d20b635b35cb84",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair groupByParity to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.",
+        "Use args [[1,2,3,4]] with expected {\"even\":[2,4],\"odd\":[1,3]} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"===\" in place of \"!==\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.\n\nThe fixture [[1,2,3,4]] must produce {\"even\":[2,4],\"odd\":[1,3]}; the original returned {\"even\":[1,3],\"odd\":[2,4]}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

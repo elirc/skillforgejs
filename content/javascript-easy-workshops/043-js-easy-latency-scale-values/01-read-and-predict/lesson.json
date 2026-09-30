@@ -1,0 +1,119 @@
+{
+  "id": "sf_7db8da141b09f37eb0e478b0",
+  "title": "Latency Scale Values: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace latencyScaleValues without running it and distinguish the contract from an implementation.\n\n**The contract.** A latency preview applies the same multiplier to every measurement. Write a function that returns a new array with every value multiplied by the factor."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function latencyScaleValues(values, factor) {\n    return values.map((value) => value * factor);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3],6]` to the function's parameters. The required result is `[6,12,18]`.\n\nExample: latencyScaleValues([1,2,3], 6) produces [6,12,18]. Project each included record into the requested output shape, keeping the required input order.\n\nCompare “handles zero factor”: input [[4,5],0] produces [0,0]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles zero factor”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"*\"` with `\"+\"`. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Latency Scale Values in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0c7ad8c0380de246c08a35fb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyScaleValues([1,2,3], 6).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[6,12,18]",
+        "choices": [
+          "[12,18]",
+          "[18,12,6]",
+          "[6,12,18,6]",
+          "[6,12,18]"
+        ],
+        "explanation": "The scales each value case returns [6,12,18]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyScaleValues([1,2,3], 6) produces [6,12,18]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_3b048a159e8e70e54388c59d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyScaleValues([4,5], 0).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[0,0]",
+        "choices": [
+          "[0]",
+          "[0,0]",
+          "[0,0,0]",
+          "null"
+        ],
+        "explanation": "The handles zero factor case returns [0,0]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyScaleValues([1,2,3], 6) produces [6,12,18]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_1dab43abfadfcbe543aaf492",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyScaleValues([], 6).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[]",
+          "[null]",
+          "null",
+          "[6,12,18]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: latencyScaleValues([1,2,3], 6) produces [6,12,18]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_e81655a0396808112c2b2033",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"*\"` to `\"+\"`. For arguments `[[1,2,3],6]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[7,8,9]",
+        "choices": [
+          "[6,12,18]",
+          "[7,8,9]",
+          "[8,9]",
+          "[9,8,7]"
+        ],
+        "explanation": "The edited code returns [7,8,9], while the contract requires [6,12,18]. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    }
+  ]
+}

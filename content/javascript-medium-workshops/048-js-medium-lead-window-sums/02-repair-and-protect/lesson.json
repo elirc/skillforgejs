@@ -1,0 +1,99 @@
+{
+  "id": "sf_c6dfb37118d136db95f34c2a",
+  "title": "Lead Window Sums: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_d4a44499ebcca2297baafb3c"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A lead chart needs rolling totals. Write a function that returns the sum of every contiguous window of the requested size."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function leadWindowSums(values, size) {\n    if (size >= values.length)\n        return [];\n    const sums = [];\n    let current = 0;\n    for (let index = 0; index < values.length; index += 1) {\n        current += values[index];\n        if (index >= size)\n            current -= values[index - size];\n        if (index >= size - 1)\n            sums.push(current);\n    }\n    return sums;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[2,4,6],3]`, the implementation returns `[]`. The contract requires `[12]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nStrict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles exact window size”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair leadWindowSums to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0e0f2e00c5554e47ef555310",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[2,4,6],3]; expected: [12]",
+        "choices": [
+          "args: [[2,4,6],3]; expected: []",
+          "args: [[1,2,3,4],2]; expected: [3,5,7]",
+          "No cases; the implementation compiles",
+          "args: [[2,4,6],3]; expected: [12]"
+        ],
+        "explanation": "For these arguments the original bug returns [], so expecting [12] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_d2369ef221c22f01e6b14e6d",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in leadWindowSums?",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \">\" to \">=\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \">\" to \">=\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+      }
+    },
+    {
+      "id": "sf_34106b0a18f67c9f2065a59a",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair leadWindowSums to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable.",
+        "Use args [[2,4,6],3] with expected [12] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \">\" in place of \">=\". Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable.\n\nThe fixture [[2,4,6],3] must produce [12]; the original returned []. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

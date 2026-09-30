@@ -1,0 +1,4713 @@
+{
+  "baseline": {
+    "courses": 15,
+    "lessons": 287,
+    "knowledgeItems": 918,
+    "problems": 449
+  },
+  "scenarios": [
+    {
+      "source": "sum-array",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/001-sum-array/01-read-and-predict",
+      "repair": "javascript-easy-workshops/001-sum-array/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/001-sum-array/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6,
+        "broken": 7
+      }
+    },
+    {
+      "source": "is-palindrome",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/002-is-palindrome/01-read-and-predict",
+      "repair": "javascript-easy-workshops/002-is-palindrome/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/002-is-palindrome/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "racecar"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "running-total",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/003-running-total/01-read-and-predict",
+      "repair": "javascript-easy-workshops/003-running-total/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/003-running-total/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          6,
+          10
+        ],
+        "broken": [
+          2,
+          4,
+          7,
+          11
+        ]
+      }
+    },
+    {
+      "source": "double-numbers",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/004-double-numbers/01-read-and-predict",
+      "repair": "javascript-easy-workshops/004-double-numbers/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/004-double-numbers/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          6
+        ],
+        "broken": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "source": "filter-passing-scores",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/005-filter-passing-scores/01-read-and-predict",
+      "repair": "javascript-easy-workshops/005-filter-passing-scores/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/005-filter-passing-scores/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            60,
+            61,
+            59
+          ],
+          60
+        ],
+        "expected": [
+          60,
+          61
+        ],
+        "broken": [
+          61
+        ]
+      }
+    },
+    {
+      "source": "count-vowels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/006-count-vowels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/006-count-vowels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/006-count-vowels/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          "education"
+        ],
+        "expected": 5,
+        "broken": 6
+      }
+    },
+    {
+      "source": "capitalize-names",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/007-capitalize-names/01-read-and-predict",
+      "repair": "javascript-easy-workshops/007-capitalize-names/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/007-capitalize-names/03-design-regressions",
+      "before": "toUpperCase",
+      "after": "toLowerCase",
+      "witness": {
+        "args": [
+          [
+            "ada",
+            "grace"
+          ]
+        ],
+        "expected": [
+          "Ada",
+          "Grace"
+        ],
+        "broken": [
+          "ada",
+          "grace"
+        ]
+      }
+    },
+    {
+      "source": "repeat-string",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/008-repeat-string/01-read-and-predict",
+      "repair": "javascript-easy-workshops/008-repeat-string/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/008-repeat-string/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          "ha",
+          3
+        ],
+        "expected": "hahaha",
+        "broken": "haha"
+      }
+    },
+    {
+      "source": "average-rating",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/009-average-rating/01-read-and-predict",
+      "repair": "javascript-easy-workshops/009-average-rating/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/009-average-rating/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "broken": 1
+      }
+    },
+    {
+      "source": "make-initials",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/010-make-initials/01-read-and-predict",
+      "repair": "javascript-easy-workshops/010-make-initials/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/010-make-initials/03-design-regressions",
+      "before": "toUpperCase",
+      "after": "toLowerCase",
+      "witness": {
+        "args": [
+          "Ada Lovelace"
+        ],
+        "expected": "AL",
+        "broken": "al"
+      }
+    },
+    {
+      "source": "extract-domain",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/011-extract-domain/01-read-and-predict",
+      "repair": "javascript-easy-workshops/011-extract-domain/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/011-extract-domain/03-design-regressions",
+      "before": "8",
+      "after": "9",
+      "witness": {
+        "args": [
+          "https://example.com/posts/1"
+        ],
+        "expected": "example.com",
+        "broken": "xample.com"
+      }
+    },
+    {
+      "source": "is-sorted-ascending",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/012-is-sorted-ascending/01-read-and-predict",
+      "repair": "javascript-easy-workshops/012-is-sorted-ascending/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/012-is-sorted-ascending/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          [
+            1,
+            3,
+            2
+          ]
+        ],
+        "expected": false,
+        "broken": true
+      }
+    },
+    {
+      "source": "js-easy-quiz-count-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/013-js-easy-quiz-count-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/013-js-easy-quiz-count-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/013-js-easy-quiz-count-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            80,
+            79,
+            81
+          ],
+          80
+        ],
+        "expected": 2,
+        "broken": 1
+      }
+    },
+    {
+      "source": "js-easy-quiz-keep-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/014-js-easy-quiz-keep-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/014-js-easy-quiz-keep-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/014-js-easy-quiz-keep-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            79,
+            80,
+            82
+          ],
+          80
+        ],
+        "expected": [
+          80,
+          82
+        ],
+        "broken": [
+          82
+        ]
+      }
+    },
+    {
+      "source": "js-easy-quiz-scale-values",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/015-js-easy-quiz-scale-values/01-read-and-predict",
+      "repair": "javascript-easy-workshops/015-js-easy-quiz-scale-values/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/015-js-easy-quiz-scale-values/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": [
+          2,
+          4,
+          6
+        ],
+        "broken": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "source": "js-easy-quiz-clamp-all",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/016-js-easy-quiz-clamp-all/01-read-and-predict",
+      "repair": "javascript-easy-workshops/016-js-easy-quiz-clamp-all/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/016-js-easy-quiz-clamp-all/03-design-regressions",
+      "before": "min",
+      "after": "max",
+      "witness": {
+        "args": [
+          [
+            45,
+            80,
+            105
+          ],
+          50,
+          100
+        ],
+        "expected": [
+          50,
+          80,
+          100
+        ],
+        "broken": [
+          100,
+          100,
+          105
+        ]
+      }
+    },
+    {
+      "source": "js-easy-quiz-uppercase-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/017-js-easy-quiz-uppercase-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/017-js-easy-quiz-uppercase-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/017-js-easy-quiz-uppercase-labels/03-design-regressions",
+      "before": "toUpperCase",
+      "after": "toLowerCase",
+      "witness": {
+        "args": [
+          [
+            "open",
+            "Done"
+          ]
+        ],
+        "expected": [
+          "OPEN",
+          "DONE"
+        ],
+        "broken": [
+          "open",
+          "done"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-quiz-total-amount",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/018-js-easy-quiz-total-amount/01-read-and-predict",
+      "repair": "javascript-easy-workshops/018-js-easy-quiz-total-amount/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/018-js-easy-quiz-total-amount/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "amount": 3
+            },
+            {
+              "amount": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "js-easy-quiz-status-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/019-js-easy-quiz-status-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/019-js-easy-quiz-status-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/019-js-easy-quiz-status-labels/03-design-regressions",
+      "before": "flag ? \"yes\" : \"no\"",
+      "after": "flag ? \"no\" : \"yes\"",
+      "witness": {
+        "args": [
+          [
+            true,
+            false,
+            true
+          ]
+        ],
+        "expected": [
+          "yes",
+          "no",
+          "yes"
+        ],
+        "broken": [
+          "no",
+          "yes",
+          "no"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-temperature-count-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/020-js-easy-temperature-count-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/020-js-easy-temperature-count-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/020-js-easy-temperature-count-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            5,
+            4,
+            6
+          ],
+          5
+        ],
+        "expected": 2,
+        "broken": 1
+      }
+    },
+    {
+      "source": "js-easy-temperature-keep-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/021-js-easy-temperature-keep-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/021-js-easy-temperature-keep-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/021-js-easy-temperature-keep-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            4,
+            5,
+            7
+          ],
+          5
+        ],
+        "expected": [
+          5,
+          7
+        ],
+        "broken": [
+          7
+        ]
+      }
+    },
+    {
+      "source": "js-easy-temperature-scale-values",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/022-js-easy-temperature-scale-values/01-read-and-predict",
+      "repair": "javascript-easy-workshops/022-js-easy-temperature-scale-values/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/022-js-easy-temperature-scale-values/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          6,
+          9
+        ],
+        "broken": [
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "source": "js-easy-temperature-clamp-all",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/023-js-easy-temperature-clamp-all/01-read-and-predict",
+      "repair": "javascript-easy-workshops/023-js-easy-temperature-clamp-all/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/023-js-easy-temperature-clamp-all/03-design-regressions",
+      "before": "min",
+      "after": "max",
+      "witness": {
+        "args": [
+          [
+            -15,
+            5,
+            30
+          ],
+          -10,
+          25
+        ],
+        "expected": [
+          -10,
+          5,
+          25
+        ],
+        "broken": [
+          25,
+          25,
+          30
+        ]
+      }
+    },
+    {
+      "source": "js-easy-temperature-uppercase-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/024-js-easy-temperature-uppercase-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/024-js-easy-temperature-uppercase-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/024-js-easy-temperature-uppercase-labels/03-design-regressions",
+      "before": "toUpperCase",
+      "after": "toLowerCase",
+      "witness": {
+        "args": [
+          [
+            "open",
+            "Done"
+          ]
+        ],
+        "expected": [
+          "OPEN",
+          "DONE"
+        ],
+        "broken": [
+          "open",
+          "done"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-temperature-total-amount",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/025-js-easy-temperature-total-amount/01-read-and-predict",
+      "repair": "javascript-easy-workshops/025-js-easy-temperature-total-amount/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/025-js-easy-temperature-total-amount/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "amount": 3
+            },
+            {
+              "amount": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "js-easy-temperature-status-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/026-js-easy-temperature-status-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/026-js-easy-temperature-status-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/026-js-easy-temperature-status-labels/03-design-regressions",
+      "before": "flag ? \"yes\" : \"no\"",
+      "after": "flag ? \"no\" : \"yes\"",
+      "witness": {
+        "args": [
+          [
+            true,
+            false,
+            true
+          ]
+        ],
+        "expected": [
+          "yes",
+          "no",
+          "yes"
+        ],
+        "broken": [
+          "no",
+          "yes",
+          "no"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-workout-count-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/027-js-easy-workout-count-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/027-js-easy-workout-count-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/027-js-easy-workout-count-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            8,
+            7,
+            9
+          ],
+          8
+        ],
+        "expected": 2,
+        "broken": 1
+      }
+    },
+    {
+      "source": "js-easy-workout-keep-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/028-js-easy-workout-keep-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/028-js-easy-workout-keep-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/028-js-easy-workout-keep-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            7,
+            8,
+            10
+          ],
+          8
+        ],
+        "expected": [
+          8,
+          10
+        ],
+        "broken": [
+          10
+        ]
+      }
+    },
+    {
+      "source": "js-easy-workout-scale-values",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/029-js-easy-workout-scale-values/01-read-and-predict",
+      "repair": "javascript-easy-workshops/029-js-easy-workout-scale-values/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/029-js-easy-workout-scale-values/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          4
+        ],
+        "expected": [
+          4,
+          8,
+          12
+        ],
+        "broken": [
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "source": "js-easy-workout-clamp-all",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/030-js-easy-workout-clamp-all/01-read-and-predict",
+      "repair": "javascript-easy-workshops/030-js-easy-workout-clamp-all/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/030-js-easy-workout-clamp-all/03-design-regressions",
+      "before": "min",
+      "after": "max",
+      "witness": {
+        "args": [
+          [
+            -4,
+            8,
+            25
+          ],
+          1,
+          20
+        ],
+        "expected": [
+          1,
+          8,
+          20
+        ],
+        "broken": [
+          20,
+          20,
+          25
+        ]
+      }
+    },
+    {
+      "source": "js-easy-workout-uppercase-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/031-js-easy-workout-uppercase-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/031-js-easy-workout-uppercase-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/031-js-easy-workout-uppercase-labels/03-design-regressions",
+      "before": "toUpperCase",
+      "after": "toLowerCase",
+      "witness": {
+        "args": [
+          [
+            "open",
+            "Done"
+          ]
+        ],
+        "expected": [
+          "OPEN",
+          "DONE"
+        ],
+        "broken": [
+          "open",
+          "done"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-workout-total-amount",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/032-js-easy-workout-total-amount/01-read-and-predict",
+      "repair": "javascript-easy-workshops/032-js-easy-workout-total-amount/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/032-js-easy-workout-total-amount/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "amount": 3
+            },
+            {
+              "amount": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "js-easy-workout-status-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/033-js-easy-workout-status-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/033-js-easy-workout-status-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/033-js-easy-workout-status-labels/03-design-regressions",
+      "before": "flag ? \"yes\" : \"no\"",
+      "after": "flag ? \"no\" : \"yes\"",
+      "witness": {
+        "args": [
+          [
+            true,
+            false,
+            true
+          ]
+        ],
+        "expected": [
+          "yes",
+          "no",
+          "yes"
+        ],
+        "broken": [
+          "no",
+          "yes",
+          "no"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-inventory-count-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/034-js-easy-inventory-count-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/034-js-easy-inventory-count-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/034-js-easy-inventory-count-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            10,
+            9,
+            11
+          ],
+          10
+        ],
+        "expected": 2,
+        "broken": 1
+      }
+    },
+    {
+      "source": "js-easy-inventory-keep-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/035-js-easy-inventory-keep-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/035-js-easy-inventory-keep-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/035-js-easy-inventory-keep-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            9,
+            10,
+            12
+          ],
+          10
+        ],
+        "expected": [
+          10,
+          12
+        ],
+        "broken": [
+          12
+        ]
+      }
+    },
+    {
+      "source": "js-easy-inventory-scale-values",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/036-js-easy-inventory-scale-values/01-read-and-predict",
+      "repair": "javascript-easy-workshops/036-js-easy-inventory-scale-values/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/036-js-easy-inventory-scale-values/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          5
+        ],
+        "expected": [
+          5,
+          10,
+          15
+        ],
+        "broken": [
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "source": "js-easy-inventory-clamp-all",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/037-js-easy-inventory-clamp-all/01-read-and-predict",
+      "repair": "javascript-easy-workshops/037-js-easy-inventory-clamp-all/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/037-js-easy-inventory-clamp-all/03-design-regressions",
+      "before": "min",
+      "after": "max",
+      "witness": {
+        "args": [
+          [
+            -5,
+            10,
+            35
+          ],
+          0,
+          30
+        ],
+        "expected": [
+          0,
+          10,
+          30
+        ],
+        "broken": [
+          30,
+          30,
+          35
+        ]
+      }
+    },
+    {
+      "source": "js-easy-inventory-uppercase-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/038-js-easy-inventory-uppercase-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/038-js-easy-inventory-uppercase-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/038-js-easy-inventory-uppercase-labels/03-design-regressions",
+      "before": "toUpperCase",
+      "after": "toLowerCase",
+      "witness": {
+        "args": [
+          [
+            "open",
+            "Done"
+          ]
+        ],
+        "expected": [
+          "OPEN",
+          "DONE"
+        ],
+        "broken": [
+          "open",
+          "done"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-inventory-total-amount",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/039-js-easy-inventory-total-amount/01-read-and-predict",
+      "repair": "javascript-easy-workshops/039-js-easy-inventory-total-amount/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/039-js-easy-inventory-total-amount/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "amount": 3
+            },
+            {
+              "amount": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "js-easy-inventory-status-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/040-js-easy-inventory-status-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/040-js-easy-inventory-status-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/040-js-easy-inventory-status-labels/03-design-regressions",
+      "before": "flag ? \"yes\" : \"no\"",
+      "after": "flag ? \"no\" : \"yes\"",
+      "witness": {
+        "args": [
+          [
+            true,
+            false,
+            true
+          ]
+        ],
+        "expected": [
+          "yes",
+          "no",
+          "yes"
+        ],
+        "broken": [
+          "no",
+          "yes",
+          "no"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-latency-count-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/041-js-easy-latency-count-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/041-js-easy-latency-count-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/041-js-easy-latency-count-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            100,
+            99,
+            101
+          ],
+          100
+        ],
+        "expected": 2,
+        "broken": 1
+      }
+    },
+    {
+      "source": "js-easy-latency-keep-at-least",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/042-js-easy-latency-keep-at-least/01-read-and-predict",
+      "repair": "javascript-easy-workshops/042-js-easy-latency-keep-at-least/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/042-js-easy-latency-keep-at-least/03-design-regressions",
+      "before": ">=",
+      "after": ">",
+      "witness": {
+        "args": [
+          [
+            99,
+            100,
+            102
+          ],
+          100
+        ],
+        "expected": [
+          100,
+          102
+        ],
+        "broken": [
+          102
+        ]
+      }
+    },
+    {
+      "source": "js-easy-latency-scale-values",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/043-js-easy-latency-scale-values/01-read-and-predict",
+      "repair": "javascript-easy-workshops/043-js-easy-latency-scale-values/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/043-js-easy-latency-scale-values/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          6
+        ],
+        "expected": [
+          6,
+          12,
+          18
+        ],
+        "broken": [
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "source": "js-easy-latency-clamp-all",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/044-js-easy-latency-clamp-all/01-read-and-predict",
+      "repair": "javascript-easy-workshops/044-js-easy-latency-clamp-all/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/044-js-easy-latency-clamp-all/03-design-regressions",
+      "before": "min",
+      "after": "max",
+      "witness": {
+        "args": [
+          [
+            45,
+            100,
+            305
+          ],
+          50,
+          300
+        ],
+        "expected": [
+          50,
+          100,
+          300
+        ],
+        "broken": [
+          300,
+          300,
+          305
+        ]
+      }
+    },
+    {
+      "source": "js-easy-latency-uppercase-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/045-js-easy-latency-uppercase-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/045-js-easy-latency-uppercase-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/045-js-easy-latency-uppercase-labels/03-design-regressions",
+      "before": "toUpperCase",
+      "after": "toLowerCase",
+      "witness": {
+        "args": [
+          [
+            "open",
+            "Done"
+          ]
+        ],
+        "expected": [
+          "OPEN",
+          "DONE"
+        ],
+        "broken": [
+          "open",
+          "done"
+        ]
+      }
+    },
+    {
+      "source": "js-easy-latency-total-amount",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/046-js-easy-latency-total-amount/01-read-and-predict",
+      "repair": "javascript-easy-workshops/046-js-easy-latency-total-amount/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/046-js-easy-latency-total-amount/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "amount": 3
+            },
+            {
+              "amount": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "js-easy-latency-status-labels",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/047-js-easy-latency-status-labels/01-read-and-predict",
+      "repair": "javascript-easy-workshops/047-js-easy-latency-status-labels/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/047-js-easy-latency-status-labels/03-design-regressions",
+      "before": "flag ? \"yes\" : \"no\"",
+      "after": "flag ? \"no\" : \"yes\"",
+      "witness": {
+        "args": [
+          [
+            true,
+            false,
+            true
+          ]
+        ],
+        "expected": [
+          "yes",
+          "no",
+          "yes"
+        ],
+        "broken": [
+          "no",
+          "yes",
+          "no"
+        ]
+      }
+    },
+    {
+      "source": "p2-js-easy-unique-slug",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/048-p2-js-easy-unique-slug/01-read-and-predict",
+      "repair": "javascript-easy-workshops/048-p2-js-easy-unique-slug/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/048-p2-js-easy-unique-slug/03-design-regressions",
+      "before": "||",
+      "after": "&&",
+      "witness": {
+        "args": [
+          "Hello World",
+          []
+        ],
+        "expected": "hello-world",
+        "broken": "untitled"
+      }
+    },
+    {
+      "source": "p2-js-easy-compare-versions",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/049-p2-js-easy-compare-versions/01-read-and-predict",
+      "repair": "javascript-easy-workshops/049-p2-js-easy-compare-versions/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/049-p2-js-easy-compare-versions/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          "3",
+          "2.99.99"
+        ],
+        "expected": 1,
+        "broken": -1
+      }
+    },
+    {
+      "source": "p2-js-easy-free-shipping-nudge",
+      "course": "javascript-easy-workshops",
+      "reading": "javascript-easy-workshops/050-p2-js-easy-free-shipping-nudge/01-read-and-predict",
+      "repair": "javascript-easy-workshops/050-p2-js-easy-free-shipping-nudge/02-repair-and-protect",
+      "regression": "javascript-easy-workshops/050-p2-js-easy-free-shipping-nudge/03-design-regressions",
+      "before": "-",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            3,
+            5,
+            8,
+            12,
+            20
+          ],
+          40,
+          50
+        ],
+        "expected": 12,
+        "broken": null
+      }
+    },
+    {
+      "source": "calculate-cart-total",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/001-calculate-cart-total/01-read-and-predict",
+      "repair": "typescript-easy-workshops/001-calculate-cart-total/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/001-calculate-cart-total/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            {
+              "quantity": 3,
+              "unitPrice": 2.5
+            }
+          ]
+        ],
+        "expected": 7.5,
+        "broken": 5.5
+      }
+    },
+    {
+      "source": "display-name-fallback",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/002-display-name-fallback/01-read-and-predict",
+      "repair": "typescript-easy-workshops/002-display-name-fallback/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/002-display-name-fallback/03-design-regressions",
+      "before": "&&",
+      "after": "||",
+      "witness": {
+        "args": [
+          {
+            "firstName": "Ada",
+            "username": "ada"
+          }
+        ],
+        "expected": "ada",
+        "broken": "Ada undefined"
+      }
+    },
+    {
+      "source": "readonly-total",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/003-readonly-total/01-read-and-predict",
+      "repair": "typescript-easy-workshops/003-readonly-total/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/003-readonly-total/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6,
+        "broken": 7
+      }
+    },
+    {
+      "source": "ts-easy-user-fallback-name",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/004-ts-easy-user-fallback-name/01-read-and-predict",
+      "repair": "typescript-easy-workshops/004-ts-easy-user-fallback-name/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/004-ts-easy-user-fallback-name/03-design-regressions",
+      "before": "??",
+      "after": "||",
+      "witness": {
+        "args": [
+          {
+            "displayName": "",
+            "fallbackName": "Fallback"
+          }
+        ],
+        "expected": "",
+        "broken": "Fallback"
+      }
+    },
+    {
+      "source": "ts-easy-user-total-value",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/005-ts-easy-user-total-value/01-read-and-predict",
+      "repair": "typescript-easy-workshops/005-ts-easy-user-total-value/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/005-ts-easy-user-total-value/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "value": 3
+            },
+            {
+              "value": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "ts-easy-user-is-draft",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/006-ts-easy-user-is-draft/01-read-and-predict",
+      "repair": "typescript-easy-workshops/006-ts-easy-user-is-draft/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/006-ts-easy-user-is-draft/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "draft"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "ts-easy-user-page-count",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/007-ts-easy-user-page-count/01-read-and-predict",
+      "repair": "typescript-easy-workshops/007-ts-easy-user-page-count/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/007-ts-easy-user-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "ts-easy-project-fallback-name",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/008-ts-easy-project-fallback-name/01-read-and-predict",
+      "repair": "typescript-easy-workshops/008-ts-easy-project-fallback-name/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/008-ts-easy-project-fallback-name/03-design-regressions",
+      "before": "??",
+      "after": "||",
+      "witness": {
+        "args": [
+          {
+            "displayName": "",
+            "fallbackName": "Fallback"
+          }
+        ],
+        "expected": "",
+        "broken": "Fallback"
+      }
+    },
+    {
+      "source": "ts-easy-project-total-value",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/009-ts-easy-project-total-value/01-read-and-predict",
+      "repair": "typescript-easy-workshops/009-ts-easy-project-total-value/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/009-ts-easy-project-total-value/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "value": 3
+            },
+            {
+              "value": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "ts-easy-project-is-draft",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/010-ts-easy-project-is-draft/01-read-and-predict",
+      "repair": "typescript-easy-workshops/010-ts-easy-project-is-draft/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/010-ts-easy-project-is-draft/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "draft"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "ts-easy-project-page-count",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/011-ts-easy-project-page-count/01-read-and-predict",
+      "repair": "typescript-easy-workshops/011-ts-easy-project-page-count/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/011-ts-easy-project-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "ts-easy-team-fallback-name",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/012-ts-easy-team-fallback-name/01-read-and-predict",
+      "repair": "typescript-easy-workshops/012-ts-easy-team-fallback-name/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/012-ts-easy-team-fallback-name/03-design-regressions",
+      "before": "??",
+      "after": "||",
+      "witness": {
+        "args": [
+          {
+            "displayName": "",
+            "fallbackName": "Fallback"
+          }
+        ],
+        "expected": "",
+        "broken": "Fallback"
+      }
+    },
+    {
+      "source": "ts-easy-team-total-value",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/013-ts-easy-team-total-value/01-read-and-predict",
+      "repair": "typescript-easy-workshops/013-ts-easy-team-total-value/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/013-ts-easy-team-total-value/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "value": 3
+            },
+            {
+              "value": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "ts-easy-team-is-draft",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/014-ts-easy-team-is-draft/01-read-and-predict",
+      "repair": "typescript-easy-workshops/014-ts-easy-team-is-draft/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/014-ts-easy-team-is-draft/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "draft"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "ts-easy-team-page-count",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/015-ts-easy-team-page-count/01-read-and-predict",
+      "repair": "typescript-easy-workshops/015-ts-easy-team-page-count/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/015-ts-easy-team-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "ts-easy-account-fallback-name",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/016-ts-easy-account-fallback-name/01-read-and-predict",
+      "repair": "typescript-easy-workshops/016-ts-easy-account-fallback-name/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/016-ts-easy-account-fallback-name/03-design-regressions",
+      "before": "??",
+      "after": "||",
+      "witness": {
+        "args": [
+          {
+            "displayName": "",
+            "fallbackName": "Fallback"
+          }
+        ],
+        "expected": "",
+        "broken": "Fallback"
+      }
+    },
+    {
+      "source": "ts-easy-account-total-value",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/017-ts-easy-account-total-value/01-read-and-predict",
+      "repair": "typescript-easy-workshops/017-ts-easy-account-total-value/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/017-ts-easy-account-total-value/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "value": 3
+            },
+            {
+              "value": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "ts-easy-account-is-draft",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/018-ts-easy-account-is-draft/01-read-and-predict",
+      "repair": "typescript-easy-workshops/018-ts-easy-account-is-draft/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/018-ts-easy-account-is-draft/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "draft"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "ts-easy-account-page-count",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/019-ts-easy-account-page-count/01-read-and-predict",
+      "repair": "typescript-easy-workshops/019-ts-easy-account-page-count/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/019-ts-easy-account-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "ts-easy-workspace-fallback-name",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/020-ts-easy-workspace-fallback-name/01-read-and-predict",
+      "repair": "typescript-easy-workshops/020-ts-easy-workspace-fallback-name/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/020-ts-easy-workspace-fallback-name/03-design-regressions",
+      "before": "??",
+      "after": "||",
+      "witness": {
+        "args": [
+          {
+            "displayName": "",
+            "fallbackName": "Fallback"
+          }
+        ],
+        "expected": "",
+        "broken": "Fallback"
+      }
+    },
+    {
+      "source": "ts-easy-workspace-total-value",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/021-ts-easy-workspace-total-value/01-read-and-predict",
+      "repair": "typescript-easy-workshops/021-ts-easy-workspace-total-value/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/021-ts-easy-workspace-total-value/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "value": 3
+            },
+            {
+              "value": 7
+            }
+          ]
+        ],
+        "expected": 10,
+        "broken": 11
+      }
+    },
+    {
+      "source": "ts-easy-workspace-is-draft",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/022-ts-easy-workspace-is-draft/01-read-and-predict",
+      "repair": "typescript-easy-workshops/022-ts-easy-workspace-is-draft/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/022-ts-easy-workspace-is-draft/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "draft"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "ts-easy-workspace-page-count",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/023-ts-easy-workspace-page-count/01-read-and-predict",
+      "repair": "typescript-easy-workshops/023-ts-easy-workspace-page-count/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/023-ts-easy-workspace-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "p2-ts-easy-permission-matrix",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/024-p2-ts-easy-permission-matrix/01-read-and-predict",
+      "repair": "typescript-easy-workshops/024-p2-ts-easy-permission-matrix/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/024-p2-ts-easy-permission-matrix/03-design-regressions",
+      "before": "resource === \"*\" ? resources : [resource]",
+      "after": "resource === \"*\" ? [resource] : resources",
+      "witness": {
+        "args": [
+          [
+            "admin",
+            "editor",
+            "viewer"
+          ],
+          [
+            "posts",
+            "users"
+          ],
+          [
+            "admin:*:*"
+          ]
+        ],
+        "expected": [
+          {
+            "role": "admin",
+            "cells": {
+              "posts": "CRUD",
+              "users": "CRUD"
+            }
+          },
+          {
+            "role": "editor",
+            "cells": {
+              "posts": "----",
+              "users": "----"
+            }
+          },
+          {
+            "role": "viewer",
+            "cells": {
+              "posts": "----",
+              "users": "----"
+            }
+          }
+        ],
+        "broken": [
+          {
+            "role": "admin",
+            "cells": {
+              "posts": "----",
+              "users": "----"
+            }
+          },
+          {
+            "role": "editor",
+            "cells": {
+              "posts": "----",
+              "users": "----"
+            }
+          },
+          {
+            "role": "viewer",
+            "cells": {
+              "posts": "----",
+              "users": "----"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "p2-ts-easy-parse-duration",
+      "course": "typescript-easy-workshops",
+      "reading": "typescript-easy-workshops/025-p2-ts-easy-parse-duration/01-read-and-predict",
+      "repair": "typescript-easy-workshops/025-p2-ts-easy-parse-duration/02-repair-and-protect",
+      "regression": "typescript-easy-workshops/025-p2-ts-easy-parse-duration/03-design-regressions",
+      "before": "86400",
+      "after": "86401",
+      "witness": {
+        "args": [
+          "2d"
+        ],
+        "expected": 172800,
+        "broken": 172802
+      }
+    },
+    {
+      "source": "button-class-name",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/001-button-class-name/01-read-and-predict",
+      "repair": "react-easy-workshops/001-button-class-name/02-repair-and-protect",
+      "regression": "react-easy-workshops/001-button-class-name/03-design-regressions",
+      "before": "props.disabled ? `${base} btn-disabled` : base",
+      "after": "props.disabled ? base : `${base} btn-disabled`",
+      "witness": {
+        "args": [
+          {
+            "variant": "primary"
+          }
+        ],
+        "expected": "btn btn-primary",
+        "broken": "btn btn-primary btn-disabled"
+      }
+    },
+    {
+      "source": "toggle-todo",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/002-toggle-todo/01-read-and-predict",
+      "repair": "react-easy-workshops/002-toggle-todo/02-repair-and-protect",
+      "regression": "react-easy-workshops/002-toggle-todo/03-design-regressions",
+      "before": "todo.id === id ? { ...todo, completed: !todo.completed } : todo",
+      "after": "todo.id === id ? todo : { ...todo, completed: !todo.completed }",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "1",
+              "text": "Ship",
+              "completed": false
+            },
+            {
+              "id": "2",
+              "text": "Rest",
+              "completed": true
+            }
+          ],
+          "1"
+        ],
+        "expected": [
+          {
+            "id": "1",
+            "text": "Ship",
+            "completed": true
+          },
+          {
+            "id": "2",
+            "text": "Rest",
+            "completed": true
+          }
+        ],
+        "broken": [
+          {
+            "id": "1",
+            "text": "Ship",
+            "completed": false
+          },
+          {
+            "id": "2",
+            "text": "Rest",
+            "completed": false
+          }
+        ]
+      }
+    },
+    {
+      "source": "cart-badge-text",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/003-cart-badge-text/01-read-and-predict",
+      "repair": "react-easy-workshops/003-cart-badge-text/02-repair-and-protect",
+      "regression": "react-easy-workshops/003-cart-badge-text/03-design-regressions",
+      "before": "<=",
+      "after": "<",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "",
+        "broken": "0"
+      }
+    },
+    {
+      "source": "select-theme-class",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/004-select-theme-class/01-read-and-predict",
+      "repair": "react-easy-workshops/004-select-theme-class/02-repair-and-protect",
+      "regression": "react-easy-workshops/004-select-theme-class/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "light"
+        ],
+        "expected": "theme-light",
+        "broken": "theme-system"
+      }
+    },
+    {
+      "source": "aria-pressed-value",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/005-aria-pressed-value/01-read-and-predict",
+      "repair": "react-easy-workshops/005-aria-pressed-value/02-repair-and-protect",
+      "regression": "react-easy-workshops/005-aria-pressed-value/03-design-regressions",
+      "before": "pressed ? \"true\" : \"false\"",
+      "after": "pressed ? \"false\" : \"true\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "true",
+        "broken": "false"
+      }
+    },
+    {
+      "source": "disable-submit",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/006-disable-submit/01-read-and-predict",
+      "repair": "react-easy-workshops/006-disable-submit/02-repair-and-protect",
+      "regression": "react-easy-workshops/006-disable-submit/03-design-regressions",
+      "before": "||",
+      "after": "&&",
+      "witness": {
+        "args": [
+          {
+            "email": "a@b.com",
+            "password": ""
+          },
+          false
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "append-field",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/007-append-field/01-read-and-predict",
+      "repair": "react-easy-workshops/007-append-field/02-repair-and-protect",
+      "regression": "react-easy-workshops/007-append-field/03-design-regressions",
+      "before": "[...fields, value]",
+      "after": "[value, ...fields]",
+      "witness": {
+        "args": [
+          [
+            "a"
+          ],
+          "b"
+        ],
+        "expected": [
+          "a",
+          "b"
+        ],
+        "broken": [
+          "b",
+          "a"
+        ]
+      }
+    },
+    {
+      "source": "active-nav-class",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/008-active-nav-class/01-read-and-predict",
+      "repair": "react-easy-workshops/008-active-nav-class/02-repair-and-protect",
+      "regression": "react-easy-workshops/008-active-nav-class/03-design-regressions",
+      "before": "href === currentPath ? \"nav-item active\" : \"nav-item\"",
+      "after": "href === currentPath ? \"nav-item\" : \"nav-item active\"",
+      "witness": {
+        "args": [
+          "/problems",
+          "/problems"
+        ],
+        "expected": "nav-item active",
+        "broken": "nav-item"
+      }
+    },
+    {
+      "source": "modal-title",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/009-modal-title/01-read-and-predict",
+      "repair": "react-easy-workshops/009-modal-title/02-repair-and-protect",
+      "regression": "react-easy-workshops/009-modal-title/03-design-regressions",
+      "before": "mode === \"create\" ? \"Create item\" : \"Edit item\"",
+      "after": "mode === \"create\" ? \"Edit item\" : \"Create item\"",
+      "witness": {
+        "args": [
+          "create"
+        ],
+        "expected": "Create item",
+        "broken": "Edit item"
+      }
+    },
+    {
+      "source": "empty-state-message",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/010-empty-state-message/01-read-and-predict",
+      "repair": "react-easy-workshops/010-empty-state-message/02-repair-and-protect",
+      "regression": "react-easy-workshops/010-empty-state-message/03-design-regressions",
+      "before": "count === 0 ? \"No results\" : \"\"",
+      "after": "count === 0 ? \"\" : \"No results\"",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "No results",
+        "broken": ""
+      }
+    },
+    {
+      "source": "react-easy-profile-empty-message",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/011-react-easy-profile-empty-message/01-read-and-predict",
+      "repair": "react-easy-workshops/011-react-easy-profile-empty-message/02-repair-and-protect",
+      "regression": "react-easy-workshops/011-react-easy-profile-empty-message/03-design-regressions",
+      "before": "count === 0 ? \"No profile items\" : \"\"",
+      "after": "count === 0 ? \"\" : \"No profile items\"",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "No profile items",
+        "broken": ""
+      }
+    },
+    {
+      "source": "react-easy-profile-badge-text",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/012-react-easy-profile-badge-text/01-read-and-predict",
+      "repair": "react-easy-workshops/012-react-easy-profile-badge-text/02-repair-and-protect",
+      "regression": "react-easy-workshops/012-react-easy-profile-badge-text/03-design-regressions",
+      "before": "<=",
+      "after": "<",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "",
+        "broken": "0"
+      }
+    },
+    {
+      "source": "react-easy-profile-aria-expanded",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/013-react-easy-profile-aria-expanded/01-read-and-predict",
+      "repair": "react-easy-workshops/013-react-easy-profile-aria-expanded/02-repair-and-protect",
+      "regression": "react-easy-workshops/013-react-easy-profile-aria-expanded/03-design-regressions",
+      "before": "expanded ? \"true\" : \"false\"",
+      "after": "expanded ? \"false\" : \"true\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "true",
+        "broken": "false"
+      }
+    },
+    {
+      "source": "react-easy-profile-active-link-class",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/014-react-easy-profile-active-link-class/01-read-and-predict",
+      "repair": "react-easy-workshops/014-react-easy-profile-active-link-class/02-repair-and-protect",
+      "regression": "react-easy-workshops/014-react-easy-profile-active-link-class/03-design-regressions",
+      "before": "href === currentPath ? \"link active\" : \"link\"",
+      "after": "href === currentPath ? \"link\" : \"link active\"",
+      "witness": {
+        "args": [
+          "/home",
+          "/home"
+        ],
+        "expected": "link active",
+        "broken": "link"
+      }
+    },
+    {
+      "source": "react-easy-profile-submit-label",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/015-react-easy-profile-submit-label/01-read-and-predict",
+      "repair": "react-easy-workshops/015-react-easy-profile-submit-label/02-repair-and-protect",
+      "regression": "react-easy-workshops/015-react-easy-profile-submit-label/03-design-regressions",
+      "before": "saving ? \"Saving...\" : \"Save\"",
+      "after": "saving ? \"Save\" : \"Saving...\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Saving...",
+        "broken": "Save"
+      }
+    },
+    {
+      "source": "react-easy-settings-empty-message",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/016-react-easy-settings-empty-message/01-read-and-predict",
+      "repair": "react-easy-workshops/016-react-easy-settings-empty-message/02-repair-and-protect",
+      "regression": "react-easy-workshops/016-react-easy-settings-empty-message/03-design-regressions",
+      "before": "count === 0 ? \"No settings items\" : \"\"",
+      "after": "count === 0 ? \"\" : \"No settings items\"",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "No settings items",
+        "broken": ""
+      }
+    },
+    {
+      "source": "react-easy-settings-badge-text",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/017-react-easy-settings-badge-text/01-read-and-predict",
+      "repair": "react-easy-workshops/017-react-easy-settings-badge-text/02-repair-and-protect",
+      "regression": "react-easy-workshops/017-react-easy-settings-badge-text/03-design-regressions",
+      "before": "<=",
+      "after": "<",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "",
+        "broken": "0"
+      }
+    },
+    {
+      "source": "react-easy-settings-aria-expanded",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/018-react-easy-settings-aria-expanded/01-read-and-predict",
+      "repair": "react-easy-workshops/018-react-easy-settings-aria-expanded/02-repair-and-protect",
+      "regression": "react-easy-workshops/018-react-easy-settings-aria-expanded/03-design-regressions",
+      "before": "expanded ? \"true\" : \"false\"",
+      "after": "expanded ? \"false\" : \"true\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "true",
+        "broken": "false"
+      }
+    },
+    {
+      "source": "react-easy-settings-active-link-class",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/019-react-easy-settings-active-link-class/01-read-and-predict",
+      "repair": "react-easy-workshops/019-react-easy-settings-active-link-class/02-repair-and-protect",
+      "regression": "react-easy-workshops/019-react-easy-settings-active-link-class/03-design-regressions",
+      "before": "href === currentPath ? \"link active\" : \"link\"",
+      "after": "href === currentPath ? \"link\" : \"link active\"",
+      "witness": {
+        "args": [
+          "/home",
+          "/home"
+        ],
+        "expected": "link active",
+        "broken": "link"
+      }
+    },
+    {
+      "source": "react-easy-settings-submit-label",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/020-react-easy-settings-submit-label/01-read-and-predict",
+      "repair": "react-easy-workshops/020-react-easy-settings-submit-label/02-repair-and-protect",
+      "regression": "react-easy-workshops/020-react-easy-settings-submit-label/03-design-regressions",
+      "before": "saving ? \"Saving...\" : \"Save\"",
+      "after": "saving ? \"Save\" : \"Saving...\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Saving...",
+        "broken": "Save"
+      }
+    },
+    {
+      "source": "react-easy-dashboard-empty-message",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/021-react-easy-dashboard-empty-message/01-read-and-predict",
+      "repair": "react-easy-workshops/021-react-easy-dashboard-empty-message/02-repair-and-protect",
+      "regression": "react-easy-workshops/021-react-easy-dashboard-empty-message/03-design-regressions",
+      "before": "count === 0 ? \"No dashboard items\" : \"\"",
+      "after": "count === 0 ? \"\" : \"No dashboard items\"",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "No dashboard items",
+        "broken": ""
+      }
+    },
+    {
+      "source": "react-easy-dashboard-badge-text",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/022-react-easy-dashboard-badge-text/01-read-and-predict",
+      "repair": "react-easy-workshops/022-react-easy-dashboard-badge-text/02-repair-and-protect",
+      "regression": "react-easy-workshops/022-react-easy-dashboard-badge-text/03-design-regressions",
+      "before": "<=",
+      "after": "<",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "",
+        "broken": "0"
+      }
+    },
+    {
+      "source": "react-easy-dashboard-aria-expanded",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/023-react-easy-dashboard-aria-expanded/01-read-and-predict",
+      "repair": "react-easy-workshops/023-react-easy-dashboard-aria-expanded/02-repair-and-protect",
+      "regression": "react-easy-workshops/023-react-easy-dashboard-aria-expanded/03-design-regressions",
+      "before": "expanded ? \"true\" : \"false\"",
+      "after": "expanded ? \"false\" : \"true\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "true",
+        "broken": "false"
+      }
+    },
+    {
+      "source": "react-easy-dashboard-active-link-class",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/024-react-easy-dashboard-active-link-class/01-read-and-predict",
+      "repair": "react-easy-workshops/024-react-easy-dashboard-active-link-class/02-repair-and-protect",
+      "regression": "react-easy-workshops/024-react-easy-dashboard-active-link-class/03-design-regressions",
+      "before": "href === currentPath ? \"link active\" : \"link\"",
+      "after": "href === currentPath ? \"link\" : \"link active\"",
+      "witness": {
+        "args": [
+          "/home",
+          "/home"
+        ],
+        "expected": "link active",
+        "broken": "link"
+      }
+    },
+    {
+      "source": "react-easy-dashboard-submit-label",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/025-react-easy-dashboard-submit-label/01-read-and-predict",
+      "repair": "react-easy-workshops/025-react-easy-dashboard-submit-label/02-repair-and-protect",
+      "regression": "react-easy-workshops/025-react-easy-dashboard-submit-label/03-design-regressions",
+      "before": "saving ? \"Saving...\" : \"Save\"",
+      "after": "saving ? \"Save\" : \"Saving...\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Saving...",
+        "broken": "Save"
+      }
+    },
+    {
+      "source": "react-easy-messages-empty-message",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/026-react-easy-messages-empty-message/01-read-and-predict",
+      "repair": "react-easy-workshops/026-react-easy-messages-empty-message/02-repair-and-protect",
+      "regression": "react-easy-workshops/026-react-easy-messages-empty-message/03-design-regressions",
+      "before": "count === 0 ? \"No messages items\" : \"\"",
+      "after": "count === 0 ? \"\" : \"No messages items\"",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "No messages items",
+        "broken": ""
+      }
+    },
+    {
+      "source": "react-easy-messages-badge-text",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/027-react-easy-messages-badge-text/01-read-and-predict",
+      "repair": "react-easy-workshops/027-react-easy-messages-badge-text/02-repair-and-protect",
+      "regression": "react-easy-workshops/027-react-easy-messages-badge-text/03-design-regressions",
+      "before": "<=",
+      "after": "<",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "",
+        "broken": "0"
+      }
+    },
+    {
+      "source": "react-easy-messages-aria-expanded",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/028-react-easy-messages-aria-expanded/01-read-and-predict",
+      "repair": "react-easy-workshops/028-react-easy-messages-aria-expanded/02-repair-and-protect",
+      "regression": "react-easy-workshops/028-react-easy-messages-aria-expanded/03-design-regressions",
+      "before": "expanded ? \"true\" : \"false\"",
+      "after": "expanded ? \"false\" : \"true\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "true",
+        "broken": "false"
+      }
+    },
+    {
+      "source": "react-easy-messages-active-link-class",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/029-react-easy-messages-active-link-class/01-read-and-predict",
+      "repair": "react-easy-workshops/029-react-easy-messages-active-link-class/02-repair-and-protect",
+      "regression": "react-easy-workshops/029-react-easy-messages-active-link-class/03-design-regressions",
+      "before": "href === currentPath ? \"link active\" : \"link\"",
+      "after": "href === currentPath ? \"link\" : \"link active\"",
+      "witness": {
+        "args": [
+          "/home",
+          "/home"
+        ],
+        "expected": "link active",
+        "broken": "link"
+      }
+    },
+    {
+      "source": "react-easy-messages-submit-label",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/030-react-easy-messages-submit-label/01-read-and-predict",
+      "repair": "react-easy-workshops/030-react-easy-messages-submit-label/02-repair-and-protect",
+      "regression": "react-easy-workshops/030-react-easy-messages-submit-label/03-design-regressions",
+      "before": "saving ? \"Saving...\" : \"Save\"",
+      "after": "saving ? \"Save\" : \"Saving...\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Saving...",
+        "broken": "Save"
+      }
+    },
+    {
+      "source": "react-easy-billing-empty-message",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/031-react-easy-billing-empty-message/01-read-and-predict",
+      "repair": "react-easy-workshops/031-react-easy-billing-empty-message/02-repair-and-protect",
+      "regression": "react-easy-workshops/031-react-easy-billing-empty-message/03-design-regressions",
+      "before": "count === 0 ? \"No billing items\" : \"\"",
+      "after": "count === 0 ? \"\" : \"No billing items\"",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "No billing items",
+        "broken": ""
+      }
+    },
+    {
+      "source": "react-easy-billing-badge-text",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/032-react-easy-billing-badge-text/01-read-and-predict",
+      "repair": "react-easy-workshops/032-react-easy-billing-badge-text/02-repair-and-protect",
+      "regression": "react-easy-workshops/032-react-easy-billing-badge-text/03-design-regressions",
+      "before": "<=",
+      "after": "<",
+      "witness": {
+        "args": [
+          0
+        ],
+        "expected": "",
+        "broken": "0"
+      }
+    },
+    {
+      "source": "react-easy-billing-aria-expanded",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/033-react-easy-billing-aria-expanded/01-read-and-predict",
+      "repair": "react-easy-workshops/033-react-easy-billing-aria-expanded/02-repair-and-protect",
+      "regression": "react-easy-workshops/033-react-easy-billing-aria-expanded/03-design-regressions",
+      "before": "expanded ? \"true\" : \"false\"",
+      "after": "expanded ? \"false\" : \"true\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "true",
+        "broken": "false"
+      }
+    },
+    {
+      "source": "react-easy-billing-active-link-class",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/034-react-easy-billing-active-link-class/01-read-and-predict",
+      "repair": "react-easy-workshops/034-react-easy-billing-active-link-class/02-repair-and-protect",
+      "regression": "react-easy-workshops/034-react-easy-billing-active-link-class/03-design-regressions",
+      "before": "href === currentPath ? \"link active\" : \"link\"",
+      "after": "href === currentPath ? \"link\" : \"link active\"",
+      "witness": {
+        "args": [
+          "/home",
+          "/home"
+        ],
+        "expected": "link active",
+        "broken": "link"
+      }
+    },
+    {
+      "source": "react-easy-billing-submit-label",
+      "course": "react-easy-workshops",
+      "reading": "react-easy-workshops/035-react-easy-billing-submit-label/01-read-and-predict",
+      "repair": "react-easy-workshops/035-react-easy-billing-submit-label/02-repair-and-protect",
+      "regression": "react-easy-workshops/035-react-easy-billing-submit-label/03-design-regressions",
+      "before": "saving ? \"Saving...\" : \"Save\"",
+      "after": "saving ? \"Save\" : \"Saving...\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Saving...",
+        "broken": "Save"
+      }
+    },
+    {
+      "source": "csharp-easy-customer-total-balance",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/001-csharp-easy-customer-total-balance/01-read-and-predict",
+      "repair": "csharp-easy-workshops/001-csharp-easy-customer-total-balance/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/001-csharp-easy-customer-total-balance/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "balance": 10
+            },
+            {
+              "balance": 15
+            }
+          ]
+        ],
+        "expected": 25,
+        "broken": 26
+      }
+    },
+    {
+      "source": "csharp-easy-customer-status-label",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/002-csharp-easy-customer-status-label/01-read-and-predict",
+      "repair": "csharp-easy-workshops/002-csharp-easy-customer-status-label/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/002-csharp-easy-customer-status-label/03-design-regressions",
+      "before": "isActive ? \"Active\" : \"Inactive\"",
+      "after": "isActive ? \"Inactive\" : \"Active\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Active",
+        "broken": "Inactive"
+      }
+    },
+    {
+      "source": "csharp-easy-customer-page-count",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/003-csharp-easy-customer-page-count/01-read-and-predict",
+      "repair": "csharp-easy-workshops/003-csharp-easy-customer-page-count/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/003-csharp-easy-customer-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "csharp-easy-order-total-total",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/004-csharp-easy-order-total-total/01-read-and-predict",
+      "repair": "csharp-easy-workshops/004-csharp-easy-order-total-total/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/004-csharp-easy-order-total-total/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "total": 10
+            },
+            {
+              "total": 15
+            }
+          ]
+        ],
+        "expected": 25,
+        "broken": 26
+      }
+    },
+    {
+      "source": "csharp-easy-order-status-label",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/005-csharp-easy-order-status-label/01-read-and-predict",
+      "repair": "csharp-easy-workshops/005-csharp-easy-order-status-label/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/005-csharp-easy-order-status-label/03-design-regressions",
+      "before": "isActive ? \"Active\" : \"Inactive\"",
+      "after": "isActive ? \"Inactive\" : \"Active\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Active",
+        "broken": "Inactive"
+      }
+    },
+    {
+      "source": "csharp-easy-order-page-count",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/006-csharp-easy-order-page-count/01-read-and-predict",
+      "repair": "csharp-easy-workshops/006-csharp-easy-order-page-count/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/006-csharp-easy-order-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "csharp-easy-invoice-total-amount",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/007-csharp-easy-invoice-total-amount/01-read-and-predict",
+      "repair": "csharp-easy-workshops/007-csharp-easy-invoice-total-amount/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/007-csharp-easy-invoice-total-amount/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "amount": 10
+            },
+            {
+              "amount": 15
+            }
+          ]
+        ],
+        "expected": 25,
+        "broken": 26
+      }
+    },
+    {
+      "source": "csharp-easy-invoice-status-label",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/008-csharp-easy-invoice-status-label/01-read-and-predict",
+      "repair": "csharp-easy-workshops/008-csharp-easy-invoice-status-label/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/008-csharp-easy-invoice-status-label/03-design-regressions",
+      "before": "isActive ? \"Active\" : \"Inactive\"",
+      "after": "isActive ? \"Inactive\" : \"Active\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Active",
+        "broken": "Inactive"
+      }
+    },
+    {
+      "source": "csharp-easy-invoice-page-count",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/009-csharp-easy-invoice-page-count/01-read-and-predict",
+      "repair": "csharp-easy-workshops/009-csharp-easy-invoice-page-count/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/009-csharp-easy-invoice-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "csharp-easy-product-total-price",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/010-csharp-easy-product-total-price/01-read-and-predict",
+      "repair": "csharp-easy-workshops/010-csharp-easy-product-total-price/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/010-csharp-easy-product-total-price/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "price": 10
+            },
+            {
+              "price": 15
+            }
+          ]
+        ],
+        "expected": 25,
+        "broken": 26
+      }
+    },
+    {
+      "source": "csharp-easy-product-status-label",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/011-csharp-easy-product-status-label/01-read-and-predict",
+      "repair": "csharp-easy-workshops/011-csharp-easy-product-status-label/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/011-csharp-easy-product-status-label/03-design-regressions",
+      "before": "isActive ? \"Active\" : \"Inactive\"",
+      "after": "isActive ? \"Inactive\" : \"Active\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Active",
+        "broken": "Inactive"
+      }
+    },
+    {
+      "source": "csharp-easy-product-page-count",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/012-csharp-easy-product-page-count/01-read-and-predict",
+      "repair": "csharp-easy-workshops/012-csharp-easy-product-page-count/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/012-csharp-easy-product-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "csharp-easy-employee-total-salary",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/013-csharp-easy-employee-total-salary/01-read-and-predict",
+      "repair": "csharp-easy-workshops/013-csharp-easy-employee-total-salary/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/013-csharp-easy-employee-total-salary/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "salary": 10
+            },
+            {
+              "salary": 15
+            }
+          ]
+        ],
+        "expected": 25,
+        "broken": 26
+      }
+    },
+    {
+      "source": "csharp-easy-employee-status-label",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/014-csharp-easy-employee-status-label/01-read-and-predict",
+      "repair": "csharp-easy-workshops/014-csharp-easy-employee-status-label/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/014-csharp-easy-employee-status-label/03-design-regressions",
+      "before": "isActive ? \"Active\" : \"Inactive\"",
+      "after": "isActive ? \"Inactive\" : \"Active\"",
+      "witness": {
+        "args": [
+          true
+        ],
+        "expected": "Active",
+        "broken": "Inactive"
+      }
+    },
+    {
+      "source": "csharp-easy-employee-page-count",
+      "course": "csharp-easy-workshops",
+      "reading": "csharp-easy-workshops/015-csharp-easy-employee-page-count/01-read-and-predict",
+      "repair": "csharp-easy-workshops/015-csharp-easy-employee-page-count/02-repair-and-protect",
+      "regression": "csharp-easy-workshops/015-csharp-easy-employee-page-count/03-design-regressions",
+      "before": "ceil",
+      "after": "floor",
+      "witness": {
+        "args": [
+          21,
+          10
+        ],
+        "expected": 3,
+        "broken": 2
+      }
+    },
+    {
+      "source": "pair-sum",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/001-pair-sum/01-read-and-predict",
+      "repair": "javascript-medium-workshops/001-pair-sum/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/001-pair-sum/03-design-regressions",
+      "before": "-",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            2,
+            7,
+            11
+          ],
+          9
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "fizzbuzz",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/002-fizzbuzz/01-read-and-predict",
+      "repair": "javascript-medium-workshops/002-fizzbuzz/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/002-fizzbuzz/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          5
+        ],
+        "expected": [
+          "1",
+          "2",
+          "Fizz",
+          "4",
+          "Buzz"
+        ],
+        "broken": [
+          "2",
+          "Fizz",
+          "4",
+          "Buzz"
+        ]
+      }
+    },
+    {
+      "source": "count-words",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/003-count-words/01-read-and-predict",
+      "repair": "javascript-medium-workshops/003-count-words/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/003-count-words/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "the quick brown fox"
+        ],
+        "expected": 4,
+        "broken": 0
+      }
+    },
+    {
+      "source": "chunk",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/004-chunk/01-read-and-predict",
+      "repair": "javascript-medium-workshops/004-chunk/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/004-chunk/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "broken": [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "source": "group-by-parity",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/005-group-by-parity/01-read-and-predict",
+      "repair": "javascript-medium-workshops/005-group-by-parity/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/005-group-by-parity/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": {
+          "even": [
+            2,
+            4
+          ],
+          "odd": [
+            1,
+            3
+          ]
+        },
+        "broken": {
+          "even": [
+            1,
+            3
+          ],
+          "odd": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "source": "title-case",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/006-title-case/01-read-and-predict",
+      "repair": "javascript-medium-workshops/006-title-case/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/006-title-case/03-design-regressions",
+      "before": "word === \"\" ? word : word[0].toUpperCase() + word.slice(1)",
+      "after": "word === \"\" ? word[0].toUpperCase() + word.slice(1) : word",
+      "witness": {
+        "args": [
+          "hello world"
+        ],
+        "expected": "Hello World",
+        "broken": "hello world"
+      }
+    },
+    {
+      "source": "digital-root",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/007-digital-root/01-read-and-predict",
+      "repair": "javascript-medium-workshops/007-digital-root/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/007-digital-root/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          942
+        ],
+        "expected": 6,
+        "broken": 8
+      }
+    },
+    {
+      "source": "max-profit",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/008-max-profit/01-read-and-predict",
+      "repair": "javascript-medium-workshops/008-max-profit/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/008-max-profit/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            9,
+            7,
+            4,
+            1
+          ]
+        ],
+        "expected": 0,
+        "broken": 1
+      }
+    },
+    {
+      "source": "valid-parentheses",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/009-valid-parentheses/01-read-and-predict",
+      "repair": "javascript-medium-workshops/009-valid-parentheses/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/009-valid-parentheses/03-design-regressions",
+      "before": "!==",
+      "after": "===",
+      "witness": {
+        "args": [
+          "({[]})"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "rotate-array",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/010-rotate-array/01-read-and-predict",
+      "repair": "javascript-medium-workshops/010-rotate-array/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/010-rotate-array/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          4,
+          5,
+          1,
+          2,
+          3
+        ],
+        "broken": []
+      }
+    },
+    {
+      "source": "longest-word",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/011-longest-word/01-read-and-predict",
+      "repair": "javascript-medium-workshops/011-longest-word/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/011-longest-word/03-design-regressions",
+      "before": ">",
+      "after": ">=",
+      "witness": {
+        "args": [
+          "alpha bravo"
+        ],
+        "expected": "alpha",
+        "broken": "bravo"
+      }
+    },
+    {
+      "source": "compact-object",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/012-compact-object/01-read-and-predict",
+      "repair": "javascript-medium-workshops/012-compact-object/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/012-compact-object/03-design-regressions",
+      "before": "!==",
+      "after": "===",
+      "witness": {
+        "args": [
+          {
+            "name": "Ada",
+            "title": "",
+            "score": null
+          }
+        ],
+        "expected": {
+          "name": "Ada"
+        },
+        "broken": {
+          "score": null
+        }
+      }
+    },
+    {
+      "source": "missing-number",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/013-missing-number/01-read-and-predict",
+      "repair": "javascript-medium-workshops/013-missing-number/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/013-missing-number/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            3,
+            0,
+            1
+          ]
+        ],
+        "expected": 2,
+        "broken": -0.5
+      }
+    },
+    {
+      "source": "inventory-total",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/014-inventory-total/01-read-and-predict",
+      "repair": "javascript-medium-workshops/014-inventory-total/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/014-inventory-total/03-design-regressions",
+      "before": "*",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            {
+              "quantity": 2,
+              "price": 5
+            },
+            {
+              "quantity": 3,
+              "price": 4
+            }
+          ]
+        ],
+        "expected": 22,
+        "broken": 14
+      }
+    },
+    {
+      "source": "merge-settings",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/015-merge-settings/01-read-and-predict",
+      "repair": "javascript-medium-workshops/015-merge-settings/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/015-merge-settings/03-design-regressions",
+      "before": "{ ...defaults, ...overrides }",
+      "after": "{...overrides, ...defaults}",
+      "witness": {
+        "args": [
+          {
+            "theme": "light",
+            "density": "comfortable"
+          },
+          {
+            "theme": "dark"
+          }
+        ],
+        "expected": {
+          "theme": "dark",
+          "density": "comfortable"
+        },
+        "broken": {
+          "theme": "light",
+          "density": "comfortable"
+        }
+      }
+    },
+    {
+      "source": "most-expensive-product",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/016-most-expensive-product/01-read-and-predict",
+      "repair": "javascript-medium-workshops/016-most-expensive-product/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/016-most-expensive-product/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "name": "A",
+              "price": 5
+            },
+            {
+              "name": "B",
+              "price": 5
+            }
+          ]
+        ],
+        "expected": "A",
+        "broken": "B"
+      }
+    },
+    {
+      "source": "slugify-title",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/017-slugify-title/01-read-and-predict",
+      "repair": "javascript-medium-workshops/017-slugify-title/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/017-slugify-title/03-design-regressions",
+      "before": "toLowerCase",
+      "after": "toUpperCase",
+      "witness": {
+        "args": [
+          "Hello World Today"
+        ],
+        "expected": "hello-world-today",
+        "broken": ""
+      }
+    },
+    {
+      "source": "sentence-stats",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/018-sentence-stats/01-read-and-predict",
+      "repair": "javascript-medium-workshops/018-sentence-stats/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/018-sentence-stats/03-design-regressions",
+      "before": "trimmed.length === 0 ? 0 : trimmed.split(/\\s+/).length",
+      "after": "trimmed.length === 0 ? trimmed.split(/\\s+/).length : 0",
+      "witness": {
+        "args": [
+          "hello world"
+        ],
+        "expected": {
+          "words": 2,
+          "characters": 10
+        },
+        "broken": {
+          "words": 0,
+          "characters": 10
+        }
+      }
+    },
+    {
+      "source": "top-student",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/019-top-student/01-read-and-predict",
+      "repair": "javascript-medium-workshops/019-top-student/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/019-top-student/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "name": "A",
+              "scores": [
+                80
+              ]
+            },
+            {
+              "name": "B",
+              "scores": [
+                80,
+                80
+              ]
+            }
+          ]
+        ],
+        "expected": "A",
+        "broken": "B"
+      }
+    },
+    {
+      "source": "comment-thread-count",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/020-comment-thread-count/01-read-and-predict",
+      "repair": "javascript-medium-workshops/020-comment-thread-count/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/020-comment-thread-count/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "1",
+              "replies": [
+                {
+                  "id": "1a"
+                },
+                {
+                  "id": "1b"
+                }
+              ]
+            },
+            {
+              "id": "2"
+            }
+          ]
+        ],
+        "expected": 4,
+        "broken": 9
+      }
+    },
+    {
+      "source": "mask-email",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/021-mask-email/01-read-and-predict",
+      "repair": "javascript-medium-workshops/021-mask-email/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/021-mask-email/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          "ada@example.com"
+        ],
+        "expected": "a***@example.com",
+        "broken": "d***@example.com"
+      }
+    },
+    {
+      "source": "tally-votes",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/022-tally-votes/01-read-and-predict",
+      "repair": "javascript-medium-workshops/022-tally-votes/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/022-tally-votes/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            "Ada",
+            "Grace",
+            "Ada"
+          ]
+        ],
+        "expected": {
+          "Ada": 2,
+          "Grace": 1
+        },
+        "broken": {
+          "Ada": 3,
+          "Grace": 2
+        }
+      }
+    },
+    {
+      "source": "product-except-self",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/023-product-except-self/01-read-and-predict",
+      "repair": "javascript-medium-workshops/023-product-except-self/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/023-product-except-self/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          24,
+          12,
+          8,
+          6
+        ],
+        "broken": [
+          48,
+          24,
+          16,
+          12
+        ]
+      }
+    },
+    {
+      "source": "longest-increasing-run",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/024-longest-increasing-run/01-read-and-predict",
+      "repair": "javascript-medium-workshops/024-longest-increasing-run/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/024-longest-increasing-run/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1,
+            2
+          ]
+        ],
+        "expected": 3,
+        "broken": 0
+      }
+    },
+    {
+      "source": "anagram-check",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/025-anagram-check/01-read-and-predict",
+      "repair": "javascript-medium-workshops/025-anagram-check/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/025-anagram-check/03-design-regressions",
+      "before": "!==",
+      "after": "===",
+      "witness": {
+        "args": [
+          "listen",
+          "silent"
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "merge-sorted-arrays",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/026-merge-sorted-arrays/01-read-and-predict",
+      "repair": "javascript-medium-workshops/026-merge-sorted-arrays/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/026-merge-sorted-arrays/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "broken": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "source": "count-by-length",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/027-count-by-length/01-read-and-predict",
+      "repair": "javascript-medium-workshops/027-count-by-length/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/027-count-by-length/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            "hi",
+            "cat",
+            "dog",
+            "tree"
+          ]
+        ],
+        "expected": {
+          "2": 1,
+          "3": 2,
+          "4": 1
+        },
+        "broken": {
+          "2": 2,
+          "3": 3,
+          "4": 2
+        }
+      }
+    },
+    {
+      "source": "find-missing-letters",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/028-find-missing-letters/01-read-and-predict",
+      "repair": "javascript-medium-workshops/028-find-missing-letters/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/028-find-missing-letters/03-design-regressions",
+      "before": "toLowerCase",
+      "after": "toUpperCase",
+      "witness": {
+        "args": [
+          "abc xyz"
+        ],
+        "expected": "defghijklmnopqrstuvw",
+        "broken": "abcdefghijklmnopqrstuvwxyz"
+      }
+    },
+    {
+      "source": "zip-arrays",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/029-zip-arrays/01-read-and-predict",
+      "repair": "javascript-medium-workshops/029-zip-arrays/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/029-zip-arrays/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "a"
+          ],
+          [
+            2,
+            "b"
+          ]
+        ],
+        "broken": [
+          [
+            2,
+            "b"
+          ]
+        ]
+      }
+    },
+    {
+      "source": "rolling-average",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/030-rolling-average/01-read-and-predict",
+      "repair": "javascript-medium-workshops/030-rolling-average/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/030-rolling-average/03-design-regressions",
+      "before": ">",
+      "after": ">=",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          2
+        ],
+        "broken": []
+      }
+    },
+    {
+      "source": "js-medium-ticket-sort-by-score",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/031-js-medium-ticket-sort-by-score/01-read-and-predict",
+      "repair": "javascript-medium-workshops/031-js-medium-ticket-sort-by-score/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/031-js-medium-ticket-sort-by-score/03-design-regressions",
+      "before": "-",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "a",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "score": 3
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          },
+          {
+            "id": "a",
+            "score": 2
+          }
+        ],
+        "broken": [
+          {
+            "id": "a",
+            "score": 2
+          },
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "source": "js-medium-ticket-window-sums",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/032-js-medium-ticket-window-sums/01-read-and-predict",
+      "repair": "javascript-medium-workshops/032-js-medium-ticket-window-sums/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/032-js-medium-ticket-window-sums/03-design-regressions",
+      "before": ">",
+      "after": ">=",
+      "witness": {
+        "args": [
+          [
+            2,
+            4,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          12
+        ],
+        "broken": []
+      }
+    },
+    {
+      "source": "js-medium-ticket-merge-counts",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/033-js-medium-ticket-merge-counts/01-read-and-predict",
+      "repair": "javascript-medium-workshops/033-js-medium-ticket-merge-counts/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/033-js-medium-ticket-merge-counts/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          {
+            "open": 2,
+            "done": 1
+          },
+          {
+            "open": 3,
+            "blocked": 4
+          }
+        ],
+        "expected": {
+          "open": 5,
+          "done": 1,
+          "blocked": 4
+        },
+        "broken": {
+          "open": 5,
+          "done": 1,
+          "blocked": 5
+        }
+      }
+    },
+    {
+      "source": "js-medium-ticket-pair-count-for-sum",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/034-js-medium-ticket-pair-count-for-sum/01-read-and-predict",
+      "repair": "javascript-medium-workshops/034-js-medium-ticket-pair-count-for-sum/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/034-js-medium-ticket-pair-count-for-sum/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": 2,
+        "broken": 3
+      }
+    },
+    {
+      "source": "js-medium-product-sort-by-score",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/035-js-medium-product-sort-by-score/01-read-and-predict",
+      "repair": "javascript-medium-workshops/035-js-medium-product-sort-by-score/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/035-js-medium-product-sort-by-score/03-design-regressions",
+      "before": "-",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "a",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "score": 3
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          },
+          {
+            "id": "a",
+            "score": 2
+          }
+        ],
+        "broken": [
+          {
+            "id": "a",
+            "score": 2
+          },
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "source": "js-medium-product-window-sums",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/036-js-medium-product-window-sums/01-read-and-predict",
+      "repair": "javascript-medium-workshops/036-js-medium-product-window-sums/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/036-js-medium-product-window-sums/03-design-regressions",
+      "before": ">",
+      "after": ">=",
+      "witness": {
+        "args": [
+          [
+            2,
+            4,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          12
+        ],
+        "broken": []
+      }
+    },
+    {
+      "source": "js-medium-product-merge-counts",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/037-js-medium-product-merge-counts/01-read-and-predict",
+      "repair": "javascript-medium-workshops/037-js-medium-product-merge-counts/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/037-js-medium-product-merge-counts/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          {
+            "open": 2,
+            "done": 1
+          },
+          {
+            "open": 3,
+            "blocked": 4
+          }
+        ],
+        "expected": {
+          "open": 5,
+          "done": 1,
+          "blocked": 4
+        },
+        "broken": {
+          "open": 5,
+          "done": 1,
+          "blocked": 5
+        }
+      }
+    },
+    {
+      "source": "js-medium-product-pair-count-for-sum",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/038-js-medium-product-pair-count-for-sum/01-read-and-predict",
+      "repair": "javascript-medium-workshops/038-js-medium-product-pair-count-for-sum/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/038-js-medium-product-pair-count-for-sum/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": 2,
+        "broken": 3
+      }
+    },
+    {
+      "source": "js-medium-course-sort-by-score",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/039-js-medium-course-sort-by-score/01-read-and-predict",
+      "repair": "javascript-medium-workshops/039-js-medium-course-sort-by-score/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/039-js-medium-course-sort-by-score/03-design-regressions",
+      "before": "-",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "a",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "score": 3
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          },
+          {
+            "id": "a",
+            "score": 2
+          }
+        ],
+        "broken": [
+          {
+            "id": "a",
+            "score": 2
+          },
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "source": "js-medium-course-window-sums",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/040-js-medium-course-window-sums/01-read-and-predict",
+      "repair": "javascript-medium-workshops/040-js-medium-course-window-sums/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/040-js-medium-course-window-sums/03-design-regressions",
+      "before": ">",
+      "after": ">=",
+      "witness": {
+        "args": [
+          [
+            2,
+            4,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          12
+        ],
+        "broken": []
+      }
+    },
+    {
+      "source": "js-medium-course-merge-counts",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/041-js-medium-course-merge-counts/01-read-and-predict",
+      "repair": "javascript-medium-workshops/041-js-medium-course-merge-counts/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/041-js-medium-course-merge-counts/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          {
+            "open": 2,
+            "done": 1
+          },
+          {
+            "open": 3,
+            "blocked": 4
+          }
+        ],
+        "expected": {
+          "open": 5,
+          "done": 1,
+          "blocked": 4
+        },
+        "broken": {
+          "open": 5,
+          "done": 1,
+          "blocked": 5
+        }
+      }
+    },
+    {
+      "source": "js-medium-course-pair-count-for-sum",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/042-js-medium-course-pair-count-for-sum/01-read-and-predict",
+      "repair": "javascript-medium-workshops/042-js-medium-course-pair-count-for-sum/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/042-js-medium-course-pair-count-for-sum/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": 2,
+        "broken": 3
+      }
+    },
+    {
+      "source": "js-medium-event-sort-by-score",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/043-js-medium-event-sort-by-score/01-read-and-predict",
+      "repair": "javascript-medium-workshops/043-js-medium-event-sort-by-score/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/043-js-medium-event-sort-by-score/03-design-regressions",
+      "before": "-",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "a",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "score": 3
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          },
+          {
+            "id": "a",
+            "score": 2
+          }
+        ],
+        "broken": [
+          {
+            "id": "a",
+            "score": 2
+          },
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "source": "js-medium-event-window-sums",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/044-js-medium-event-window-sums/01-read-and-predict",
+      "repair": "javascript-medium-workshops/044-js-medium-event-window-sums/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/044-js-medium-event-window-sums/03-design-regressions",
+      "before": ">",
+      "after": ">=",
+      "witness": {
+        "args": [
+          [
+            2,
+            4,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          12
+        ],
+        "broken": []
+      }
+    },
+    {
+      "source": "js-medium-event-merge-counts",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/045-js-medium-event-merge-counts/01-read-and-predict",
+      "repair": "javascript-medium-workshops/045-js-medium-event-merge-counts/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/045-js-medium-event-merge-counts/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          {
+            "open": 2,
+            "done": 1
+          },
+          {
+            "open": 3,
+            "blocked": 4
+          }
+        ],
+        "expected": {
+          "open": 5,
+          "done": 1,
+          "blocked": 4
+        },
+        "broken": {
+          "open": 5,
+          "done": 1,
+          "blocked": 5
+        }
+      }
+    },
+    {
+      "source": "js-medium-event-pair-count-for-sum",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/046-js-medium-event-pair-count-for-sum/01-read-and-predict",
+      "repair": "javascript-medium-workshops/046-js-medium-event-pair-count-for-sum/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/046-js-medium-event-pair-count-for-sum/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": 2,
+        "broken": 3
+      }
+    },
+    {
+      "source": "js-medium-lead-sort-by-score",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/047-js-medium-lead-sort-by-score/01-read-and-predict",
+      "repair": "javascript-medium-workshops/047-js-medium-lead-sort-by-score/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/047-js-medium-lead-sort-by-score/03-design-regressions",
+      "before": "-",
+      "after": "+",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "a",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "score": 3
+            }
+          ]
+        ],
+        "expected": [
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          },
+          {
+            "id": "a",
+            "score": 2
+          }
+        ],
+        "broken": [
+          {
+            "id": "a",
+            "score": 2
+          },
+          {
+            "id": "b",
+            "score": 5
+          },
+          {
+            "id": "c",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "source": "js-medium-lead-window-sums",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/048-js-medium-lead-window-sums/01-read-and-predict",
+      "repair": "javascript-medium-workshops/048-js-medium-lead-window-sums/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/048-js-medium-lead-window-sums/03-design-regressions",
+      "before": ">",
+      "after": ">=",
+      "witness": {
+        "args": [
+          [
+            2,
+            4,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          12
+        ],
+        "broken": []
+      }
+    },
+    {
+      "source": "js-medium-lead-merge-counts",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/049-js-medium-lead-merge-counts/01-read-and-predict",
+      "repair": "javascript-medium-workshops/049-js-medium-lead-merge-counts/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/049-js-medium-lead-merge-counts/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          {
+            "open": 2,
+            "done": 1
+          },
+          {
+            "open": 3,
+            "blocked": 4
+          }
+        ],
+        "expected": {
+          "open": 5,
+          "done": 1,
+          "blocked": 4
+        },
+        "broken": {
+          "open": 5,
+          "done": 1,
+          "blocked": 5
+        }
+      }
+    },
+    {
+      "source": "js-medium-lead-pair-count-for-sum",
+      "course": "javascript-medium-workshops",
+      "reading": "javascript-medium-workshops/050-js-medium-lead-pair-count-for-sum/01-read-and-predict",
+      "repair": "javascript-medium-workshops/050-js-medium-lead-pair-count-for-sum/02-repair-and-protect",
+      "regression": "javascript-medium-workshops/050-js-medium-lead-pair-count-for-sum/03-design-regressions",
+      "before": "0",
+      "after": "1",
+      "witness": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": 2,
+        "broken": 3
+      }
+    },
+    {
+      "source": "pick-defined",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/001-pick-defined/01-read-and-predict",
+      "repair": "typescript-medium-workshops/001-pick-defined/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/001-pick-defined/03-design-regressions",
+      "before": "!==",
+      "after": "===",
+      "witness": {
+        "args": [
+          {
+            "name": "Ada"
+          }
+        ],
+        "expected": {
+          "name": "Ada"
+        },
+        "broken": {}
+      }
+    },
+    {
+      "source": "validate-signup",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/002-validate-signup/01-read-and-predict",
+      "repair": "typescript-medium-workshops/002-validate-signup/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/002-validate-signup/03-design-regressions",
+      "before": "<",
+      "after": "<=",
+      "witness": {
+        "args": [
+          {
+            "email": "ada@example.com",
+            "password": "longpass"
+          }
+        ],
+        "expected": [],
+        "broken": [
+          "Password must be at least 8 characters"
+        ]
+      }
+    },
+    {
+      "source": "build-query-string",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/003-build-query-string/01-read-and-predict",
+      "repair": "typescript-medium-workshops/003-build-query-string/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/003-build-query-string/03-design-regressions",
+      "before": "!==",
+      "after": "===",
+      "witness": {
+        "args": [
+          {
+            "page": 2,
+            "q": "react"
+          }
+        ],
+        "expected": "page=2&q=react",
+        "broken": ""
+      }
+    },
+    {
+      "source": "requires-any-role",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/004-requires-any-role/01-read-and-predict",
+      "repair": "typescript-medium-workshops/004-requires-any-role/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/004-requires-any-role/03-design-regressions",
+      "before": "some",
+      "after": "every",
+      "witness": {
+        "args": [
+          [
+            "admin",
+            "editor"
+          ],
+          [
+            "admin"
+          ]
+        ],
+        "expected": true,
+        "broken": false
+      }
+    },
+    {
+      "source": "apply-defaults",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/005-apply-defaults/01-read-and-predict",
+      "repair": "typescript-medium-workshops/005-apply-defaults/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/005-apply-defaults/03-design-regressions",
+      "before": "{ ...defaults, ...userConfig }",
+      "after": "{...userConfig, ...defaults}",
+      "witness": {
+        "args": [
+          {
+            "retries": 3,
+            "timeout": 1000,
+            "verbose": false
+          },
+          {
+            "timeout": 2000
+          }
+        ],
+        "expected": {
+          "retries": 3,
+          "timeout": 2000,
+          "verbose": false
+        },
+        "broken": {
+          "timeout": 1000,
+          "retries": 3,
+          "verbose": false
+        }
+      }
+    },
+    {
+      "source": "ts-medium-user-apply-patch",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/006-ts-medium-user-apply-patch/01-read-and-predict",
+      "repair": "typescript-medium-workshops/006-ts-medium-user-apply-patch/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/006-ts-medium-user-apply-patch/03-design-regressions",
+      "before": "{ ...item, ...patch }",
+      "after": "{...patch, ...item}",
+      "witness": {
+        "args": [
+          {
+            "id": "1",
+            "name": "Old",
+            "active": true
+          },
+          {
+            "name": "New"
+          }
+        ],
+        "expected": {
+          "id": "1",
+          "name": "New",
+          "active": true
+        },
+        "broken": {
+          "name": "Old",
+          "id": "1",
+          "active": true
+        }
+      }
+    },
+    {
+      "source": "ts-medium-user-result-summary",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/007-ts-medium-user-result-summary/01-read-and-predict",
+      "repair": "typescript-medium-workshops/007-ts-medium-user-result-summary/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/007-ts-medium-user-result-summary/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          [
+            {
+              "ok": true,
+              "id": "1"
+            },
+            {
+              "ok": false,
+              "error": "Bad"
+            }
+          ]
+        ],
+        "expected": {
+          "success": 1,
+          "failure": 1
+        },
+        "broken": {
+          "success": 2,
+          "failure": 1
+        }
+      }
+    },
+    {
+      "source": "ts-medium-user-validation-errors",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/008-ts-medium-user-validation-errors/01-read-and-predict",
+      "repair": "typescript-medium-workshops/008-ts-medium-user-validation-errors/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/008-ts-medium-user-validation-errors/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          {
+            "name": "Alpha",
+            "tags": [
+              "one"
+            ]
+          }
+        ],
+        "expected": [],
+        "broken": [
+          "Name is required"
+        ]
+      }
+    },
+    {
+      "source": "ts-medium-project-apply-patch",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/009-ts-medium-project-apply-patch/01-read-and-predict",
+      "repair": "typescript-medium-workshops/009-ts-medium-project-apply-patch/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/009-ts-medium-project-apply-patch/03-design-regressions",
+      "before": "{ ...item, ...patch }",
+      "after": "{...patch, ...item}",
+      "witness": {
+        "args": [
+          {
+            "id": "1",
+            "title": "Old",
+            "active": true
+          },
+          {
+            "title": "New"
+          }
+        ],
+        "expected": {
+          "id": "1",
+          "title": "New",
+          "active": true
+        },
+        "broken": {
+          "title": "Old",
+          "id": "1",
+          "active": true
+        }
+      }
+    },
+    {
+      "source": "ts-medium-project-result-summary",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/010-ts-medium-project-result-summary/01-read-and-predict",
+      "repair": "typescript-medium-workshops/010-ts-medium-project-result-summary/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/010-ts-medium-project-result-summary/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          [
+            {
+              "ok": true,
+              "id": "1"
+            },
+            {
+              "ok": false,
+              "error": "Bad"
+            }
+          ]
+        ],
+        "expected": {
+          "success": 1,
+          "failure": 1
+        },
+        "broken": {
+          "success": 2,
+          "failure": 1
+        }
+      }
+    },
+    {
+      "source": "ts-medium-project-validation-errors",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/011-ts-medium-project-validation-errors/01-read-and-predict",
+      "repair": "typescript-medium-workshops/011-ts-medium-project-validation-errors/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/011-ts-medium-project-validation-errors/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          {
+            "name": "Alpha",
+            "tags": [
+              "one"
+            ]
+          }
+        ],
+        "expected": [],
+        "broken": [
+          "Name is required"
+        ]
+      }
+    },
+    {
+      "source": "ts-medium-team-apply-patch",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/012-ts-medium-team-apply-patch/01-read-and-predict",
+      "repair": "typescript-medium-workshops/012-ts-medium-team-apply-patch/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/012-ts-medium-team-apply-patch/03-design-regressions",
+      "before": "{ ...item, ...patch }",
+      "after": "{...patch, ...item}",
+      "witness": {
+        "args": [
+          {
+            "id": "1",
+            "label": "Old",
+            "active": true
+          },
+          {
+            "label": "New"
+          }
+        ],
+        "expected": {
+          "id": "1",
+          "label": "New",
+          "active": true
+        },
+        "broken": {
+          "label": "Old",
+          "id": "1",
+          "active": true
+        }
+      }
+    },
+    {
+      "source": "ts-medium-team-result-summary",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/013-ts-medium-team-result-summary/01-read-and-predict",
+      "repair": "typescript-medium-workshops/013-ts-medium-team-result-summary/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/013-ts-medium-team-result-summary/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          [
+            {
+              "ok": true,
+              "id": "1"
+            },
+            {
+              "ok": false,
+              "error": "Bad"
+            }
+          ]
+        ],
+        "expected": {
+          "success": 1,
+          "failure": 1
+        },
+        "broken": {
+          "success": 2,
+          "failure": 1
+        }
+      }
+    },
+    {
+      "source": "ts-medium-team-validation-errors",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/014-ts-medium-team-validation-errors/01-read-and-predict",
+      "repair": "typescript-medium-workshops/014-ts-medium-team-validation-errors/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/014-ts-medium-team-validation-errors/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          {
+            "name": "Alpha",
+            "tags": [
+              "one"
+            ]
+          }
+        ],
+        "expected": [],
+        "broken": [
+          "Name is required"
+        ]
+      }
+    },
+    {
+      "source": "ts-medium-account-apply-patch",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/015-ts-medium-account-apply-patch/01-read-and-predict",
+      "repair": "typescript-medium-workshops/015-ts-medium-account-apply-patch/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/015-ts-medium-account-apply-patch/03-design-regressions",
+      "before": "{ ...item, ...patch }",
+      "after": "{...patch, ...item}",
+      "witness": {
+        "args": [
+          {
+            "id": "1",
+            "displayName": "Old",
+            "active": true
+          },
+          {
+            "displayName": "New"
+          }
+        ],
+        "expected": {
+          "id": "1",
+          "displayName": "New",
+          "active": true
+        },
+        "broken": {
+          "displayName": "Old",
+          "id": "1",
+          "active": true
+        }
+      }
+    },
+    {
+      "source": "ts-medium-account-result-summary",
+      "course": "typescript-medium-workshops",
+      "reading": "typescript-medium-workshops/016-ts-medium-account-result-summary/01-read-and-predict",
+      "repair": "typescript-medium-workshops/016-ts-medium-account-result-summary/02-repair-and-protect",
+      "regression": "typescript-medium-workshops/016-ts-medium-account-result-summary/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          [
+            {
+              "ok": true,
+              "id": "1"
+            },
+            {
+              "ok": false,
+              "error": "Bad"
+            }
+          ]
+        ],
+        "expected": {
+          "success": 1,
+          "failure": 1
+        },
+        "broken": {
+          "success": 2,
+          "failure": 1
+        }
+      }
+    },
+    {
+      "source": "next-sort-state",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/001-next-sort-state/01-read-and-predict",
+      "repair": "react-medium-workshops/001-next-sort-state/02-repair-and-protect",
+      "regression": "react-medium-workshops/001-next-sort-state/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          "asc"
+        ],
+        "expected": "desc",
+        "broken": "none"
+      }
+    },
+    {
+      "source": "build-list-keys",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/002-build-list-keys/01-read-and-predict",
+      "repair": "react-medium-workshops/002-build-list-keys/02-repair-and-protect",
+      "regression": "react-medium-workshops/002-build-list-keys/03-design-regressions",
+      "before": "item.id === undefined ? `fallback-${index}` : String(item.id)",
+      "after": "item.id === undefined ? String(item.id) : `fallback-${index}`",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "a",
+              "label": "A"
+            },
+            {
+              "id": 2,
+              "label": "B"
+            }
+          ]
+        ],
+        "expected": [
+          "a",
+          "2"
+        ],
+        "broken": [
+          "fallback-0",
+          "fallback-1"
+        ]
+      }
+    },
+    {
+      "source": "pagination-label",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/003-pagination-label/01-read-and-predict",
+      "repair": "react-medium-workshops/003-pagination-label/02-repair-and-protect",
+      "regression": "react-medium-workshops/003-pagination-label/03-design-regressions",
+      "before": "===",
+      "after": "!==",
+      "witness": {
+        "args": [
+          1,
+          10,
+          35
+        ],
+        "expected": "1-10 of 35",
+        "broken": "0-0 of 0"
+      }
+    },
+    {
+      "source": "optimistic-like",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/004-optimistic-like/01-read-and-predict",
+      "repair": "react-medium-workshops/004-optimistic-like/02-repair-and-protect",
+      "regression": "react-medium-workshops/004-optimistic-like/03-design-regressions",
+      "before": "liked ? 1 : -1",
+      "after": "liked ? -1 : 1",
+      "witness": {
+        "args": [
+          {
+            "id": "1",
+            "liked": false,
+            "likeCount": 10
+          }
+        ],
+        "expected": {
+          "id": "1",
+          "liked": true,
+          "likeCount": 11
+        },
+        "broken": {
+          "id": "1",
+          "liked": true,
+          "likeCount": 9
+        }
+      }
+    },
+    {
+      "source": "remove-field-at",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/005-remove-field-at/01-read-and-predict",
+      "repair": "react-medium-workshops/005-remove-field-at/02-repair-and-protect",
+      "regression": "react-medium-workshops/005-remove-field-at/03-design-regressions",
+      "before": "!==",
+      "after": "===",
+      "witness": {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          1
+        ],
+        "expected": [
+          "a",
+          "c"
+        ],
+        "broken": [
+          "b"
+        ]
+      }
+    },
+    {
+      "source": "counter-reducer",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/006-counter-reducer/01-read-and-predict",
+      "repair": "react-medium-workshops/006-counter-reducer/02-repair-and-protect",
+      "regression": "react-medium-workshops/006-counter-reducer/03-design-regressions",
+      "before": "1",
+      "after": "2",
+      "witness": {
+        "args": [
+          2,
+          {
+            "type": "increment"
+          }
+        ],
+        "expected": 3,
+        "broken": 4
+      }
+    },
+    {
+      "source": "limit-toast-queue",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/007-limit-toast-queue/01-read-and-predict",
+      "repair": "react-medium-workshops/007-limit-toast-queue/02-repair-and-protect",
+      "regression": "react-medium-workshops/007-limit-toast-queue/03-design-regressions",
+      "before": "[...toasts, nextToast]",
+      "after": "[nextToast, ...toasts]",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "1",
+              "message": "One"
+            }
+          ],
+          {
+            "id": "2",
+            "message": "Two"
+          },
+          3
+        ],
+        "expected": [
+          {
+            "id": "1",
+            "message": "One"
+          },
+          {
+            "id": "2",
+            "message": "Two"
+          }
+        ],
+        "broken": [
+          {
+            "id": "2",
+            "message": "Two"
+          },
+          {
+            "id": "1",
+            "message": "One"
+          }
+        ]
+      }
+    },
+    {
+      "source": "checked-id-list",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/008-checked-id-list/01-read-and-predict",
+      "repair": "react-medium-workshops/008-checked-id-list/02-repair-and-protect",
+      "regression": "react-medium-workshops/008-checked-id-list/03-design-regressions",
+      "before": "selectedIds.includes(id) ? selectedIds : [...selectedIds, id]",
+      "after": "selectedIds.includes(id) ? [...selectedIds, id] : selectedIds",
+      "witness": {
+        "args": [
+          [
+            "a"
+          ],
+          "b",
+          true
+        ],
+        "expected": [
+          "a",
+          "b"
+        ],
+        "broken": [
+          "a"
+        ]
+      }
+    },
+    {
+      "source": "optimistic-remove",
+      "course": "react-medium-workshops",
+      "reading": "react-medium-workshops/009-optimistic-remove/01-read-and-predict",
+      "repair": "react-medium-workshops/009-optimistic-remove/02-repair-and-protect",
+      "regression": "react-medium-workshops/009-optimistic-remove/03-design-regressions",
+      "before": "!==",
+      "after": "===",
+      "witness": {
+        "args": [
+          [
+            {
+              "id": "1",
+              "label": "A"
+            },
+            {
+              "id": "2",
+              "label": "B"
+            }
+          ],
+          "1"
+        ],
+        "expected": [
+          {
+            "id": "2",
+            "label": "B"
+          }
+        ],
+        "broken": [
+          {
+            "id": "1",
+            "label": "A"
+          }
+        ]
+      }
+    }
+  ],
+  "courses": [
+    "javascript-easy-workshops",
+    "typescript-easy-workshops",
+    "react-easy-workshops",
+    "csharp-easy-workshops",
+    "javascript-medium-workshops",
+    "typescript-medium-workshops",
+    "react-medium-workshops"
+  ]
+}

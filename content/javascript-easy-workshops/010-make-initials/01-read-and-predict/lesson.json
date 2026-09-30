@@ -1,0 +1,119 @@
+{
+  "id": "sf_0333f2a43a4b25a56052960a",
+  "title": "Make Initials: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace makeInitials without running it and distinguish the contract from an implementation.\n\n**The contract.** A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function makeInitials(fullName) {\n    return fullName\n        .trim()\n        .split(\" \")\n        .filter((part) => part.length > 0)\n        .map((part) => part[0].toUpperCase())\n        .join(\"\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"Ada Lovelace\"]` to the function's parameters. The required result is `\"AL\"`.\n\nExample: makeInitials(\"Ada Lovelace\") produces \"AL\". The result must follow this precise rule: A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “handles extra spaces”: input [\"  grace   hopper  \"] produces \"GH\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the handles extra spaces case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses split, filter, map, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles extra spaces”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"toUpperCase\"` with `\"toLowerCase\"`. The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Make Initials in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bed3f2486ffbe519fb4578ec",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of makeInitials(\"Ada Lovelace\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"AL\"",
+        "choices": [
+          "\"al\"",
+          "\"AL \"",
+          "\"AL\"",
+          "null"
+        ],
+        "explanation": "The builds two initials case returns \"AL\". Follow the implementation with these arguments, preserving types and collection order. Example: makeInitials(\"Ada Lovelace\") produces \"AL\". The result must follow this precise rule: A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_53f0ef67e84ccfa0811d8176",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of makeInitials(\"  grace   hopper  \").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"GH\"",
+        "choices": [
+          "\"gh\"",
+          "\"GH \"",
+          "\"GH\"",
+          "null"
+        ],
+        "explanation": "The handles extra spaces case returns \"GH\". Follow the implementation with these arguments, preserving types and collection order. Example: makeInitials(\"Ada Lovelace\") produces \"AL\". The result must follow this precise rule: A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_482d444ddd0f40afe03b733a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of makeInitials(\"prince\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"P\"",
+        "choices": [
+          "\"p\"",
+          "\"P \"",
+          "\"P\"",
+          "null"
+        ],
+        "explanation": "The handles one name case returns \"P\". Follow the implementation with these arguments, preserving types and collection order. Example: makeInitials(\"Ada Lovelace\") produces \"AL\". The result must follow this precise rule: A profile avatar needs initials from a person's full name. Write a function that returns the uppercase first letter of each non-empty space-separated part of the name. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_7696507cdb5678f4633e9d56",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"toUpperCase\"` to `\"toLowerCase\"`. For arguments `[\"Ada Lovelace\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"al\"",
+        "choices": [
+          "\"AL\"",
+          "\"al \"",
+          "\"al\"",
+          "null"
+        ],
+        "explanation": "The edited code returns \"al\", while the contract requires \"AL\". The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

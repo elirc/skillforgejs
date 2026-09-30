@@ -1,0 +1,119 @@
+{
+  "id": "sf_c18504281ff2519db0dacef0",
+  "title": "Anagram Check: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace anagramCheck without running it and distinguish the contract from an implementation.\n\n**The contract.** A word puzzle needs to know whether two words use the same letters. Write a function that returns true when the two lowercase strings are anagrams of each other, otherwise false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function anagramCheck(a, b) {\n    if (a.length !== b.length)\n        return false;\n    return [...a].sort().join(\"\") === [...b].sort().join(\"\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"listen\",\"silent\"]` to the function's parameters. The required result is `true`.\n\nExample: anagramCheck(\"listen\", \"silent\") produces true. Compare letter multiplicities, not just which letters appear. Sorting both character sequences produces the same canonical order for anagrams.\n\nCompare “rejects different letters”: input [\"apple\",\"apply\"] produces false. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Compare letter multiplicities, not just which letters appear. Sorting both character sequences produces the same canonical order for anagrams.\n\nTempting mistake: A Set loses duplicate counts: aab and abb contain the same distinct letters but are not anagrams.\n\nThe reference uses sort, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost. Sorting costs O(n log n + m log m) time and O(n + m) copied characters. A frequency table can reduce the time to O(n + m).\n\nRegression check: preserve the contract illustrated by “rejects different letters”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"!==\"` with `\"===\"`. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Anagram Check in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_6685894414895a900b54b41f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of anagramCheck(\"listen\", \"silent\").",
+      "conceptTags": [
+        "strings",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "\"true\"",
+          "null",
+          "true"
+        ],
+        "explanation": "The detects anagrams case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: anagramCheck(\"listen\", \"silent\") produces true. Compare letter multiplicities, not just which letters appear. Sorting both character sequences produces the same canonical order for anagrams."
+      }
+    },
+    {
+      "id": "sf_49c805fcf4c770809bb4e607",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of anagramCheck(\"apple\", \"apply\").",
+      "conceptTags": [
+        "strings",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "\"false\"",
+          "false",
+          "null"
+        ],
+        "explanation": "The rejects different letters case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: anagramCheck(\"listen\", \"silent\") produces true. Compare letter multiplicities, not just which letters appear. Sorting both character sequences produces the same canonical order for anagrams."
+      }
+    },
+    {
+      "id": "sf_e0afc1b612d3467423797e4e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of anagramCheck(\"rat\", \"tarp\").",
+      "conceptTags": [
+        "strings",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "false",
+          "true",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The rejects different lengths case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: anagramCheck(\"listen\", \"silent\") produces true. Compare letter multiplicities, not just which letters appear. Sorting both character sequences produces the same canonical order for anagrams."
+      }
+    },
+    {
+      "id": "sf_8ff865256504572f7ed451c7",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"!==\"` to `\"===\"`. For arguments `[\"listen\",\"silent\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "sorting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "false",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The edited code returns false, while the contract requires true. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    }
+  ]
+}

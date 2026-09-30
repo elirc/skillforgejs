@@ -1,0 +1,119 @@
+{
+  "id": "sf_c8c411dee65f2887be35ce70",
+  "title": "Messages Aria Expanded: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace messagesAriaExpanded without running it and distinguish the contract from an implementation.\n\n**The contract.** A React messages disclosure needs an aria-expanded string. Write a helper that returns \"true\" when expanded is true and \"false\" when expanded is false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function messagesAriaExpanded(expanded) {\n    return expanded ? \"true\" : \"false\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[true]` to the function's parameters. The required result is `\"true\"`.\n\nExample: messagesAriaExpanded(true) produces \"true\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “returns false string”: input [false] produces \"false\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “returns false string”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"expanded ? \\\"true\\\" : \\\"false\\\"\"` with `\"expanded ? \\\"false\\\" : \\\"true\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Messages Aria Expanded in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_f7ce1c4019dfe5f4046342cb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of messagesAriaExpanded(true).",
+      "conceptTags": [
+        "react",
+        "accessibility",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"true\"",
+        "choices": [
+          "\"TRUE\"",
+          "\"true \"",
+          "null",
+          "\"true\""
+        ],
+        "explanation": "The returns true string case returns \"true\". Follow the implementation with these arguments, preserving types and collection order. Example: messagesAriaExpanded(true) produces \"true\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_c58d31aa18d51ad534b88061",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of messagesAriaExpanded(false).",
+      "conceptTags": [
+        "react",
+        "accessibility",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"false\"",
+        "choices": [
+          "\"FALSE\"",
+          "\"false\"",
+          "\"false \"",
+          "null"
+        ],
+        "explanation": "The returns false string case returns \"false\". Follow the implementation with these arguments, preserving types and collection order. Example: messagesAriaExpanded(true) produces \"true\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_26e006c601f88b1e1def71e9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of messagesAriaExpanded(true).",
+      "conceptTags": [
+        "react",
+        "accessibility",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"true\"",
+        "choices": [
+          "\"TRUE\"",
+          "\"true \"",
+          "null",
+          "\"true\""
+        ],
+        "explanation": "The does not return booleans case returns \"true\". Follow the implementation with these arguments, preserving types and collection order. Example: messagesAriaExpanded(true) produces \"true\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_56adb9aa7a9629d5e7f109ad",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"expanded ? \\\"true\\\" : \\\"false\\\"\"` to `\"expanded ? \\\"false\\\" : \\\"true\\\"\"`. For arguments `[true]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "accessibility",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"false\"",
+        "choices": [
+          "\"true\"",
+          "\"FALSE\"",
+          "\"false \"",
+          "\"false\""
+        ],
+        "explanation": "The edited code returns \"false\", while the contract requires \"true\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

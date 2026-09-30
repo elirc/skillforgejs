@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false, "types": [], "plugins": [] },
+  "include": ["content/react-crud-ui/**/*.ts", "content/_authoring/**/*.ts"]
+}

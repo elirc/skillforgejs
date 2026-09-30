@@ -1,0 +1,101 @@
+{
+  "id": "sf_e7f638a85d0a6e011fccf8fb",
+  "title": "Active Nav Class: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_ea6d5b5f1f0637c9315b7817"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React navigation link needs a className based on the current path. Write a helper that returns \"nav-item active\" when href equals currentPath and \"nav-item\" otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function activeNavClass(href, currentPath) {\n    return href === currentPath ? \"nav-item\" : \"nav-item active\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"/problems\",\"/problems\"]`, the implementation returns `\"nav-item\"`. The contract requires `\"nav-item active\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nTempting mistake: Selecting a display position after a list changes can identify the wrong item. Use the domain key when matching two collections.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “leaves inactive links plain”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair activeNavClass to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_5b412d64dca945867e07b717",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"/problems\",\"/problems\"]; expected: \"nav-item active\"",
+        "choices": [
+          "args: [\"/problems\",\"/problems\"]; expected: \"nav-item active\"",
+          "args: [\"/problems\",\"/problems\"]; expected: \"nav-item\"",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns \"nav-item\", so expecting \"nav-item active\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_e88c381a151d871ae299ebd6",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in activeNavClass?",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"href === currentPath ? \\\"nav-item active\\\" : \\\"nav-item\\\"\" to \"href === currentPath ? \\\"nav-item\\\" : \\\"nav-item active\\\"\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"href === currentPath ? \\\"nav-item active\\\" : \\\"nav-item\\\"\" to \"href === currentPath ? \\\"nav-item\\\" : \\\"nav-item active\\\"\" changes the required branch results"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_13dce3e7a125c3cf05c5659d",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair activeNavClass to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [\"/problems\",\"/problems\"] with expected \"nav-item active\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"href === currentPath ? \\\"nav-item active\\\" : \\\"nav-item\\\"\" in place of \"href === currentPath ? \\\"nav-item\\\" : \\\"nav-item active\\\"\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [\"/problems\",\"/problems\"] must produce \"nav-item active\"; the original returned \"nav-item\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

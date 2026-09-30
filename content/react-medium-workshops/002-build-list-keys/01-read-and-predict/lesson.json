@@ -1,0 +1,123 @@
+{
+  "id": "sf_22f821d6cadddd5e57d505d3",
+  "title": "Build List Keys: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace buildListKeys without running it and distinguish the contract from an implementation.\n\n**The contract.** A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function buildListKeys(items) {\n    return items.map((item, index) => (item.id === undefined ? `fallback-${index}` : String(item.id)));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]]` to the function's parameters. The required result is `[\"a\",\"2\"]`.\n\nExample: buildListKeys([{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]) produces [\"a\",\"2\"]. The result must follow this precise rule: A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “falls back to index”: input [[{\"label\":\"A\"},{\"label\":\"B\"}]] produces [\"fallback-0\",\"fallback-1\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the falls back to index case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “falls back to index”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"item.id === undefined ? `fallback-${index}` : String(item.id)\"` with `\"item.id === undefined ? String(item.id) : `fallback-${index}`\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Build List Keys in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_338b3554ea280cd6af7c4057",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildListKeys([{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]).",
+      "conceptTags": [
+        "react",
+        "lists",
+        "keys",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\",\"2\"]",
+        "choices": [
+          "[\"2\"]",
+          "[\"2\",\"a\"]",
+          "[\"a\",\"2\",\"a\"]",
+          "[\"a\",\"2\"]"
+        ],
+        "explanation": "The uses ids when present case returns [\"a\",\"2\"]. Follow the implementation with these arguments, preserving types and collection order. Example: buildListKeys([{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]) produces [\"a\",\"2\"]. The result must follow this precise rule: A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_cbb8736a729d8c7ed71eb167",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildListKeys([{\"label\":\"A\"},{\"label\":\"B\"}]).",
+      "conceptTags": [
+        "react",
+        "lists",
+        "keys",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"fallback-0\",\"fallback-1\"]",
+        "choices": [
+          "[\"fallback-1\"]",
+          "[\"fallback-1\",\"fallback-0\"]",
+          "[\"fallback-0\",\"fallback-1\",\"fallback-0\"]",
+          "[\"fallback-0\",\"fallback-1\"]"
+        ],
+        "explanation": "The falls back to index case returns [\"fallback-0\",\"fallback-1\"]. Follow the implementation with these arguments, preserving types and collection order. Example: buildListKeys([{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]) produces [\"a\",\"2\"]. The result must follow this precise rule: A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_0228a8abeae12b8aee3115f8",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buildListKeys([{\"id\":\"x\",\"label\":\"X\"},{\"label\":\"Y\"}]).",
+      "conceptTags": [
+        "react",
+        "lists",
+        "keys",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"x\",\"fallback-1\"]",
+        "choices": [
+          "[\"x\",\"fallback-1\"]",
+          "[\"fallback-1\"]",
+          "[\"fallback-1\",\"x\"]",
+          "[\"x\",\"fallback-1\",\"x\"]"
+        ],
+        "explanation": "The mixes ids and fallbacks case returns [\"x\",\"fallback-1\"]. Follow the implementation with these arguments, preserving types and collection order. Example: buildListKeys([{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]) produces [\"a\",\"2\"]. The result must follow this precise rule: A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_25cfa7477e247f608456d067",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"item.id === undefined ? `fallback-${index}` : String(item.id)\"` to `\"item.id === undefined ? String(item.id) : `fallback-${index}`\"`. For arguments `[[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "lists",
+        "keys",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"fallback-0\",\"fallback-1\"]",
+        "choices": [
+          "[\"a\",\"2\"]",
+          "[\"fallback-0\",\"fallback-1\"]",
+          "[\"fallback-1\"]",
+          "[\"fallback-1\",\"fallback-0\"]"
+        ],
+        "explanation": "The edited code returns [\"fallback-0\",\"fallback-1\"], while the contract requires [\"a\",\"2\"]. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

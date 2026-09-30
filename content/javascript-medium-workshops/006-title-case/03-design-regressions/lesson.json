@@ -1,0 +1,108 @@
+{
+  "id": "sf_22555dfdab8c5a77e2c7d702",
+  "title": "Title Case a Sentence: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_681a6f1dbe7dfc5e5a89a6d5"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A publishing tool formats simple headlines. Write a function that returns the sentence with the first letter of each space-separated word capitalized and the rest of each word left unchanged."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function titleCase(sentence) {\n    return sentence\n        .split(\" \")\n        .map((word) => (word === \"\" ? word : word[0].toUpperCase() + word.slice(1)))\n        .join(\" \");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"word === \\\"\\\" ? word : word[0].toUpperCase() + word.slice(1)\"` into `\"word === \\\"\\\" ? word[0].toUpperCase() + word.slice(1) : word\"`. With arguments `[\"hello world\"]`, the correct implementation returns `\"Hello World\"`, while the defect returns `\"hello world\"`. That difference is evidence that this input distinguishes the behaviors.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"hello world\"]; expected: \"hello world\" records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"hello world\"]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied titleCase implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_beb60b9d4ba821cbeb77f0fc",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"hello world\\\"]; expected: \\\"hello world\\\"\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires \"Hello World\", not \"hello world\". A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_b0b990547acca0ddc41b24bf",
+      "type": "MCQ",
+      "prompt": "Your tests for titleCase pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"hello world\"] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_2639fc003b6df48953251e15",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied titleCase implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"hello world\"]; expected: \"Hello World\"."
+      ],
+      "walkthrough": "The args list [\"hello world\"] with expected \"Hello World\" passes the trusted implementation and fails the original, which returns \"hello world\". Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function titleCase(sentence) {\n    return sentence\n        .split(\" \")\n        .map((word) => (word === \"\" ? word : word[0].toUpperCase() + word.slice(1)))\n        .join(\" \");\n}\n",
+        "mutants": [
+          "function titleCase(sentence) {\n    return sentence\n        .split(\" \")\n        .map((word) => (word === \"\" ? word[0].toUpperCase() + word.slice(1) : word))\n        .join(\" \");\n}\n"
+        ]
+      }
+    }
+  ]
+}

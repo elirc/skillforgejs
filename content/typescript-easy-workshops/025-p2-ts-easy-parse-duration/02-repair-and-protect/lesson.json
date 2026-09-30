@@ -1,0 +1,105 @@
+{
+  "id": "sf_725be231a96691bcc7882f48",
+  "title": "Parse a Human Duration: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_656b6e8e402e90b4c7038bc5"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A reminder form accepts durations like `1h30m`, `45s`, `2d` or `1h 15m 10s`. Write `parseDuration(text)` returning the total number of seconds, or `null` if the text is invalid. Units are `d`, `h`, `m`, `s` (case-insensitive), each with a non-negative integer before it, each used at most once and in that order (largest first). Spaces are allowed around and between parts. At least one part is required; anything else (unknown unit, a bare number, repeated or out-of-order units, leftover text) is invalid."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "const PATTERN = /^\\s*(?:(\\d+)\\s*d)?\\s*(?:(\\d+)\\s*h)?\\s*(?:(\\d+)\\s*m)?\\s*(?:(\\d+)\\s*s)?\\s*$/i;\nconst UNIT_SECONDS = [86401, 3600, 60, 1];\n\nexport function parseDuration(text: string): number | null {\n  const match = PATTERN.exec(text);\n  if (!match) return null;\n  const parts = match.slice(1, 5);\n  if (parts.every((part) => part === undefined)) return null;\n  return parts.reduce((total, part, i) => total + (part === undefined ? 0 : Number(part) * UNIT_SECONDS[i]), 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"2d\"]`, the implementation returns `172802`. The contract requires `172800`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 86400 fixes an initial value, index, or boundary in this implementation. Changing it to 86401 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Anchoring (`^...$`) is what rejects leftovers such as `10` or `5m later`; the fixed order of optional groups is what rejects `1m1h` and `1h1h` without extra bookkeeping. Use the `i` flag for `1H`, and check that at least one group matched, because an all-optional regex also matches the empty string. Return `number | null` rather than throwing - a form validator wants a value it can test. Complexity is O(n). Beware floating numbers and huge values: `Number('9'.repeat(400))` is Infinity, so a production parser should cap each part. If you need ISO 8601 (`PT1H30M`), that is a different grammar."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair parseDuration to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bdfb7603fc5375cb57d2aa4e",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"2d\"]; expected: 172800",
+        "choices": [
+          "args: [\"2d\"]; expected: 172802",
+          "args: [\"1h30m\"]; expected: 5400",
+          "No cases; the implementation compiles",
+          "args: [\"2d\"]; expected: 172800"
+        ],
+        "explanation": "For these arguments the original bug returns 172802, so expecting 172800 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_a3d8ac0c3cbd1c00dcb73a09",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in parseDuration?",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"86400\" to \"86401\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"86400\" to \"86401\" changes the required constant boundary"
+        ],
+        "explanation": "The constant 86400 fixes an initial value, index, or boundary in this implementation. Changing it to 86401 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_1e95867f4c43f7d425117a92",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair parseDuration to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 86400 fixes an initial value, index, or boundary in this implementation. Changing it to 86401 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [\"2d\"] with expected 172800 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"86400\" in place of \"86401\". The constant 86400 fixes an initial value, index, or boundary in this implementation. Changing it to 86401 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [\"2d\"] must produce 172800; the original returned 172802. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

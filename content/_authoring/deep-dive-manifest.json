@@ -1,0 +1,115 @@
+{
+  "edition": "fundamentals-system-design-v1",
+  "baseline": {
+    "courses": 102,
+    "lessons": 8887,
+    "knowledgeItems": 34917
+  },
+  "courses": [
+    {
+      "slug": "foundations-values-control",
+      "title": "Programming Foundations: Values and Control Flow",
+      "lessons": 10,
+      "codeLabs": 4,
+      "bytes": 68550,
+      "sha256": "421c542b089b420ffc9cdf03717c28b6abe7350542b959fbfc1b0ae0ec9194f5"
+    },
+    {
+      "slug": "foundations-functions-state",
+      "title": "Programming Foundations: Functions, Scope, and State",
+      "lessons": 10,
+      "codeLabs": 4,
+      "bytes": 73274,
+      "sha256": "838c25bf83030a0cc22007d47dad14727de51a707e8fc236a30c04a378adfb81"
+    },
+    {
+      "slug": "foundations-data-transformations",
+      "title": "Programming Foundations: Arrays, Objects, and Transformations",
+      "lessons": 10,
+      "codeLabs": 4,
+      "bytes": 78228,
+      "sha256": "ee83618c5b4c16553cf47767345bf23d48bde2940bb4754cce81def7d6eceb7e"
+    },
+    {
+      "slug": "foundations-debugging-reasoning",
+      "title": "Programming Foundations: Debugging, Testing, and Algorithm Reasoning",
+      "lessons": 10,
+      "codeLabs": 4,
+      "bytes": 77201,
+      "sha256": "96a9a67309c0e8ed2a691e97ad72e1ccf0ffcb0f2980bc0b0fa549d8da4d2d62"
+    },
+    {
+      "slug": "foundations-http-api-boundaries",
+      "title": "HTTP and API Boundaries in Practice",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 76441,
+      "sha256": "389ce7c2d70ab4350a627e5ce60a014a1098e14941e8ef46a6c728dfa3794973"
+    },
+    {
+      "slug": "foundations-relational-data",
+      "title": "Relational Data, Queries, and Transaction Correctness",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 80484,
+      "sha256": "1e0f95721a78666f7f1af526f603970c464049af62484097f26f4218b22077ad"
+    },
+    {
+      "slug": "foundations-async-correctness",
+      "title": "Async Work, State, and Correctness",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 80218,
+      "sha256": "c691832ca4edf9739c43c7ad5ed1c0b231453e98217e33b7a5ad1ee3d318ed78"
+    },
+    {
+      "slug": "foundations-application-security",
+      "title": "Application Security at Explicit Boundaries",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 84552,
+      "sha256": "2eb645516c2d81cdf0c76d5d9e4fc7a9373dd727552691567ed3022e0f313698"
+    },
+    {
+      "slug": "systems-design-foundations",
+      "title": "System Design: Requirements, Capacity, and Tradeoffs",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 76109,
+      "sha256": "d66aca0523cd0521ad23ca417f284d19ed5068b9423a53e6e2e93a07f619d546"
+    },
+    {
+      "slug": "systems-distributed-data",
+      "title": "System Design: Distributed Data, Caches, and Queues",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 76421,
+      "sha256": "a77b5dfa3bc19c57bd689903e68f6e1131afd3f852a7de6273591a2bf3b79406"
+    },
+    {
+      "slug": "systems-reliability-and-scale",
+      "title": "System Design: Reliability, Scaling, and Failure",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 77789,
+      "sha256": "a2d83ed75d0525d4ed22c7306f85a0e621c83c8646914984ae2c38d23fb44d1a"
+    },
+    {
+      "slug": "systems-end-to-end-case-studies",
+      "title": "System Design: Ten End-to-End Design Studios",
+      "lessons": 10,
+      "codeLabs": 3,
+      "bytes": 79673,
+      "sha256": "32b579da5c68ef23a1b42db95f720cf1419725280ef5d8a7bc15d5bb7df4fa46"
+    }
+  ],
+  "totals": {
+    "courses": 12,
+    "lessons": 120,
+    "knowledgeItems": 400,
+    "codeLabs": 40,
+    "testCases": 242,
+    "contentBlocks": 536,
+    "readingWords": 38313
+  }
+}

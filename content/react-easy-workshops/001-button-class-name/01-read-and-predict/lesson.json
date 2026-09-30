@@ -1,0 +1,123 @@
+{
+  "id": "sf_fa2eb3012507f2d654cda06a",
+  "title": "Button Class Name: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace buttonClassName without running it and distinguish the contract from an implementation.\n\n**The contract.** A React button component needs a predictable className from its props. Write a helper that returns \"btn btn-primary\" when variant is \"primary\", \"btn btn-secondary\" when variant is \"secondary\", and adds \" btn-disabled\" when disabled is true."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function buttonClassName(props) {\n    const base = `btn btn-${props.variant}`;\n    return props.disabled ? `${base} btn-disabled` : base;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"variant\":\"primary\"}]` to the function's parameters. The required result is `\"btn btn-primary\"`.\n\nExample: buttonClassName({\"variant\":\"primary\"}) produces \"btn btn-primary\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “builds secondary disabled class names”: input [{\"variant\":\"secondary\",\"disabled\":true}] produces \"btn btn-secondary btn-disabled\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “builds secondary disabled class names”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"props.disabled ? `${base} btn-disabled` : base\"` with `\"props.disabled ? base : `${base} btn-disabled`\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Button Class Name in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_62c1c9c263f327a8430040de",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buttonClassName({\"variant\":\"primary\"}).",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"btn btn-primary\"",
+        "choices": [
+          "\"BTN BTN-PRIMARY\"",
+          "\"btn btn-primary \"",
+          "null",
+          "\"btn btn-primary\""
+        ],
+        "explanation": "The builds primary class names case returns \"btn btn-primary\". Follow the implementation with these arguments, preserving types and collection order. Example: buttonClassName({\"variant\":\"primary\"}) produces \"btn btn-primary\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_9e2023b0894259e7174d24de",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buttonClassName({\"variant\":\"secondary\",\"disabled\":true}).",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"btn btn-secondary btn-disabled\"",
+        "choices": [
+          "\"BTN BTN-SECONDARY BTN-DISABLED\"",
+          "\"btn btn-secondary btn-disabled\"",
+          "\"btn btn-secondary btn-disabled \"",
+          "null"
+        ],
+        "explanation": "The builds secondary disabled class names case returns \"btn btn-secondary btn-disabled\". Follow the implementation with these arguments, preserving types and collection order. Example: buttonClassName({\"variant\":\"primary\"}) produces \"btn btn-primary\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_585a760d334e5f6213ec2451",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of buttonClassName({\"variant\":\"primary\",\"disabled\":false}).",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"btn btn-primary\"",
+        "choices": [
+          "\"BTN BTN-PRIMARY\"",
+          "\"btn btn-primary \"",
+          "\"btn btn-primary\"",
+          "null"
+        ],
+        "explanation": "The does not add disabled when false case returns \"btn btn-primary\". Follow the implementation with these arguments, preserving types and collection order. Example: buttonClassName({\"variant\":\"primary\"}) produces \"btn btn-primary\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_9262893945a916c297586688",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"props.disabled ? `${base} btn-disabled` : base\"` to `\"props.disabled ? base : `${base} btn-disabled`\"`. For arguments `[{\"variant\":\"primary\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"btn btn-primary btn-disabled\"",
+        "choices": [
+          "\"btn btn-primary btn-disabled\"",
+          "\"btn btn-primary\"",
+          "\"BTN BTN-PRIMARY BTN-DISABLED\"",
+          "\"btn btn-primary btn-disabled \""
+        ],
+        "explanation": "The edited code returns \"btn btn-primary btn-disabled\", while the contract requires \"btn btn-primary\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

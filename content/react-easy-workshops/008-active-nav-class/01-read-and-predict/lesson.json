@@ -1,0 +1,123 @@
+{
+  "id": "sf_ea6d5b5f1f0637c9315b7817",
+  "title": "Active Nav Class: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace activeNavClass without running it and distinguish the contract from an implementation.\n\n**The contract.** A React navigation link needs a className based on the current path. Write a helper that returns \"nav-item active\" when href equals currentPath and \"nav-item\" otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function activeNavClass(href, currentPath) {\n    return href === currentPath ? \"nav-item active\" : \"nav-item\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"/problems\",\"/problems\"]` to the function's parameters. The required result is `\"nav-item active\"`.\n\nExample: activeNavClass(\"/problems\", \"/problems\") produces \"nav-item active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nCompare “leaves inactive links plain”: input [\"/courses\",\"/problems\"] produces \"nav-item\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nTempting mistake: Selecting a display position after a list changes can identify the wrong item. Use the domain key when matching two collections.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “leaves inactive links plain”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"href === currentPath ? \\\"nav-item active\\\" : \\\"nav-item\\\"\"` with `\"href === currentPath ? \\\"nav-item\\\" : \\\"nav-item active\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Active Nav Class in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_e96f29e7b798ba5962acc13b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of activeNavClass(\"/problems\", \"/problems\").",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"nav-item active\"",
+        "choices": [
+          "\"nav-item active\"",
+          "\"NAV-ITEM ACTIVE\"",
+          "\"nav-item active \"",
+          "null"
+        ],
+        "explanation": "The marks active links case returns \"nav-item active\". Follow the implementation with these arguments, preserving types and collection order. Example: activeNavClass(\"/problems\", \"/problems\") produces \"nav-item active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_a1856abdfe0b598e6e4fe26c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of activeNavClass(\"/courses\", \"/problems\").",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"nav-item\"",
+        "choices": [
+          "\"NAV-ITEM\"",
+          "\"nav-item \"",
+          "\"nav-item\"",
+          "null"
+        ],
+        "explanation": "The leaves inactive links plain case returns \"nav-item\". Follow the implementation with these arguments, preserving types and collection order. Example: activeNavClass(\"/problems\", \"/problems\") produces \"nav-item active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_4687a85eee22874645d99a80",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of activeNavClass(\"/courses\", \"/courses/js\").",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"nav-item\"",
+        "choices": [
+          "\"nav-item\"",
+          "\"NAV-ITEM\"",
+          "\"nav-item \"",
+          "null"
+        ],
+        "explanation": "The requires exact matches case returns \"nav-item\". Follow the implementation with these arguments, preserving types and collection order. Example: activeNavClass(\"/problems\", \"/problems\") produces \"nav-item active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_456be0bb26046324bddda881",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"href === currentPath ? \\\"nav-item active\\\" : \\\"nav-item\\\"\"` to `\"href === currentPath ? \\\"nav-item\\\" : \\\"nav-item active\\\"\"`. For arguments `[\"/problems\",\"/problems\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "routing",
+        "props",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"nav-item\"",
+        "choices": [
+          "\"nav-item active\"",
+          "\"NAV-ITEM\"",
+          "\"nav-item\"",
+          "\"nav-item \""
+        ],
+        "explanation": "The edited code returns \"nav-item\", while the contract requires \"nav-item active\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sf_5513487e647fde4fcb8f7899",
+  "title": "Zip Arrays: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace zipArrays without running it and distinguish the contract from an implementation.\n\n**The contract.** A table builder receives separate columns and needs row pairs. Write a function that combines two arrays into pairs, stopping when the shorter array runs out."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function zipArrays(left, right) {\n    const length = Math.min(left.length, right.length);\n    const pairs = [];\n    for (let index = 0; index < length; index += 1) {\n        pairs.push([left[index], right[index]]);\n    }\n    return pairs;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2],[\"a\",\"b\"]]` to the function's parameters. The required result is `[[1,\"a\"],[2,\"b\"]]`.\n\nExample: zipArrays([1,2], [\"a\",\"b\"]) produces [[1,\"a\"],[2,\"b\"]]. The result must follow this precise rule: A table builder receives separate columns and needs row pairs. Write a function that combines two arrays into pairs, stopping when the shorter array runs out. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “stops at shorter arrays”: input [[1,2,3],[\"a\"]] produces [[1,\"a\"]]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A table builder receives separate columns and needs row pairs. Write a function that combines two arrays into pairs, stopping when the shorter array runs out. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the stops at shorter arrays case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “stops at shorter arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Zip Arrays in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_893901f4ac96f9e385e15d90",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of zipArrays([1,2], [\"a\",\"b\"]).",
+      "conceptTags": [
+        "arrays",
+        "tuples",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[[1,\"a\"],[2,\"b\"]]",
+        "choices": [
+          "[[2,\"b\"]]",
+          "[[2,\"b\"],[1,\"a\"]]",
+          "[[1,\"a\"],[2,\"b\"],[1,\"a\"]]",
+          "[[1,\"a\"],[2,\"b\"]]"
+        ],
+        "explanation": "The zips matching arrays case returns [[1,\"a\"],[2,\"b\"]]. Follow the implementation with these arguments, preserving types and collection order. Example: zipArrays([1,2], [\"a\",\"b\"]) produces [[1,\"a\"],[2,\"b\"]]. The result must follow this precise rule: A table builder receives separate columns and needs row pairs. Write a function that combines two arrays into pairs, stopping when the shorter array runs out. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_f30f1c69558b0139a69bf9b5",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of zipArrays([1,2,3], [\"a\"]).",
+      "conceptTags": [
+        "arrays",
+        "tuples",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[[1,\"a\"]]",
+        "choices": [
+          "[]",
+          "[[1,\"a\"],[1,\"a\"]]",
+          "[[1,\"a\"]]",
+          "null"
+        ],
+        "explanation": "The stops at shorter arrays case returns [[1,\"a\"]]. Follow the implementation with these arguments, preserving types and collection order. Example: zipArrays([1,2], [\"a\",\"b\"]) produces [[1,\"a\"],[2,\"b\"]]. The result must follow this precise rule: A table builder receives separate columns and needs row pairs. Write a function that combines two arrays into pairs, stopping when the shorter array runs out. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_7777f60e1b4cef0e937c2ff9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of zipArrays([], [\"a\"]).",
+      "conceptTags": [
+        "arrays",
+        "tuples",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[]",
+          "[[1,\"a\"],[2,\"b\"]]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: zipArrays([1,2], [\"a\",\"b\"]) produces [[1,\"a\"],[2,\"b\"]]. The result must follow this precise rule: A table builder receives separate columns and needs row pairs. Write a function that combines two arrays into pairs, stopping when the shorter array runs out. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_824de8d5290f367cef01040e",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[1,2],[\"a\",\"b\"]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "tuples",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[[2,\"b\"]]",
+        "choices": [
+          "[[1,\"a\"],[2,\"b\"]]",
+          "[]",
+          "[[2,\"b\"]]",
+          "[[2,\"b\"],[2,\"b\"]]"
+        ],
+        "explanation": "The edited code returns [[2,\"b\"]], while the contract requires [[1,\"a\"],[2,\"b\"]]. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

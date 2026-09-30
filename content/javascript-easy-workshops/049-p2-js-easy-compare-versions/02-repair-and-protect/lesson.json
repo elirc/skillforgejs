@@ -1,0 +1,102 @@
+{
+  "id": "sf_a71e55438ac5b1d2854e73cd",
+  "title": "Compare App Version Strings: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_21b5bb723d224de8845a6e5c"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** The update checker must decide whether the installed app version is older than the latest release. Write `compareVersions(a, b)` returning `-1` if `a` is older, `1` if `a` is newer and `0` if they are equal. Versions are dot-separated non-negative integers, optionally prefixed with `v` (`v2.0.1`). Missing parts count as `0`, so `1.2` equals `1.2.0`. Compare numerically, part by part: `1.10.0` is newer than `1.9.3`."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function parse(version) {\n    return version.trim().replace(/^v/i, \"\").split(\".\").map(Number);\n}\nfunction compareVersions(a, b) {\n    const left = parse(a);\n    const right = parse(b);\n    for (let i = 1; i < Math.max(left.length, right.length); i++) {\n        const x = left[i] ?? 0;\n        const y = right[i] ?? 0;\n        if (x !== y)\n            return x < y ? -1 : 1;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"3\",\"2.99.99\"]`, the implementation returns `-1`. The contract requires `1`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Parse with `s.replace(/^v/, '').split('.').map(Number)` and loop to `Math.max(a.length, b.length)` with `?? 0` for missing parts. That handles `1.2` vs `1.2.0` and `1.01` vs `1.1` (both parse to 1). It is O(n) in the number of parts. Returning -1/0/1 makes it a valid `Array.prototype.sort` comparator. Real semver adds pre-release tags (`1.0.0-beta < 1.0.0`) and build metadata that is ignored in precedence; if you need those, use a library rather than growing this function."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair compareVersions to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_60960e18dc8b74fa46992cba",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "parsing",
+        "comparison",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"3\",\"2.99.99\"]; expected: 1",
+        "choices": [
+          "args: [\"3\",\"2.99.99\"]; expected: 1",
+          "args: [\"3\",\"2.99.99\"]; expected: -1",
+          "args: [\"1.10.0\",\"1.9.3\"]; expected: 1",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns -1, so expecting 1 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_dfc9610c22efa442a5b16a57",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in compareVersions?",
+      "conceptTags": [
+        "strings",
+        "parsing",
+        "comparison",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"0\" to \"1\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"0\" to \"1\" changes the required constant boundary",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_a088f1b5c4eafa3106c4ec13",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair compareVersions to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "parsing",
+        "comparison",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [\"3\",\"2.99.99\"] with expected 1 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"0\" in place of \"1\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [\"3\",\"2.99.99\"] must produce 1; the original returned -1. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

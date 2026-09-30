@@ -1,0 +1,102 @@
+{
+  "id": "sf_9104b70e10da48a8ac522fd8",
+  "title": "Append Field: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_ac44976c9f24c6bd228d88c1"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React dynamic form adds another field without mutating state. Write a helper that returns a new array with the new value appended to the existing fields."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function appendField(fields, value) {\n    return [value, ...fields];\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[\"a\"],\"b\"]`, the implementation returns `[\"b\",\"a\"]`. The contract requires `[\"a\",\"b\"]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nSpread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Copy the old sequence and place the new value after its last element. The old sequence must remain a usable previous state.\n\nTempting mistake: push mutates the old array and returns a length, so returning fields.push(value) violates both parts of the contract.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. Copying n references costs O(n) time and O(n) additional space.\n\nRegression check: preserve the contract illustrated by “works with empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair appendField to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d3d944e26484628a9fc5cc26",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[\"a\"],\"b\"]; expected: [\"a\",\"b\"]",
+        "choices": [
+          "args: [[\"a\"],\"b\"]; expected: [\"b\",\"a\"]",
+          "args: [[],\"first\"]; expected: [\"first\"]",
+          "No cases; the implementation compiles",
+          "args: [[\"a\"],\"b\"]; expected: [\"a\",\"b\"]"
+        ],
+        "explanation": "For these arguments the original bug returns [\"b\",\"a\"], so expecting [\"a\",\"b\"] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_a9fed3f54f1e1d0bd5a6525e",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in appendField?",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"[...fields, value]\" to \"[value, ...fields]\" changes the required spread order",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"[...fields, value]\" to \"[value, ...fields]\" changes the required spread order",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    },
+    {
+      "id": "sf_e841033cc0d6f3eff06fc931",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair appendField to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs.",
+        "Use args [[\"a\"],\"b\"] with expected [\"a\",\"b\"] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"[...fields, value]\" in place of \"[value, ...fields]\". Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs.\n\nThe fixture [[\"a\"],\"b\"] must produce [\"a\",\"b\"]; the original returned [\"b\",\"a\"]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "sf_1a9cad5f73433f58c6713fc3",
+  "title": "Group by Even and Odd: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_762574c44f9f98109ca3d3d4"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A number sorter needs to split values into even and odd lanes. Write a function that returns an object { even, odd } where each key holds the matching numbers in their original order."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function groupByParity(numbers) {\n    const groups = { even: [], odd: [] };\n    for (const value of numbers) {\n        if (value % 2 === 0)\n            groups.even.push(value);\n        else\n            groups.odd.push(value);\n    }\n    return groups;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"===\"` into `\"!==\"`. With arguments `[[1,2,3,4]]`, the correct implementation returns `{\"even\":[2,4],\"odd\":[1,3]}`, while the defect returns `{\"even\":[1,3],\"odd\":[2,4]}`. That difference is evidence that this input distinguishes the behaviors.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [[1,2,3,4]]; expected: {\"even\":[1,3],\"odd\":[2,4]} records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[[1,2,3,4]]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied groupByParity implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_544b014d4ed8a26d8a971b59",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [[1,2,3,4]]; expected: {\\\"even\\\":[1,3],\\\"odd\\\":[2,4]}\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires {\"even\":[2,4],\"odd\":[1,3]}, not {\"even\":[1,3],\"odd\":[2,4]}. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_99922da62e63eba83e74879f",
+      "type": "MCQ",
+      "prompt": "Your tests for groupByParity pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [[1,2,3,4]] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_9423d620e0a9b18470b44ba8",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied groupByParity implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [[1,2,3,4]]; expected: {\"even\":[2,4],\"odd\":[1,3]}."
+      ],
+      "walkthrough": "The args list [[1,2,3,4]] with expected {\"even\":[2,4],\"odd\":[1,3]} passes the trusted implementation and fails the original, which returns {\"even\":[1,3],\"odd\":[2,4]}. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function groupByParity(numbers) {\n    const groups = { even: [], odd: [] };\n    for (const value of numbers) {\n        if (value % 2 === 0)\n            groups.even.push(value);\n        else\n            groups.odd.push(value);\n    }\n    return groups;\n}\n",
+        "mutants": [
+          "function groupByParity(numbers) {\n    const groups = { even: [], odd: [] };\n    for (const value of numbers) {\n        if (value % 2 !== 0)\n            groups.even.push(value);\n        else\n            groups.odd.push(value);\n    }\n    return groups;\n}\n"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+export function messagesSubmitLabel(saving: boolean): string {
+  return saving ? "Saving..." : "Save";
+}
+
+export function regressionCases(): { args: unknown[]; expected: unknown }[] {
+  return [];
+}

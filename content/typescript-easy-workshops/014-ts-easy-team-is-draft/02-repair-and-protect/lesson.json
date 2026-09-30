@@ -1,0 +1,98 @@
+{
+  "id": "sf_25562aeb1cca2f54566359fd",
+  "title": "Team Is Draft: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_8cd15a5350ecef624512089a"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript workflow uses status strings for teams. Write a function that returns true only when status is \"draft\"."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Status = \"draft\" | \"published\" | \"archived\";\n\nexport function teamIsDraft(status: Status): boolean {\n  return status !== \"draft\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"draft\"]`, the implementation returns `false`. The contract requires `true`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A TypeScript workflow uses status strings for teams. Write a function that returns true only when status is \"draft\". Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the rejects published case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “rejects published”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair teamIsDraft to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_c1128f4cf8d9131d7744b2a3",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"draft\"]; expected: true",
+        "choices": [
+          "args: [\"draft\"]; expected: false",
+          "args: [\"draft\"]; expected: true",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns false, so expecting true catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_81ce54355bc0f2e261ff23e2",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in teamIsDraft?",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"===\" to \"!==\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"===\" to \"!==\" changes the required operator semantics"
+        ],
+        "explanation": "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    },
+    {
+      "id": "sf_cc92df751a7795236b213605",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair teamIsDraft to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.",
+        "Use args [\"draft\"] with expected true to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"===\" in place of \"!==\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.\n\nThe fixture [\"draft\"] must produce true; the original returned false. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

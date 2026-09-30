@@ -1,0 +1,119 @@
+{
+  "id": "sf_1b1ea008afa591e77e174d6b",
+  "title": "Account Is Draft: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace accountIsDraft without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript workflow uses status strings for accounts. Write a function that returns true only when status is \"draft\"."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Status = \"draft\" | \"published\" | \"archived\";\n\nexport function accountIsDraft(status: Status): boolean {\n  return status === \"draft\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"draft\"]` to the function's parameters. The required result is `true`.\n\nExample: accountIsDraft(\"draft\") produces true. The result must follow this precise rule: A TypeScript workflow uses status strings for accounts. Write a function that returns true only when status is \"draft\". Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “rejects published”: input [\"published\"] produces false. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A TypeScript workflow uses status strings for accounts. Write a function that returns true only when status is \"draft\". Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the rejects published case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “rejects published”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"===\"` with `\"!==\"`. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Account Is Draft in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_53ca81c9a2e998aefb2ea5e0",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of accountIsDraft(\"draft\").",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "true",
+          "false",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The accepts draft case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: accountIsDraft(\"draft\") produces true. The result must follow this precise rule: A TypeScript workflow uses status strings for accounts. Write a function that returns true only when status is \"draft\". Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_a5dd393b7c41154ae37da19b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of accountIsDraft(\"published\").",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "false",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The rejects published case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: accountIsDraft(\"draft\") produces true. The result must follow this precise rule: A TypeScript workflow uses status strings for accounts. Write a function that returns true only when status is \"draft\". Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_acfb68cf9cff24ba3dad8507",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of accountIsDraft(\"archived\").",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "\"false\"",
+          "null",
+          "false"
+        ],
+        "explanation": "The rejects archived case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: accountIsDraft(\"draft\") produces true. The result must follow this precise rule: A TypeScript workflow uses status strings for accounts. Write a function that returns true only when status is \"draft\". Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_09d6bdac111751dd12d347cb",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"===\"` to `\"!==\"`. For arguments `[\"draft\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "false",
+          "true",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The edited code returns false, while the contract requires true. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    }
+  ]
+}

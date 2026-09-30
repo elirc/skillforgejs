@@ -1,0 +1,98 @@
+{
+  "id": "sf_b10ac351fb41306646508c06",
+  "title": "Longest Increasing Run: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_9a62c967442b0c863e71d448"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function longestIncreasingRun(numbers) {\n    if (numbers.length !== 0)\n        return 0;\n    let best = 1;\n    let current = 1;\n    for (let index = 1; index < numbers.length; index += 1) {\n        current = numbers[index] > numbers[index - 1] ? current + 1 : 1;\n        if (current > best)\n            best = current;\n    }\n    return best;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[1,2,3,1,2]]`, the implementation returns `0`. The contract requires `3`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A chart tool wants to find the longest streak where each value is larger than the value immediately before it. Write a function that returns the length of the longest strictly increasing contiguous run. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns zero for empty arrays case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “returns zero for empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair longestIncreasingRun to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_e015778b277aa39ecefcc20a",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[1,2,3,1,2]]; expected: 3",
+        "choices": [
+          "args: [[1,2,3,1,2]]; expected: 0",
+          "args: [[1,2,3,1,2]]; expected: 3",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns 0, so expecting 3 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_342383e1cc324f1b5a9a8f05",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in longestIncreasingRun?",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"===\" to \"!==\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"===\" to \"!==\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    },
+    {
+      "id": "sf_68de56de58041d6df7203cab",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair longestIncreasingRun to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.",
+        "Use args [[1,2,3,1,2]] with expected 3 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"===\" in place of \"!==\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.\n\nThe fixture [[1,2,3,1,2]] must produce 3; the original returned 0. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

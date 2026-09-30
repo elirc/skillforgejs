@@ -1,0 +1,123 @@
+{
+  "id": "sf_00f01c3b583a640b2a0186a3",
+  "title": "Longest Word: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace longestWord without running it and distinguish the contract from an implementation.\n\n**The contract.** A reading app highlights the longest word in a sentence. Write a function that ignores punctuation at the start or end of each word, then returns the first longest word it finds."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function longestWord(sentence) {\n    let best = \"\";\n    for (const raw of sentence.split(/\\s+/)) {\n        const word = raw.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, \"\");\n        if (word.length > best.length)\n            best = word;\n    }\n    return best;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"Build small reliable helpers\"]` to the function's parameters. The required result is `\"reliable\"`.\n\nExample: longestWord(\"Build small reliable helpers\") produces \"reliable\". The result must follow this precise rule: A reading app highlights the longest word in a sentence. Write a function that ignores punctuation at the start or end of each word, then returns the first longest word it finds. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “ignores punctuation”: input [\"Wait... observability wins!\"] produces \"observability\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A reading app highlights the longest word in a sentence. Write a function that ignores punctuation at the start or end of each word, then returns the first longest word it finds. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the ignores punctuation case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses split. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “ignores punctuation”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\">\"` with `\">=\"`. Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Longest Word in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d7349fcb4c2a66170c4e09ab",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of longestWord(\"Build small reliable helpers\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "parsing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"reliable\"",
+        "choices": [
+          "\"reliable\"",
+          "\"RELIABLE\"",
+          "\"reliable \"",
+          "null"
+        ],
+        "explanation": "The finds the longest word case returns \"reliable\". Follow the implementation with these arguments, preserving types and collection order. Example: longestWord(\"Build small reliable helpers\") produces \"reliable\". The result must follow this precise rule: A reading app highlights the longest word in a sentence. Write a function that ignores punctuation at the start or end of each word, then returns the first longest word it finds. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_cb11bf98b29ced04556b4291",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of longestWord(\"Wait... observability wins!\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "parsing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"observability\"",
+        "choices": [
+          "\"OBSERVABILITY\"",
+          "\"observability \"",
+          "\"observability\"",
+          "null"
+        ],
+        "explanation": "The ignores punctuation case returns \"observability\". Follow the implementation with these arguments, preserving types and collection order. Example: longestWord(\"Build small reliable helpers\") produces \"reliable\". The result must follow this precise rule: A reading app highlights the longest word in a sentence. Write a function that ignores punctuation at the start or end of each word, then returns the first longest word it finds. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_cff123ecc288d6a6307a5cc5",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of longestWord(\"alpha bravo\").",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "parsing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"alpha\"",
+        "choices": [
+          "\"ALPHA\"",
+          "\"alpha \"",
+          "\"alpha\"",
+          "null"
+        ],
+        "explanation": "The keeps the first tie case returns \"alpha\". Follow the implementation with these arguments, preserving types and collection order. Example: longestWord(\"Build small reliable helpers\") produces \"reliable\". The result must follow this precise rule: A reading app highlights the longest word in a sentence. Write a function that ignores punctuation at the start or end of each word, then returns the first longest word it finds. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_80371ed2edeee578f2d7d129",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\">\"` to `\">=\"`. For arguments `[\"alpha bravo\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "parsing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"bravo\"",
+        "choices": [
+          "\"alpha\"",
+          "\"BRAVO\"",
+          "\"bravo \"",
+          "\"bravo\""
+        ],
+        "explanation": "The edited code returns \"bravo\", while the contract requires \"alpha\". Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+      }
+    }
+  ]
+}

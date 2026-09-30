@@ -1,0 +1,123 @@
+{
+  "id": "sf_50439e9d350b9cbbf7dd3100",
+  "title": "Optimistic Remove: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace optimisticRemove without running it and distinguish the contract from an implementation.\n\n**The contract.** A React list removes an item immediately while a delete request is in flight. Write a helper that returns a new array without the item whose id matches the id to remove."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function optimisticRemove(items, idToRemove) {\n    return items.filter((item) => item.id !== idToRemove);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"2\",\"label\":\"B\"}],\"1\"]` to the function's parameters. The required result is `[{\"id\":\"2\",\"label\":\"B\"}]`.\n\nExample: optimisticRemove([{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"2\",\"label\":\"B\"}], \"1\") produces [{\"id\":\"2\",\"label\":\"B\"}]. The result must follow this precise rule: A React list removes an item immediately while a delete request is in flight. Write a helper that returns a new array without the item whose id matches the id to remove. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “keeps items when no id matches”: input [[{\"id\":\"1\",\"label\":\"A\"}],\"x\"] produces [{\"id\":\"1\",\"label\":\"A\"}]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React list removes an item immediately while a delete request is in flight. Write a helper that returns a new array without the item whose id matches the id to remove. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the keeps items when no id matches case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “keeps items when no id matches”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"!==\"` with `\"===\"`. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Optimistic Remove in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_20cc7788233fbea5b7cd83bd",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of optimisticRemove([{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"2\",\"label\":\"B\"}], \"1\").",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"2\",\"label\":\"B\"}]",
+        "choices": [
+          "[]",
+          "[{\"id\":\"2\",\"label\":\"B\"}]",
+          "[{\"id\":\"2\",\"label\":\"B\"},{\"id\":\"2\",\"label\":\"B\"}]",
+          "null"
+        ],
+        "explanation": "The removes matching items case returns [{\"id\":\"2\",\"label\":\"B\"}]. Follow the implementation with these arguments, preserving types and collection order. Example: optimisticRemove([{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"2\",\"label\":\"B\"}], \"1\") produces [{\"id\":\"2\",\"label\":\"B\"}]. The result must follow this precise rule: A React list removes an item immediately while a delete request is in flight. Write a helper that returns a new array without the item whose id matches the id to remove. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_54c7b9a552a567288042dad3",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of optimisticRemove([{\"id\":\"1\",\"label\":\"A\"}], \"x\").",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"1\",\"label\":\"A\"}]",
+        "choices": [
+          "[]",
+          "[{\"id\":\"1\",\"label\":\"A\"}]",
+          "[{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"1\",\"label\":\"A\"}]",
+          "null"
+        ],
+        "explanation": "The keeps items when no id matches case returns [{\"id\":\"1\",\"label\":\"A\"}]. Follow the implementation with these arguments, preserving types and collection order. Example: optimisticRemove([{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"2\",\"label\":\"B\"}], \"1\") produces [{\"id\":\"2\",\"label\":\"B\"}]. The result must follow this precise rule: A React list removes an item immediately while a delete request is in flight. Write a helper that returns a new array without the item whose id matches the id to remove. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_05b61f71a0189de99faabb2a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of optimisticRemove([], \"x\").",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[{\"id\":\"2\",\"label\":\"B\"}]",
+          "[]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: optimisticRemove([{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"2\",\"label\":\"B\"}], \"1\") produces [{\"id\":\"2\",\"label\":\"B\"}]. The result must follow this precise rule: A React list removes an item immediately while a delete request is in flight. Write a helper that returns a new array without the item whose id matches the id to remove. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_ce11ec6dc840c2d7e291792a",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"!==\"` to `\"===\"`. For arguments `[[{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"2\",\"label\":\"B\"}],\"1\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"1\",\"label\":\"A\"}]",
+        "choices": [
+          "[{\"id\":\"2\",\"label\":\"B\"}]",
+          "[]",
+          "[{\"id\":\"1\",\"label\":\"A\"},{\"id\":\"1\",\"label\":\"A\"}]",
+          "[{\"id\":\"1\",\"label\":\"A\"}]"
+        ],
+        "explanation": "The edited code returns [{\"id\":\"1\",\"label\":\"A\"}], while the contract requires [{\"id\":\"2\",\"label\":\"B\"}]. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    }
+  ]
+}

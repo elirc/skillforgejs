@@ -1,0 +1,98 @@
+{
+  "id": "sf_681a6f1dbe7dfc5e5a89a6d5",
+  "title": "Title Case a Sentence: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_b0fb74b70baf2972b4bdfc30"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A publishing tool formats simple headlines. Write a function that returns the sentence with the first letter of each space-separated word capitalized and the rest of each word left unchanged."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function titleCase(sentence) {\n    return sentence\n        .split(\" \")\n        .map((word) => (word === \"\" ? word[0].toUpperCase() + word.slice(1) : word))\n        .join(\" \");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"hello world\"]`, the implementation returns `\"hello world\"`. The contract requires `\"Hello World\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nThe reference uses split, map, slice, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles a longer sentence”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair titleCase to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_4e109a99cd5b66c6ca1a8ace",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"hello world\"]; expected: \"Hello World\"",
+        "choices": [
+          "args: [\"hello world\"]; expected: \"hello world\"",
+          "No cases; the implementation compiles",
+          "args: [\"hello world\"]; expected: \"Hello World\""
+        ],
+        "explanation": "For these arguments the original bug returns \"hello world\", so expecting \"Hello World\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_a81b05d54cd9807bcc475b78",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in titleCase?",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"word === \\\"\\\" ? word : word[0].toUpperCase() + word.slice(1)\" to \"word === \\\"\\\" ? word[0].toUpperCase() + word.slice(1) : word\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"word === \\\"\\\" ? word : word[0].toUpperCase() + word.slice(1)\" to \"word === \\\"\\\" ? word[0].toUpperCase() + word.slice(1) : word\" changes the required branch results",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_47aca5f4efacd4970ad948f9",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair titleCase to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "arrays",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [\"hello world\"] with expected \"Hello World\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"word === \\\"\\\" ? word : word[0].toUpperCase() + word.slice(1)\" in place of \"word === \\\"\\\" ? word[0].toUpperCase() + word.slice(1) : word\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [\"hello world\"] must produce \"Hello World\"; the original returned \"hello world\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

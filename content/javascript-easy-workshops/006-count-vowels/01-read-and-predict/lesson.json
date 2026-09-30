@@ -1,0 +1,119 @@
+{
+  "id": "sf_ca52e5f91f970b11b7cc86cc",
+  "title": "Count Vowels: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace countVowels without running it and distinguish the contract from an implementation.\n\n**The contract.** A pronunciation helper wants to know how many vowel sounds are in a word or phrase. Write a function that counts a, e, i, o, and u in the string, ignoring case."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function countVowels(text) {\n    let count = 0;\n    for (const char of text.toLowerCase()) {\n        if (\"aeiou\".includes(char))\n            count += 1;\n    }\n    return count;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"education\"]` to the function's parameters. The required result is `5`.\n\nExample: countVowels(\"education\") produces 5. Normalize case if required, then let each character contribute one when it is a vowel. Repeated vowels contribute repeatedly.\n\nCompare “ignores consonants”: input [\"rhythm\"] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Normalize case if required, then let each character contribute one when it is a vowel. Repeated vowels contribute repeatedly.\n\nTempting mistake: Counting distinct vowel types with a Set answers a different question from counting occurrences.\n\nThe reference uses includes. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost. A scan takes O(n) time with constant-sized vowel membership storage.\n\nRegression check: preserve the contract illustrated by “ignores consonants”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Count Vowels in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_eadcdd10e4df03260d3b5f6b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of countVowels(\"education\").",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "5",
+        "choices": [
+          "6",
+          "4",
+          "\"5\"",
+          "5"
+        ],
+        "explanation": "The counts lowercase vowels case returns 5. Follow the implementation with these arguments, preserving types and collection order. Example: countVowels(\"education\") produces 5. Normalize case if required, then let each character contribute one when it is a vowel. Repeated vowels contribute repeatedly."
+      }
+    },
+    {
+      "id": "sf_268f8dfdbe8885265fa73df1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of countVowels(\"rhythm\").",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "0",
+          "\"0\""
+        ],
+        "explanation": "The ignores consonants case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: countVowels(\"education\") produces 5. Normalize case if required, then let each character contribute one when it is a vowel. Repeated vowels contribute repeatedly."
+      }
+    },
+    {
+      "id": "sf_d9d6fb983fc10bee0b8241e7",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of countVowels(\"Hello WORLD\").",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "3",
+          "4",
+          "2",
+          "\"3\""
+        ],
+        "explanation": "The ignores case case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: countVowels(\"education\") produces 5. Normalize case if required, then let each character contribute one when it is a vowel. Repeated vowels contribute repeatedly."
+      }
+    },
+    {
+      "id": "sf_76196d216bf342d3e2114410",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[\"education\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "6",
+        "choices": [
+          "5",
+          "7",
+          "6",
+          "\"6\""
+        ],
+        "explanation": "The edited code returns 6, while the contract requires 5. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

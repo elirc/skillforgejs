@@ -1,0 +1,119 @@
+{
+  "id": "sf_40a7f7fa50cb63c79736af6f",
+  "title": "Repeat a String: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace repeatString without running it and distinguish the contract from an implementation.\n\n**The contract.** A label printer needs to repeat short text a specific number of times. Write a function that returns the text repeated count times. If count is 0, return an empty string."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function repeatString(text, count) {\n    let output = \"\";\n    for (let index = 0; index < count; index += 1) {\n        output += text;\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"ha\",3]` to the function's parameters. The required result is `\"hahaha\"`.\n\nExample: repeatString(\"ha\", 3) produces \"hahaha\". The result must follow this precise rule: A label printer needs to repeat short text a specific number of times. Write a function that returns the text repeated count times. If count is 0, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “returns empty for zero”: input [\"x\",0] produces \"\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A label printer needs to repeat short text a specific number of times. Write a function that returns the text repeated count times. If count is 0, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns empty for zero case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “returns empty for zero”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Repeat a String in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0b922ce227ee53974d2481a9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of repeatString(\"ha\", 3).",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"hahaha\"",
+        "choices": [
+          "\"HAHAHA\"",
+          "\"hahaha\"",
+          "\"hahaha \"",
+          "null"
+        ],
+        "explanation": "The repeats text three times case returns \"hahaha\". Follow the implementation with these arguments, preserving types and collection order. Example: repeatString(\"ha\", 3) produces \"hahaha\". The result must follow this precise rule: A label printer needs to repeat short text a specific number of times. Write a function that returns the text repeated count times. If count is 0, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_bc435a52124424db89372949",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of repeatString(\"x\", 0).",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"hahaha\"",
+          "\"\""
+        ],
+        "explanation": "The returns empty for zero case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: repeatString(\"ha\", 3) produces \"hahaha\". The result must follow this precise rule: A label printer needs to repeat short text a specific number of times. Write a function that returns the text repeated count times. If count is 0, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_2aa4ae342c1e624217844d89",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of repeatString(\"go \", 2).",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"go go \"",
+        "choices": [
+          "\"GO GO \"",
+          "\"go go \"",
+          "\"go go  \"",
+          "null"
+        ],
+        "explanation": "The repeats whole words case returns \"go go \". Follow the implementation with these arguments, preserving types and collection order. Example: repeatString(\"ha\", 3) produces \"hahaha\". The result must follow this precise rule: A label printer needs to repeat short text a specific number of times. Write a function that returns the text repeated count times. If count is 0, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_98da78bfab6b5f0f05a58704",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[\"ha\",3]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"haha\"",
+        "choices": [
+          "\"haha\"",
+          "\"hahaha\"",
+          "\"HAHA\"",
+          "\"haha \""
+        ],
+        "explanation": "The edited code returns \"haha\", while the contract requires \"hahaha\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

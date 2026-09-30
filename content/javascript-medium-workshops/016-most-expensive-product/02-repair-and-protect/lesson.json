@@ -1,0 +1,99 @@
+{
+  "id": "sf_319b2f55dc84c88ce95cb89d",
+  "title": "Most Expensive Product: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_24f380099a07614033120eec"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A catalog page wants to feature the highest priced product. Write a function that returns the product name with the largest price. If the list is empty, return an empty string."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function mostExpensiveProduct(products) {\n    if (products.length === 0)\n        return \"\";\n    let best = products[1];\n    for (const product of products) {\n        if (product.price > best.price)\n            best = product;\n    }\n    return best.name;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"name\":\"A\",\"price\":5},{\"name\":\"B\",\"price\":5}]]`, the implementation returns `\"B\"`. The contract requires `\"A\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A catalog page wants to feature the highest priced product. Write a function that returns the product name with the largest price. If the list is empty, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns empty for no products case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “returns empty for no products”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair mostExpensiveProduct to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_53fbd16c5f18290a29aba247",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"name\":\"A\",\"price\":5},{\"name\":\"B\",\"price\":5}]]; expected: \"A\"",
+        "choices": [
+          "args: [[{\"name\":\"A\",\"price\":5},{\"name\":\"B\",\"price\":5}]]; expected: \"A\"",
+          "args: [[{\"name\":\"A\",\"price\":5},{\"name\":\"B\",\"price\":5}]]; expected: \"B\"",
+          "args: [[{\"name\":\"Pen\",\"price\":2},{\"name\":\"Bag\",\"price\":30},{\"name\":\"Mug\",\"price\":12}]]; expected: \"Bag\"",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns \"B\", so expecting \"A\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_9d9bb9de6209cabd12610861",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in mostExpensiveProduct?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"0\" to \"1\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"0\" to \"1\" changes the required constant boundary"
+        ],
+        "explanation": "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_a4792f3d7550a220eb5a4374",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair mostExpensiveProduct to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [[{\"name\":\"A\",\"price\":5},{\"name\":\"B\",\"price\":5}]] with expected \"A\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"0\" in place of \"1\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [[{\"name\":\"A\",\"price\":5},{\"name\":\"B\",\"price\":5}]] must produce \"A\"; the original returned \"B\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "sf_7e55575e9150a99c70e8a0af",
+  "title": "Toggle Todo: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_03bb546600c547697ae7e1bd"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React todo list needs an immutable state update. Write a helper that returns a new todo array where only the todo with the matching id has completed flipped."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function toggleTodo(todos, id) {\n    return todos.map((todo) => (todo.id === id ? todo : { ...todo, completed: !todo.completed }));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"]`, the implementation returns `[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}]`. The contract requires `[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nTempting mistake: Mutating the previous state can corrupt undo and comparisons. Copying only the outer collection still shares nested objects.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “leaves other todos alone”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair toggleTodo to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_3581726d3e72136c5a38bac1",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "state",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"]; expected: [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]",
+        "choices": [
+          "args: [[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"]; expected: [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]",
+          "args: [[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"]; expected: [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}]",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}], so expecting [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_fb5956fbc1f8f5a3bf622fa1",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in toggleTodo?",
+      "conceptTags": [
+        "react",
+        "state",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"todo.id === id ? { ...todo, completed: !todo.completed } : todo\" to \"todo.id === id ? todo : { ...todo, completed: !todo.completed }\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"todo.id === id ? { ...todo, completed: !todo.completed } : todo\" to \"todo.id === id ? todo : { ...todo, completed: !todo.completed }\" changes the required branch results",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_08f7091b6148a0b419549cb6",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair toggleTodo to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "state",
+        "immutability",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"] with expected [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"todo.id === id ? { ...todo, completed: !todo.completed } : todo\" in place of \"todo.id === id ? todo : { ...todo, completed: !todo.completed }\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"] must produce [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]; the original returned [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

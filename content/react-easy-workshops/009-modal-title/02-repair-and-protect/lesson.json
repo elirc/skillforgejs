@@ -1,0 +1,101 @@
+{
+  "id": "sf_78e56c592ba4a3075bd499d0",
+  "title": "Modal Title: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_c732a58b9de6bfc1fa98a434"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React modal can create or edit an item. Write a helper that returns \"Create item\" when mode is \"create\" and \"Edit item\" when mode is \"edit\"."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function modalTitle(mode) {\n    return mode === \"create\" ? \"Edit item\" : \"Create item\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"create\"]`, the implementation returns `\"Edit item\"`. The contract requires `\"Create item\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “labels edit mode”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair modalTitle to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_80bba7a1449403ab0df8627a",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"create\"]; expected: \"Create item\"",
+        "choices": [
+          "args: [\"create\"]; expected: \"Edit item\"",
+          "No cases; the implementation compiles",
+          "args: [\"create\"]; expected: \"Create item\""
+        ],
+        "explanation": "For these arguments the original bug returns \"Edit item\", so expecting \"Create item\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_da7e350a0c7268fddae89019",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in modalTitle?",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"mode === \\\"create\\\" ? \\\"Create item\\\" : \\\"Edit item\\\"\" to \"mode === \\\"create\\\" ? \\\"Edit item\\\" : \\\"Create item\\\"\" changes the required branch results",
+        "choices": [
+          "The change from \"mode === \\\"create\\\" ? \\\"Create item\\\" : \\\"Edit item\\\"\" to \"mode === \\\"create\\\" ? \\\"Edit item\\\" : \\\"Create item\\\"\" changes the required branch results",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_df6ee5d70240d36628c3d181",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair modalTitle to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [\"create\"] with expected \"Create item\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"mode === \\\"create\\\" ? \\\"Create item\\\" : \\\"Edit item\\\"\" in place of \"mode === \\\"create\\\" ? \\\"Edit item\\\" : \\\"Create item\\\"\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [\"create\"] must produce \"Create item\"; the original returned \"Edit item\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

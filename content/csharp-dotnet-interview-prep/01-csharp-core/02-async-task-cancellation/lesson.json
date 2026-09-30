@@ -30,31 +30,60 @@
         "answer": "When operations are independent and can safely run concurrently",
         "explanation": "Parallel async work is useful for independent reads or external calls, but dependent writes need ordering and consistency."
       },
-      "conceptTags": ["dotnet", "async", "task-when-all"]
+      "conceptTags": [
+        "dotnet",
+        "async",
+        "task-when-all"
+      ],
+      "id": "sf_b68a72280f1f36909e58bbf5"
     },
     {
       "type": "CLOZE",
       "prompt": "Complete the reliability sentence.",
       "payload": {
         "text": "A CancellationToken helps stop abandoned work, but it is not a substitute for ____ when writes may partially succeed.",
-        "blanks": ["idempotency"]
+        "blanks": [
+          "idempotency"
+        ]
       },
-      "conceptTags": ["dotnet", "cancellation", "reliability"]
+      "conceptTags": [
+        "dotnet",
+        "cancellation",
+        "reliability"
+      ],
+      "id": "sf_094e7c42469e8907217bfbdd"
     },
     {
       "type": "MCQ",
       "prompt": "Why should request-handling code pass a `CancellationToken` into EF Core and external service calls?",
       "payload": {
         "choices": [
-          "So abandoned requests can stop unnecessary work and release resources",
           "So every query becomes transactional",
           "So exceptions are automatically ignored",
-          "So CPU-bound work becomes parallel"
+          "So CPU-bound work becomes parallel",
+          "So abandoned requests can stop unnecessary work and release resources"
         ],
         "answer": "So abandoned requests can stop unnecessary work and release resources",
         "explanation": "Cancellation helps reduce wasted work after a client disconnect or timeout, but it does not replace transactions or retries."
       },
-      "conceptTags": ["dotnet", "cancellation-token", "resource-management"]
+      "conceptTags": [
+        "dotnet",
+        "cancellation-token",
+        "resource-management"
+      ],
+      "id": "sf_ca8190fe2f9533aa1570d1df"
+    },
+    {
+      "type": "CODE",
+      "prompt": "Implement SumBatchesAsync so independent batches run concurrently with Task.WhenAll.",
+      "exercise": "sum-batches-async",
+      "conceptTags": [
+        "dotnet",
+        "async",
+        "task-when-all"
+      ],
+      "id": "sf_c11778eb7cba221a9b357558"
     }
-  ]
+  ],
+  "id": "sf_4477197f31a41fd6ebd6734b"
 }

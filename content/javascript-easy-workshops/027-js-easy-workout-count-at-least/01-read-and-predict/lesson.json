@@ -1,0 +1,119 @@
+{
+  "id": "sf_9afaebe6f589288eed829a38",
+  "title": "Workout Count At Least: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace workoutCountAtLeast without running it and distinguish the contract from an implementation.\n\n**The contract.** A workout dashboard receives workout reps. Write a function that returns how many values are greater than or equal to the minimum rep count."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function workoutCountAtLeast(values, minimum) {\n    return values.filter((value) => value >= minimum).length;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[5,10,12,0],8]` to the function's parameters. The required result is `2`.\n\nExample: workoutCountAtLeast([5,10,12,0], 8) produces 2. The result must follow this precise rule: A workout dashboard receives workout reps. Write a function that returns how many values are greater than or equal to the minimum rep count. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “returns zero when none qualify”: input [[-1,0],8] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A workout dashboard receives workout reps. Write a function that returns how many values are greater than or equal to the minimum rep count. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns zero when none qualify case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero when none qualify”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\">=\"` with `\">\"`. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Workout Count At Least in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_73f01d005ceec3ffc020aee0",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of workoutCountAtLeast([5,10,12,0], 8).",
+      "conceptTags": [
+        "arrays",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "2",
+        "choices": [
+          "3",
+          "2",
+          "1",
+          "\"2\""
+        ],
+        "explanation": "The counts values at or above minimum case returns 2. Follow the implementation with these arguments, preserving types and collection order. Example: workoutCountAtLeast([5,10,12,0], 8) produces 2. The result must follow this precise rule: A workout dashboard receives workout reps. Write a function that returns how many values are greater than or equal to the minimum rep count. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_a93b00d0a08bc5b59886f3da",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of workoutCountAtLeast([-1,0], 8).",
+      "conceptTags": [
+        "arrays",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "0",
+          "\"0\""
+        ],
+        "explanation": "The returns zero when none qualify case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: workoutCountAtLeast([5,10,12,0], 8) produces 2. The result must follow this precise rule: A workout dashboard receives workout reps. Write a function that returns how many values are greater than or equal to the minimum rep count. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_78e834bb34bd2117ad6da377",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of workoutCountAtLeast([8,7,9], 8).",
+      "conceptTags": [
+        "arrays",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "2",
+        "choices": [
+          "3",
+          "2",
+          "1",
+          "\"2\""
+        ],
+        "explanation": "The counts values equal to minimum case returns 2. Follow the implementation with these arguments, preserving types and collection order. Example: workoutCountAtLeast([5,10,12,0], 8) produces 2. The result must follow this precise rule: A workout dashboard receives workout reps. Write a function that returns how many values are greater than or equal to the minimum rep count. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_c0826cefda480bf34d90a3bb",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\">=\"` to `\">\"`. For arguments `[[8,7,9],8]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "1",
+        "choices": [
+          "2",
+          "1",
+          "0",
+          "\"1\""
+        ],
+        "explanation": "The edited code returns 1, while the contract requires 2. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+      }
+    }
+  ]
+}

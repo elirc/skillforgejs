@@ -1,0 +1,98 @@
+{
+  "id": "sf_e354de7e5cbd35fb2047ca94",
+  "title": "FizzBuzz: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_83f437c50f6c3ac349bae3bc"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A classroom game counts from 1 to n with special words for certain numbers. Write a function that returns an array where multiples of 3 become \"Fizz\", multiples of 5 become \"Buzz\", multiples of both become \"FizzBuzz\", and every other number becomes its own string."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function fizzbuzz(n) {\n    const output = [];\n    for (let i = 2; i <= n; i++) {\n        if (i % 15 === 0)\n            output.push(\"FizzBuzz\");\n        else if (i % 3 === 0)\n            output.push(\"Fizz\");\n        else if (i % 5 === 0)\n            output.push(\"Buzz\");\n        else\n            output.push(String(i));\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[5]`, the implementation returns `[\"2\",\"Fizz\",\"4\",\"Buzz\"]`. The contract requires `[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A classroom game counts from 1 to n with special words for certain numbers. Write a function that returns an array where multiples of 3 become \"Fizz\", multiples of 5 become \"Buzz\", multiples of both become \"FizzBuzz\", and every other number becomes its own string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the marks FizzBuzz at 15 case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “marks FizzBuzz at 15”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair fizzbuzz to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_5b0f965c5df813b572068ee3",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "loops",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [5]; expected: [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]",
+        "choices": [
+          "args: [5]; expected: [\"2\",\"Fizz\",\"4\",\"Buzz\"]",
+          "No cases; the implementation compiles",
+          "args: [5]; expected: [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]"
+        ],
+        "explanation": "For these arguments the original bug returns [\"2\",\"Fizz\",\"4\",\"Buzz\"], so expecting [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_d6ce028fcb6742242cab3302",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in fizzbuzz?",
+      "conceptTags": [
+        "loops",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"1\" to \"2\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"1\" to \"2\" changes the required constant boundary"
+        ],
+        "explanation": "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_722c639cf944454b014248c7",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair fizzbuzz to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "loops",
+        "conditionals",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [5] with expected [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"1\" in place of \"2\". The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [5] must produce [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]; the original returned [\"2\",\"Fizz\",\"4\",\"Buzz\"]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sf_e1e32bc1418b081233df46d8",
+  "title": "Settings Active Link Class: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace settingsActiveLinkClass without running it and distinguish the contract from an implementation.\n\n**The contract.** A React settings nav link needs active styling. Write a helper that returns \"link active\" when href exactly matches currentPath and \"link\" otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function settingsActiveLinkClass(href, currentPath) {\n    return href === currentPath ? \"link active\" : \"link\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"/home\",\"/home\"]` to the function's parameters. The required result is `\"link active\"`.\n\nExample: settingsActiveLinkClass(\"/home\", \"/home\") produces \"link active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nCompare “leaves other links inactive”: input [\"/settings\",\"/home\"] produces \"link\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nTempting mistake: Selecting a display position after a list changes can identify the wrong item. Use the domain key when matching two collections.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “leaves other links inactive”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"href === currentPath ? \\\"link active\\\" : \\\"link\\\"\"` with `\"href === currentPath ? \\\"link\\\" : \\\"link active\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Settings Active Link Class in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_05c0111645460de23f07999d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of settingsActiveLinkClass(\"/home\", \"/home\").",
+      "conceptTags": [
+        "react",
+        "routing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"link active\"",
+        "choices": [
+          "\"LINK ACTIVE\"",
+          "\"link active \"",
+          "\"link active\"",
+          "null"
+        ],
+        "explanation": "The marks exact matches active case returns \"link active\". Follow the implementation with these arguments, preserving types and collection order. Example: settingsActiveLinkClass(\"/home\", \"/home\") produces \"link active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_729a5843d9133bd997f4c9bb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of settingsActiveLinkClass(\"/settings\", \"/home\").",
+      "conceptTags": [
+        "react",
+        "routing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"link\"",
+        "choices": [
+          "\"LINK\"",
+          "\"link \"",
+          "\"link\"",
+          "null"
+        ],
+        "explanation": "The leaves other links inactive case returns \"link\". Follow the implementation with these arguments, preserving types and collection order. Example: settingsActiveLinkClass(\"/home\", \"/home\") produces \"link active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_c7e6b61fec3097143f16466e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of settingsActiveLinkClass(\"/home\", \"/home/profile\").",
+      "conceptTags": [
+        "react",
+        "routing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"link\"",
+        "choices": [
+          "\"LINK\"",
+          "\"link\"",
+          "\"link \"",
+          "null"
+        ],
+        "explanation": "The requires exact match case returns \"link\". Follow the implementation with these arguments, preserving types and collection order. Example: settingsActiveLinkClass(\"/home\", \"/home\") produces \"link active\". Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_c41c7db1d2ad70c2b47ebe6c",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"href === currentPath ? \\\"link active\\\" : \\\"link\\\"\"` to `\"href === currentPath ? \\\"link\\\" : \\\"link active\\\"\"`. For arguments `[\"/home\",\"/home\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "routing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"link\"",
+        "choices": [
+          "\"link active\"",
+          "\"link\"",
+          "\"LINK\"",
+          "\"link \""
+        ],
+        "explanation": "The edited code returns \"link\", while the contract requires \"link active\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

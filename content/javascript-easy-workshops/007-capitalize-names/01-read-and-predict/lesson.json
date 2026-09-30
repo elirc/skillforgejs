@@ -1,0 +1,119 @@
+{
+  "id": "sf_441e776e6498ec24c1b3e54b",
+  "title": "Capitalize Names: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace capitalizeNames without running it and distinguish the contract from an implementation.\n\n**The contract.** A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function capitalizeNames(names) {\n    return names.map((name) => (name.length === 0 ? \"\" : name[0].toUpperCase() + name.slice(1).toLowerCase()));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"ada\",\"grace\"]]` to the function's parameters. The required result is `[\"Ada\",\"Grace\"]`.\n\nExample: capitalizeNames([\"ada\",\"grace\"]) produces [\"Ada\",\"Grace\"]. The result must follow this precise rule: A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “normalizes mixed case”: input [[\"ALAN\",\"maRgaret\"]] produces [\"Alan\",\"Margaret\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the normalizes mixed case case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses map, slice. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “normalizes mixed case”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"toUpperCase\"` with `\"toLowerCase\"`. The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Capitalize Names in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_cbe4a8078f74cbdad54cdfc9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of capitalizeNames([\"ada\",\"grace\"]).",
+      "conceptTags": [
+        "arrays",
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Ada\",\"Grace\"]",
+        "choices": [
+          "[\"Ada\",\"Grace\"]",
+          "[\"Grace\"]",
+          "[\"Grace\",\"Ada\"]",
+          "[\"Ada\",\"Grace\",\"Ada\"]"
+        ],
+        "explanation": "The capitalizes simple names case returns [\"Ada\",\"Grace\"]. Follow the implementation with these arguments, preserving types and collection order. Example: capitalizeNames([\"ada\",\"grace\"]) produces [\"Ada\",\"Grace\"]. The result must follow this precise rule: A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_aef6c46231d2c6ccd0818e2c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of capitalizeNames([\"ALAN\",\"maRgaret\"]).",
+      "conceptTags": [
+        "arrays",
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Alan\",\"Margaret\"]",
+        "choices": [
+          "[\"Alan\",\"Margaret\"]",
+          "[\"Margaret\"]",
+          "[\"Margaret\",\"Alan\"]",
+          "[\"Alan\",\"Margaret\",\"Alan\"]"
+        ],
+        "explanation": "The normalizes mixed case case returns [\"Alan\",\"Margaret\"]. Follow the implementation with these arguments, preserving types and collection order. Example: capitalizeNames([\"ada\",\"grace\"]) produces [\"Ada\",\"Grace\"]. The result must follow this precise rule: A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_05a68db31a560e3c4a471445",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of capitalizeNames([\"\",\"linus\"]).",
+      "conceptTags": [
+        "arrays",
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"\",\"Linus\"]",
+        "choices": [
+          "[\"\",\"Linus\"]",
+          "[\"Linus\"]",
+          "[\"Linus\",\"\"]",
+          "[\"\",\"Linus\",\"\"]"
+        ],
+        "explanation": "The keeps empty strings empty case returns [\"\",\"Linus\"]. Follow the implementation with these arguments, preserving types and collection order. Example: capitalizeNames([\"ada\",\"grace\"]) produces [\"Ada\",\"Grace\"]. The result must follow this precise rule: A roster imports names in inconsistent lowercase text. Write a function that returns a new array where each name starts with an uppercase letter and the rest of that name stays lowercase. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_0266a73383bc367ff12e7720",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"toUpperCase\"` to `\"toLowerCase\"`. For arguments `[[\"ada\",\"grace\"]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"ada\",\"grace\"]",
+        "choices": [
+          "[\"Ada\",\"Grace\"]",
+          "[\"grace\"]",
+          "[\"ada\",\"grace\"]",
+          "[\"grace\",\"ada\"]"
+        ],
+        "explanation": "The edited code returns [\"ada\",\"grace\"], while the contract requires [\"Ada\",\"Grace\"]. The methods toUpperCase and toLowerCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

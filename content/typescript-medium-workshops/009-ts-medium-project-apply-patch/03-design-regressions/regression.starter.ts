@@ -1,0 +1,9 @@
+type Project = { id: string; title: string; active: boolean };
+
+export function projectApplyPatch(item: Project, patch: Partial<Project>): Project {
+  return { ...item, ...patch };
+}
+
+export function regressionCases(): { args: unknown[]; expected: unknown }[] {
+  return [];
+}

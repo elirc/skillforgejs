@@ -1,0 +1,123 @@
+{
+  "id": "sf_c3188aec392f5417fe048f5c",
+  "title": "Count by Length: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace countByLength without running it and distinguish the contract from an implementation.\n\n**The contract.** A vocabulary app wants to know how many words have each length. Write a function that returns an object whose keys are word lengths and whose values are counts."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function countByLength(words) {\n    const counts = {};\n    for (const word of words) {\n        const key = String(word.length);\n        counts[key] = (counts[key] ?? 0) + 1;\n    }\n    return counts;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"hi\",\"cat\",\"dog\",\"tree\"]]` to the function's parameters. The required result is `{\"2\":1,\"3\":2,\"4\":1}`.\n\nExample: countByLength([\"hi\",\"cat\",\"dog\",\"tree\"]) produces {\"2\":1,\"3\":2,\"4\":1}. Use a key-specific bucket or count so each occurrence changes only its own group.\n\nCompare “handles empty arrays”: input [[]] produces {}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Use a key-specific bucket or count so each occurrence changes only its own group.\n\nTempting mistake: Reinitializing an existing group erases earlier contributions. Distinct-key counts differ from total occurrences.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Count by Length in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_701da232657103a5b204b23a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of countByLength([\"hi\",\"cat\",\"dog\",\"tree\"]).",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"2\":1,\"3\":2,\"4\":1}",
+        "choices": [
+          "{\"3\":2,\"4\":1}",
+          "[1,2,1]",
+          "{\"2\":1,\"3\":2,\"4\":1}",
+          "null"
+        ],
+        "explanation": "The counts word lengths case returns {\"2\":1,\"3\":2,\"4\":1}. Follow the implementation with these arguments, preserving types and collection order. Example: countByLength([\"hi\",\"cat\",\"dog\",\"tree\"]) produces {\"2\":1,\"3\":2,\"4\":1}. Use a key-specific bucket or count so each occurrence changes only its own group."
+      }
+    },
+    {
+      "id": "sf_e3dda4ebe6ab6c3167e9268c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of countByLength([]).",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{}",
+        "choices": [
+          "{}",
+          "[]",
+          "null",
+          "{\"value\":null}"
+        ],
+        "explanation": "The handles empty arrays case returns {}. Follow the implementation with these arguments, preserving types and collection order. Example: countByLength([\"hi\",\"cat\",\"dog\",\"tree\"]) produces {\"2\":1,\"3\":2,\"4\":1}. Use a key-specific bucket or count so each occurrence changes only its own group."
+      }
+    },
+    {
+      "id": "sf_453d9ff40339ae06906a60eb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of countByLength([\"\",\"a\"]).",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"0\":1,\"1\":1}",
+        "choices": [
+          "{\"1\":1}",
+          "[1,1]",
+          "null",
+          "{\"0\":1,\"1\":1}"
+        ],
+        "explanation": "The counts empty strings case returns {\"0\":1,\"1\":1}. Follow the implementation with these arguments, preserving types and collection order. Example: countByLength([\"hi\",\"cat\",\"dog\",\"tree\"]) produces {\"2\":1,\"3\":2,\"4\":1}. Use a key-specific bucket or count so each occurrence changes only its own group."
+      }
+    },
+    {
+      "id": "sf_91ce9c9abcc27240c5f1d381",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[\"hi\",\"cat\",\"dog\",\"tree\"]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"2\":2,\"3\":3,\"4\":2}",
+        "choices": [
+          "{\"2\":1,\"3\":2,\"4\":1}",
+          "{\"3\":3,\"4\":2}",
+          "[2,3,2]",
+          "{\"2\":2,\"3\":3,\"4\":2}"
+        ],
+        "explanation": "The edited code returns {\"2\":2,\"3\":3,\"4\":2}, while the contract requires {\"2\":1,\"3\":2,\"4\":1}. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

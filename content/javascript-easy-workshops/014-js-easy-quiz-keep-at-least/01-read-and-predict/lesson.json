@@ -1,0 +1,119 @@
+{
+  "id": "sf_c233fef20ac378eb8cf073b3",
+  "title": "Quiz Keep At Least: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace quizKeepAtLeast without running it and distinguish the contract from an implementation.\n\n**The contract.** A quiz report should hide small quiz scores. Write a function that returns a new array containing only values greater than or equal to the minimum."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function quizKeepAtLeast(values, minimum) {\n    return values.filter((value) => value >= minimum);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[72,88,91,64],80]` to the function's parameters. The required result is `[88,91]`.\n\nExample: quizKeepAtLeast([72,88,91,64], 80) produces [88,91]. Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nCompare “handles empty input”: input [[],80] produces []. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nTempting mistake: Selecting a display position after a list changes can identify the wrong item. Use the domain key when matching two collections.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty input”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\">=\"` with `\">\"`. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Quiz Keep At Least in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_1fb553586e12757239f7af1c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of quizKeepAtLeast([72,88,91,64], 80).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[88,91]",
+        "choices": [
+          "[91]",
+          "[88,91]",
+          "[91,88]",
+          "[88,91,88]"
+        ],
+        "explanation": "The keeps qualifying values case returns [88,91]. Follow the implementation with these arguments, preserving types and collection order. Example: quizKeepAtLeast([72,88,91,64], 80) produces [88,91]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_66a829141fa176ec8056e327",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of quizKeepAtLeast([], 80).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[]",
+          "[null]",
+          "null",
+          "[88,91]"
+        ],
+        "explanation": "The handles empty input case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: quizKeepAtLeast([72,88,91,64], 80) produces [88,91]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_1eea9a60d5135a11656c9b2e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of quizKeepAtLeast([79,80,82], 80).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[80,82]",
+        "choices": [
+          "[82]",
+          "[82,80]",
+          "[80,82,80]",
+          "[80,82]"
+        ],
+        "explanation": "The keeps values equal to minimum case returns [80,82]. Follow the implementation with these arguments, preserving types and collection order. Example: quizKeepAtLeast([72,88,91,64], 80) produces [88,91]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_f1e27b4f0cfeeaa25ded348c",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\">=\"` to `\">\"`. For arguments `[[79,80,82],80]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[82]",
+        "choices": [
+          "[80,82]",
+          "[]",
+          "[82]",
+          "[82,82]"
+        ],
+        "explanation": "The edited code returns [82], while the contract requires [80,82]. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+      }
+    }
+  ]
+}

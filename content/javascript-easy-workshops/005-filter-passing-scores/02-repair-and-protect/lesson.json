@@ -1,0 +1,99 @@
+{
+  "id": "sf_e6ea8ab89cb797a78008c1e3",
+  "title": "Filter Passing Scores: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_727934135d95f41342ddb5cd"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A gradebook only wants to show scores that pass the current threshold. Write a function that returns a new array containing scores greater than or equal to the passing score, preserving their original order."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function filterPassingScores(scores, passingScore) {\n    return scores.filter((score) => score > passingScore);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[60,61,59],60]`, the implementation returns `[61]`. The contract requires `[60,61]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nAn inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** For each score, evaluate the inclusive threshold. Keep the score itself when the predicate is true, in original order.\n\nTempting mistake: map(score => score >= 80) returns booleans for every score. filter keeps the matching scores.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost. One pass costs O(n) time; the output stores up to n values.\n\nRegression check: preserve the contract illustrated by “keeps values equal to the threshold”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair filterPassingScores to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_9183f07e444ebf79715b5b74",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[60,61,59],60]; expected: [60,61]",
+        "choices": [
+          "args: [[60,61,59],60]; expected: [61]",
+          "args: [[72,88,59,90],70]; expected: [72,88,90]",
+          "No cases; the implementation compiles",
+          "args: [[60,61,59],60]; expected: [60,61]"
+        ],
+        "explanation": "For these arguments the original bug returns [61], so expecting [60,61] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_4472f0f4a61f7cf491bd2957",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in filterPassingScores?",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \">=\" to \">\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \">=\" to \">\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+      }
+    },
+    {
+      "id": "sf_19267bf4cad1a650c37bcb90",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair filterPassingScores to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work.",
+        "Use args [[60,61,59],60] with expected [60,61] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \">=\" in place of \">\". An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work.\n\nThe fixture [[60,61,59],60] must produce [60,61]; the original returned [61]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

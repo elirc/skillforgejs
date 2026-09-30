@@ -1,0 +1,95 @@
+{
+  "id": "sf_7cd6a3d251740cd04208028e",
+  "title": "Palindrome Check: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_b1c4839d9fd689bc7a90e092"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function isPalindrome(text) {\n    return text !== [...text].reverse().join(\"\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"racecar\"]`, the implementation returns `false`. The contract requires `true`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the rejects a non-palindrome case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “rejects a non-palindrome”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair isPalindrome to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_6daa203c482cbc563c184034",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"racecar\"]; expected: true",
+        "choices": [
+          "args: [\"racecar\"]; expected: true",
+          "args: [\"racecar\"]; expected: false",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns false, so expecting true catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_bfdda9f6c7e62aef0a322aba",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in isPalindrome?",
+      "conceptTags": [
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"===\" to \"!==\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"===\" to \"!==\" changes the required operator semantics"
+        ],
+        "explanation": "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    },
+    {
+      "id": "sf_b04de8e0ad689e827d58cfef",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair isPalindrome to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.",
+        "Use args [\"racecar\"] with expected true to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"===\" in place of \"!==\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.\n\nThe fixture [\"racecar\"] must produce true; the original returned false. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

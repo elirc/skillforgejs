@@ -1,0 +1,123 @@
+{
+  "id": "sf_7d925bd94675c3ba0ccb00b2",
+  "title": "Select Theme Class: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace selectThemeClass without running it and distinguish the contract from an implementation.\n\n**The contract.** A React layout component receives a theme prop. Write a helper that returns \"theme-dark\" for dark mode, \"theme-light\" for light mode, and \"theme-system\" when no theme is provided."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function selectThemeClass(theme) {\n    if (theme === \"dark\")\n        return \"theme-dark\";\n    if (theme === \"light\")\n        return \"theme-light\";\n    return \"theme-system\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"dark\"]` to the function's parameters. The required result is `\"theme-dark\"`.\n\nExample: selectThemeClass(\"dark\") produces \"theme-dark\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “returns light class”: input [\"light\"] produces \"theme-light\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “returns light class”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"===\"` with `\"!==\"`. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Select Theme Class in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7326c4b34222dc93a036f106",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of selectThemeClass(\"dark\").",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"theme-dark\"",
+        "choices": [
+          "\"THEME-DARK\"",
+          "\"theme-dark \"",
+          "null",
+          "\"theme-dark\""
+        ],
+        "explanation": "The returns dark class case returns \"theme-dark\". Follow the implementation with these arguments, preserving types and collection order. Example: selectThemeClass(\"dark\") produces \"theme-dark\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_55927006961321d5641235fa",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of selectThemeClass(\"light\").",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"theme-light\"",
+        "choices": [
+          "\"THEME-LIGHT\"",
+          "\"theme-light \"",
+          "null",
+          "\"theme-light\""
+        ],
+        "explanation": "The returns light class case returns \"theme-light\". Follow the implementation with these arguments, preserving types and collection order. Example: selectThemeClass(\"dark\") produces \"theme-dark\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_082043634bd5fdd9c0c31efd",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of selectThemeClass(null).",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"theme-system\"",
+        "choices": [
+          "\"THEME-SYSTEM\"",
+          "\"theme-system \"",
+          "null",
+          "\"theme-system\""
+        ],
+        "explanation": "The defaults to system case returns \"theme-system\". Follow the implementation with these arguments, preserving types and collection order. Example: selectThemeClass(\"dark\") produces \"theme-dark\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_4f8095d7f94a550c6c370590",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"===\"` to `\"!==\"`. For arguments `[\"light\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"theme-system\"",
+        "choices": [
+          "\"theme-light\"",
+          "\"THEME-SYSTEM\"",
+          "\"theme-system\"",
+          "\"theme-system \""
+        ],
+        "explanation": "The edited code returns \"theme-system\", while the contract requires \"theme-light\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    }
+  ]
+}

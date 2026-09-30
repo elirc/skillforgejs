@@ -1,0 +1,119 @@
+{
+  "id": "sf_727934135d95f41342ddb5cd",
+  "title": "Filter Passing Scores: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace filterPassingScores without running it and distinguish the contract from an implementation.\n\n**The contract.** A gradebook only wants to show scores that pass the current threshold. Write a function that returns a new array containing scores greater than or equal to the passing score, preserving their original order."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function filterPassingScores(scores, passingScore) {\n    return scores.filter((score) => score >= passingScore);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[72,88,59,90],70]` to the function's parameters. The required result is `[72,88,90]`.\n\nExample: filterPassingScores([72,88,59,90], 70) produces [72,88,90]. For each score, evaluate the inclusive threshold. Keep the score itself when the predicate is true, in original order.\n\nCompare “keeps values equal to the threshold”: input [[60,61,59],60] produces [60,61]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** For each score, evaluate the inclusive threshold. Keep the score itself when the predicate is true, in original order.\n\nTempting mistake: map(score => score >= 80) returns booleans for every score. filter keeps the matching scores.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost. One pass costs O(n) time; the output stores up to n values.\n\nRegression check: preserve the contract illustrated by “keeps values equal to the threshold”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\">=\"` with `\">\"`. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Filter Passing Scores in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_635229b62201a641d2f8b102",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of filterPassingScores([72,88,59,90], 70).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[72,88,90]",
+        "choices": [
+          "[88,90]",
+          "[90,88,72]",
+          "[72,88,90,72]",
+          "[72,88,90]"
+        ],
+        "explanation": "The keeps scores at or above the threshold case returns [72,88,90]. Follow the implementation with these arguments, preserving types and collection order. Example: filterPassingScores([72,88,59,90], 70) produces [72,88,90]. For each score, evaluate the inclusive threshold. Keep the score itself when the predicate is true, in original order."
+      }
+    },
+    {
+      "id": "sf_f3f25c0af995fc04b56494de",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of filterPassingScores([60,61,59], 60).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[60,61]",
+        "choices": [
+          "[61]",
+          "[60,61]",
+          "[61,60]",
+          "[60,61,60]"
+        ],
+        "explanation": "The keeps values equal to the threshold case returns [60,61]. Follow the implementation with these arguments, preserving types and collection order. Example: filterPassingScores([72,88,59,90], 70) produces [72,88,90]. For each score, evaluate the inclusive threshold. Keep the score itself when the predicate is true, in original order."
+      }
+    },
+    {
+      "id": "sf_67c494bdc15652b76370fc70",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of filterPassingScores([10,20], 50).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[]",
+          "[null]",
+          "null",
+          "[72,88,90]"
+        ],
+        "explanation": "The returns empty when no scores pass case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: filterPassingScores([72,88,59,90], 70) produces [72,88,90]. For each score, evaluate the inclusive threshold. Keep the score itself when the predicate is true, in original order."
+      }
+    },
+    {
+      "id": "sf_d264e955302dd11e5617f365",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\">=\"` to `\">\"`. For arguments `[[60,61,59],60]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[61]",
+        "choices": [
+          "[60,61]",
+          "[61]",
+          "[]",
+          "[61,61]"
+        ],
+        "explanation": "The edited code returns [61], while the contract requires [60,61]. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+      }
+    }
+  ]
+}

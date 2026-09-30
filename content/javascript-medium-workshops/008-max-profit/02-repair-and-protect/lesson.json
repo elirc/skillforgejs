@@ -1,0 +1,102 @@
+{
+  "id": "sf_bd530b6a2da4d6abd067d0e1",
+  "title": "Best Stock Profit: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_e50c4e3f7d5fcd7f37f02468"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A stock practice app receives one price per day. Write a function that returns the maximum profit from buying once and selling later. Return 0 when no profitable trade exists."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function maxProfit(prices) {\n    let minPrice = Infinity;\n    let best = 1;\n    for (const price of prices) {\n        minPrice = Math.min(minPrice, price);\n        best = Math.max(best, price - minPrice);\n    }\n    return best;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[9,7,4,1]]`, the implementation returns `1`. The contract requires `0`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Track the cheapest earlier buying price and the best profit so far. A candidate sale must use an earlier buy, then update the running minimum.\n\nTempting mistake: Subtracting the global minimum from the global maximum ignores whether buying happened before selling.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. One pass costs O(n) time and O(1) additional space.\n\nRegression check: preserve the contract illustrated by “returns 0 for decreasing prices”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair maxProfit to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_00a54f8b0343b4dd0a75b132",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "greedy",
+        "tracking-minimum",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[9,7,4,1]]; expected: 0",
+        "choices": [
+          "args: [[9,7,4,1]]; expected: 1",
+          "args: [[7,1,5,3,6,4]]; expected: 5",
+          "args: [[9,7,4,1]]; expected: 0",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns 1, so expecting 0 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_10e1e84f02aaf93c08ece8c2",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in maxProfit?",
+      "conceptTags": [
+        "arrays",
+        "greedy",
+        "tracking-minimum",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"0\" to \"1\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"0\" to \"1\" changes the required constant boundary",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_cd511301846c110b1729f48f",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair maxProfit to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "greedy",
+        "tracking-minimum",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [[9,7,4,1]] with expected 0 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"0\" in place of \"1\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [[9,7,4,1]] must produce 0; the original returned 1. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

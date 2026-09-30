@@ -1,0 +1,119 @@
+{
+  "id": "sf_680abb903b73b312697ce3d5",
+  "title": "Merge Sorted Arrays: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace mergeSortedArrays without running it and distinguish the contract from an implementation.\n\n**The contract.** A reporting tool receives two sorted number lists and needs one sorted list. Write a function that merges both sorted arrays into a new sorted array."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function mergeSortedArrays(left, right) {\n    const merged = [];\n    let i = 0;\n    let j = 0;\n    while (i < left.length && j < right.length) {\n        if (left[i] <= right[j]) {\n            merged.push(left[i]);\n            i += 1;\n        }\n        else {\n            merged.push(right[j]);\n            j += 1;\n        }\n    }\n    return merged.concat(left.slice(i), right.slice(j));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,3,5],[2,4]]` to the function's parameters. The required result is `[1,2,3,4,5]`.\n\nExample: mergeSortedArrays([1,3,5], [2,4]) produces [1,2,3,4,5]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nCompare “handles empty left arrays”: input [[],[1,2]] produces [1,2]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nTempting mistake: A boolean comparator is not a valid three-way numeric comparator. Equal keys also need a predictable tie policy.\n\nThe reference uses slice. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty left arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Merge Sorted Arrays in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_23de41856e9135797a544bb8",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of mergeSortedArrays([1,3,5], [2,4]).",
+      "conceptTags": [
+        "arrays",
+        "two-pointers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[1,2,3,4,5]",
+        "choices": [
+          "[1,2,3,4,5]",
+          "[2,3,4,5]",
+          "[5,4,3,2,1]",
+          "[1,2,3,4,5,1]"
+        ],
+        "explanation": "The merges two sorted arrays case returns [1,2,3,4,5]. Follow the implementation with these arguments, preserving types and collection order. Example: mergeSortedArrays([1,3,5], [2,4]) produces [1,2,3,4,5]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_b7fe4c3ac388aa0c889f6b93",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of mergeSortedArrays([], [1,2]).",
+      "conceptTags": [
+        "arrays",
+        "two-pointers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[1,2]",
+        "choices": [
+          "[2]",
+          "[1,2]",
+          "[2,1]",
+          "[1,2,1]"
+        ],
+        "explanation": "The handles empty left arrays case returns [1,2]. Follow the implementation with these arguments, preserving types and collection order. Example: mergeSortedArrays([1,3,5], [2,4]) produces [1,2,3,4,5]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_f39b9cd56e8ad82d3313d084",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of mergeSortedArrays([1,2], [2,3]).",
+      "conceptTags": [
+        "arrays",
+        "two-pointers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[1,2,2,3]",
+        "choices": [
+          "[2,2,3]",
+          "[3,2,2,1]",
+          "[1,2,2,3]",
+          "[1,2,2,3,1]"
+        ],
+        "explanation": "The keeps duplicates case returns [1,2,2,3]. Follow the implementation with these arguments, preserving types and collection order. Example: mergeSortedArrays([1,3,5], [2,4]) produces [1,2,3,4,5]. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_9cc80756fb7641ae0a635f81",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[1,3,5],[2,4]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "two-pointers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[2,3,4,5]",
+        "choices": [
+          "[2,3,4,5]",
+          "[1,2,3,4,5]",
+          "[3,4,5]",
+          "[5,4,3,2]"
+        ],
+        "explanation": "The edited code returns [2,3,4,5], while the contract requires [1,2,3,4,5]. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

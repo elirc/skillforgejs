@@ -1,0 +1,123 @@
+{
+  "id": "sf_287c4fd6ba17d5068eb1badd",
+  "title": "Tally Votes: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace tallyVotes without running it and distinguish the contract from an implementation.\n\n**The contract.** A poll receives one candidate name per vote. Write a function that returns an object where each candidate name maps to the number of votes they received."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function tallyVotes(votes) {\n    const counts = {};\n    for (const vote of votes) {\n        counts[vote] = (counts[vote] ?? 0) + 1;\n    }\n    return counts;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"Ada\",\"Grace\",\"Ada\"]]` to the function's parameters. The required result is `{\"Ada\":2,\"Grace\":1}`.\n\nExample: tallyVotes([\"Ada\",\"Grace\",\"Ada\"]) produces {\"Ada\":2,\"Grace\":1}. Use a key-specific bucket or count so each occurrence changes only its own group.\n\nCompare “handles no votes”: input [[]] produces {}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Use a key-specific bucket or count so each occurrence changes only its own group.\n\nTempting mistake: Reinitializing an existing group erases earlier contributions. Distinct-key counts differ from total occurrences.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles no votes”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Tally Votes in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_884660c711ac94713b11aefe",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of tallyVotes([\"Ada\",\"Grace\",\"Ada\"]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"Ada\":2,\"Grace\":1}",
+        "choices": [
+          "{\"Grace\":1}",
+          "[2,1]",
+          "{\"Ada\":2,\"Grace\":1}",
+          "null"
+        ],
+        "explanation": "The counts repeated votes case returns {\"Ada\":2,\"Grace\":1}. Follow the implementation with these arguments, preserving types and collection order. Example: tallyVotes([\"Ada\",\"Grace\",\"Ada\"]) produces {\"Ada\":2,\"Grace\":1}. Use a key-specific bucket or count so each occurrence changes only its own group."
+      }
+    },
+    {
+      "id": "sf_44aeb19c0d1f01505338fe10",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of tallyVotes([]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{}",
+        "choices": [
+          "{}",
+          "[]",
+          "null",
+          "{\"value\":null}"
+        ],
+        "explanation": "The handles no votes case returns {}. Follow the implementation with these arguments, preserving types and collection order. Example: tallyVotes([\"Ada\",\"Grace\",\"Ada\"]) produces {\"Ada\":2,\"Grace\":1}. Use a key-specific bucket or count so each occurrence changes only its own group."
+      }
+    },
+    {
+      "id": "sf_628e485410a047cca6d3ec27",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of tallyVotes([\"A\",\"B\",\"C\",\"B\"]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"A\":1,\"B\":2,\"C\":1}",
+        "choices": [
+          "{\"A\":1,\"B\":2,\"C\":1}",
+          "{\"B\":2,\"C\":1}",
+          "[1,2,1]",
+          "null"
+        ],
+        "explanation": "The counts three candidates case returns {\"A\":1,\"B\":2,\"C\":1}. Follow the implementation with these arguments, preserving types and collection order. Example: tallyVotes([\"Ada\",\"Grace\",\"Ada\"]) produces {\"Ada\":2,\"Grace\":1}. Use a key-specific bucket or count so each occurrence changes only its own group."
+      }
+    },
+    {
+      "id": "sf_088261f0e6eddb2600569793",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[\"Ada\",\"Grace\",\"Ada\"]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"Ada\":3,\"Grace\":2}",
+        "choices": [
+          "{\"Ada\":3,\"Grace\":2}",
+          "{\"Ada\":2,\"Grace\":1}",
+          "{\"Grace\":2}",
+          "[3,2]"
+        ],
+        "explanation": "The edited code returns {\"Ada\":3,\"Grace\":2}, while the contract requires {\"Ada\":2,\"Grace\":1}. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

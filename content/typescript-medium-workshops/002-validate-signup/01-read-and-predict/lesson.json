@@ -1,0 +1,123 @@
+{
+  "id": "sf_181de9f0bbf1a23a5e06af08",
+  "title": "Validate Signup: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace validateSignup without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript signup form needs simple client-side validation. Write a function that returns an array of error messages: require an email containing \"@\" and a password at least 8 characters long."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type SignupInput = { email: string; password: string };\n\nexport function validateSignup(input: SignupInput): string[] {\n  const errors: string[] = [];\n  if (!input.email.includes(\"@\")) errors.push(\"Email must contain @\");\n  if (input.password.length < 8) errors.push(\"Password must be at least 8 characters\");\n  return errors;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"email\":\"ada@example.com\",\"password\":\"longpass\"}]` to the function's parameters. The required result is `[]`.\n\nExample: validateSignup({\"email\":\"ada@example.com\",\"password\":\"longpass\"}) produces []. Check each independent constraint and associate failures with the field or rule that caused them.\n\nCompare “reports both errors”: input [{\"email\":\"bad-email\",\"password\":\"short\"}] produces [\"Email must contain @\",\"Password must be at least 8 characters\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Check each independent constraint and associate failures with the field or rule that caused them.\n\nTempting mistake: Returning at the first error may hide other errors when the contract asks for all of them. Whitespace and empty strings need explicit treatment.\n\nThe reference uses includes. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “reports both errors”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"<\"` with `\"<=\"`. A strict upper bound excludes equality. Including the endpoint can admit one extra value or iteration; distinguish the endpoint from a value just below it."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Validate Signup in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_44f4f4eade3d82e3beb827fb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of validateSignup({\"email\":\"ada@example.com\",\"password\":\"longpass\"}).",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[]",
+          "[null]",
+          "null",
+          "[\"Email must contain @\",\"Password must be at least 8 characters\"]"
+        ],
+        "explanation": "The returns no errors for valid input case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: validateSignup({\"email\":\"ada@example.com\",\"password\":\"longpass\"}) produces []. Check each independent constraint and associate failures with the field or rule that caused them."
+      }
+    },
+    {
+      "id": "sf_9ecba94799ae24821a20eeb4",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of validateSignup({\"email\":\"bad-email\",\"password\":\"short\"}).",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Email must contain @\",\"Password must be at least 8 characters\"]",
+        "choices": [
+          "[\"Password must be at least 8 characters\"]",
+          "[\"Password must be at least 8 characters\",\"Email must contain @\"]",
+          "[\"Email must contain @\",\"Password must be at least 8 characters\"]",
+          "[\"Email must contain @\",\"Password must be at least 8 characters\",\"Email must contain @\"]"
+        ],
+        "explanation": "The reports both errors case returns [\"Email must contain @\",\"Password must be at least 8 characters\"]. Follow the implementation with these arguments, preserving types and collection order. Example: validateSignup({\"email\":\"ada@example.com\",\"password\":\"longpass\"}) produces []. Check each independent constraint and associate failures with the field or rule that caused them."
+      }
+    },
+    {
+      "id": "sf_4b7651c3955d8c61b6c62596",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of validateSignup({\"email\":\"ok@example.com\",\"password\":\"tiny\"}).",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Password must be at least 8 characters\"]",
+        "choices": [
+          "[]",
+          "[\"Password must be at least 8 characters\"]",
+          "[\"Password must be at least 8 characters\",\"Password must be at least 8 characters\"]",
+          "null"
+        ],
+        "explanation": "The reports one error case returns [\"Password must be at least 8 characters\"]. Follow the implementation with these arguments, preserving types and collection order. Example: validateSignup({\"email\":\"ada@example.com\",\"password\":\"longpass\"}) produces []. Check each independent constraint and associate failures with the field or rule that caused them."
+      }
+    },
+    {
+      "id": "sf_c83043a10b6dc903bf245db0",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"<\"` to `\"<=\"`. For arguments `[{\"email\":\"ada@example.com\",\"password\":\"longpass\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Password must be at least 8 characters\"]",
+        "choices": [
+          "[]",
+          "[\"Password must be at least 8 characters\"]",
+          "[\"Password must be at least 8 characters\",\"Password must be at least 8 characters\"]",
+          "null"
+        ],
+        "explanation": "The edited code returns [\"Password must be at least 8 characters\"], while the contract requires []. A strict upper bound excludes equality. Including the endpoint can admit one extra value or iteration; distinguish the endpoint from a value just below it."
+      }
+    }
+  ]
+}

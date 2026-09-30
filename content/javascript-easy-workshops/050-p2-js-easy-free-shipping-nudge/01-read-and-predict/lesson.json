@@ -1,0 +1,123 @@
+{
+  "id": "sf_5c73755b5a54c520c9653af5",
+  "title": "Cheapest Item to Unlock Free Shipping: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace cheapestToQualify without running it and distinguish the contract from an implementation.\n\n**The contract.** The cart shows a nudge: 'Add an item for $X to get free shipping'. Write `cheapestToQualify(sortedPrices, subtotal, threshold)`. `sortedPrices` is sorted ascending and may contain duplicates. If `subtotal` already reaches `threshold`, return `0`. Otherwise return the smallest price `p` with `subtotal + p >= threshold`, or `null` if no single item is enough. Use binary search - the catalogue can be large."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function cheapestToQualify(sortedPrices, subtotal, threshold) {\n    const need = threshold - subtotal;\n    if (need <= 0)\n        return 0;\n    let lo = 0;\n    let hi = sortedPrices.length;\n    while (lo < hi) {\n        const mid = (lo + hi) >> 1;\n        if (sortedPrices[mid] < need)\n            lo = mid + 1;\n        else\n            hi = mid;\n    }\n    return lo < sortedPrices.length ? sortedPrices[lo] : null;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[3,5,8,12,20],40,50]` to the function's parameters. The required result is `12`.\n\nFirst work out how much is missing: `need = threshold - subtotal`. If `need` is zero or less, the cart already qualifies, so return 0. Now you want the first price that is at least `need`. Because the list is sorted, you can play 'higher or lower': look at the middle price; if it is too small, the answer must be to the right, otherwise it is this one or something to the left. Keep halving the range until it closes. If the position you land on is past the end of the list, no item is big enough."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** This is a lower-bound search: find the first index where `prices[i] >= need`. Use a half-open range `lo = 0, hi = n`; while `lo < hi`, `mid = (lo + hi) >> 1`; if `prices[mid] < need` then `lo = mid + 1` else `hi = mid`. At the end `lo` is the insertion point, which also handles duplicates (it lands on the first of equal values) and the empty array (lo = n = 0, so null). O(log n) versus O(n) for `find`. The `need <= 0` early return matters: without it you would recommend the cheapest item to a cart that already qualifies. The half-open form avoids the `mid - 1` off-by-one bugs of the closed-interval version."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"-\"` with `\"+\"`. Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Cheapest Item to Unlock Free Shipping in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bfa0459ed9ac6b0f5fbdbd0d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of cheapestToQualify([3,5,8,12,20], 40, 50).",
+      "conceptTags": [
+        "binary-search",
+        "arrays",
+        "e-commerce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "12",
+        "choices": [
+          "12",
+          "13",
+          "11",
+          "\"12\""
+        ],
+        "explanation": "The picks the first price above the gap case returns 12. Follow the implementation with these arguments, preserving types and collection order. First work out how much is missing: `need = threshold - subtotal`. If `need` is zero or less, the cart already qualifies, so return 0. Now you want the first price that is at least `need`. Because the list is sorted, you can play 'higher or lower': look at the middle price; if it is too small, the answer must be to the right, otherwise it is this one or something to the left. Keep halving the range until it closes. If the position you land on is past the end of the list, no item is big enough."
+      }
+    },
+    {
+      "id": "sf_081c1503e0e37a15fe230576",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of cheapestToQualify([3,5,8,12,20], 42, 50).",
+      "conceptTags": [
+        "binary-search",
+        "arrays",
+        "e-commerce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "8",
+        "choices": [
+          "9",
+          "8",
+          "7",
+          "\"8\""
+        ],
+        "explanation": "The an exact match counts case returns 8. Follow the implementation with these arguments, preserving types and collection order. First work out how much is missing: `need = threshold - subtotal`. If `need` is zero or less, the cart already qualifies, so return 0. Now you want the first price that is at least `need`. Because the list is sorted, you can play 'higher or lower': look at the middle price; if it is too small, the answer must be to the right, otherwise it is this one or something to the left. Keep halving the range until it closes. If the position you land on is past the end of the list, no item is big enough."
+      }
+    },
+    {
+      "id": "sf_24d4715a8b4bca494d71ba98",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of cheapestToQualify([3,5], 10, 50).",
+      "conceptTags": [
+        "binary-search",
+        "arrays",
+        "e-commerce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "null",
+        "choices": [
+          "false",
+          "null",
+          "0",
+          "\"\""
+        ],
+        "explanation": "The null when no item is enough case returns null. Follow the implementation with these arguments, preserving types and collection order. First work out how much is missing: `need = threshold - subtotal`. If `need` is zero or less, the cart already qualifies, so return 0. Now you want the first price that is at least `need`. Because the list is sorted, you can play 'higher or lower': look at the middle price; if it is too small, the answer must be to the right, otherwise it is this one or something to the left. Keep halving the range until it closes. If the position you land on is past the end of the list, no item is big enough."
+      }
+    },
+    {
+      "id": "sf_6756ad634afe0861079465aa",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"-\"` to `\"+\"`. For arguments `[[3,5,8,12,20],40,50]`, what would the edited implementation return?",
+      "conceptTags": [
+        "binary-search",
+        "arrays",
+        "e-commerce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "null",
+        "choices": [
+          "12",
+          "false",
+          "null",
+          "0"
+        ],
+        "explanation": "The edited code returns null, while the contract requires 12. Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+      }
+    }
+  ]
+}

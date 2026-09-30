@@ -1,48 +1,112 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/server/user";
-import { awardActivity } from "@/server/gamification";
-import { gradeReviewItem, recallScoreSchema, seedLessonReviewStates } from "@/server/review";
+import { experienceSchema, goalSchema } from "@/lib/enums";
+import { getCurrentUser, updateProfile } from "@/server/user";
+import type { AwardSummary } from "@/server/gamification";
+import { gradeReviewItem, recallScoreSchema } from "@/server/review";
+import { completeLessonForUser } from "@/server/completion";
+import { durationMsSchema } from "@/lib/activity-duration";
+
+function revalidateProgressSurfaces() {
+  revalidatePath("/");
+  revalidatePath("/tracks");
+  revalidatePath("/reviews");
+  revalidatePath("/profile");
+  revalidatePath("/mastery");
+  revalidatePath("/problems");
+}
 
 const completeLessonSchema = z.object({
   lessonId: z.string(),
+  assisted: z.boolean().optional(),
 });
 
-export async function completeLessonAction(input: z.infer<typeof completeLessonSchema>) {
-  const { lessonId } = completeLessonSchema.parse(input);
+export async function completeLessonAction(input: z.infer<typeof completeLessonSchema>): Promise<AwardSummary> {
+  const { lessonId, assisted } = completeLessonSchema.parse(input);
   const user = await getCurrentUser();
 
-  await prisma.lessonCompletion.upsert({
-    where: { userId_lessonId: { userId: user.id, lessonId } },
-    update: {},
-    create: { userId: user.id, lessonId },
-  });
-  await seedLessonReviewStates(user.id, lessonId);
-  await awardActivity(user.id, "lesson");
+  const { summary } = await completeLessonForUser(user.id, lessonId, { assisted });
 
-  revalidatePath("/");
-  revalidatePath("/reviews");
-  revalidatePath("/profile");
-  return { ok: true };
+  revalidateProgressSurfaces();
+  return summary;
 }
 
 const gradeReviewSchema = z.object({
   reviewStateId: z.string(),
   response: z.unknown(),
-  correct: z.boolean(),
+  /**
+   * Accepted for backward compatibility with older clients but never used:
+   * the server derives correctness from the stored knowledge item.
+   */
+  correct: z.boolean().optional(),
   recallScore: recallScoreSchema,
-  durationMs: z.number().int().min(0).max(600_000),
+  durationMs: durationMsSchema,
 });
 
-export async function gradeReviewAction(input: z.infer<typeof gradeReviewSchema>) {
-  const parsed = gradeReviewSchema.parse(input);
-  const user = await getCurrentUser();
-  await gradeReviewItem({ ...parsed, userId: user.id });
+export type GradeReviewActionResult = AwardSummary & { correct: boolean; expected: string };
 
-  revalidatePath("/reviews");
-  revalidatePath("/profile");
+export async function gradeReviewAction(
+  input: z.infer<typeof gradeReviewSchema>,
+): Promise<GradeReviewActionResult> {
+  const { reviewStateId, response, recallScore, durationMs } = gradeReviewSchema.parse(input);
+  const user = await getCurrentUser();
+  const { summary, correct, expected } = await gradeReviewItem({
+    userId: user.id,
+    reviewStateId,
+    response,
+    recallScore,
+    durationMs,
+  });
+
+  revalidateProgressSurfaces();
+  return { ...summary, correct, expected };
+}
+
+const onboardingSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  goal: goalSchema,
+  experience: experienceSchema,
+  dailyXpGoal: z.number().int().min(20).max(500),
+  dailyMinutes: z.number().int().min(5).max(120).optional(),
+  focusTags: z.array(z.string()).max(12).default([]),
+});
+
+export async function saveOnboardingAction(input: z.infer<typeof onboardingSchema>) {
+  const parsed = onboardingSchema.parse(input);
+  await updateProfile({ ...parsed, markOnboarded: true });
+  revalidateProgressSurfaces();
+  redirect("/");
+}
+
+const settingsSchema = onboardingSchema.partial();
+
+export async function saveSettingsAction(input: z.infer<typeof settingsSchema>) {
+  const parsed = settingsSchema.parse(input);
+  await updateProfile(parsed);
+  revalidateProgressSurfaces();
+  return { ok: true };
+}
+
+/** Wipes all learner progress but keeps the seeded course content. */
+export async function resetProgressAction() {
+  const user = await getCurrentUser();
+  await prisma.$transaction([
+    prisma.attempt.deleteMany({ where: { userId: user.id } }),
+    prisma.reviewState.deleteMany({ where: { userId: user.id } }),
+    prisma.lessonCompletion.deleteMany({ where: { userId: user.id } }),
+    prisma.problemSubmission.deleteMany({ where: { userId: user.id } }),
+    prisma.userAchievement.deleteMany({ where: { userId: user.id } }),
+    prisma.xpEvent.deleteMany({ where: { userId: user.id } }),
+    prisma.quest.deleteMany({ where: { userId: user.id } }),
+    prisma.progress.updateMany({
+      where: { userId: user.id },
+      data: { xp: 0, level: 1, streakCurrent: 0, streakLongest: 0, streakFreezes: 2, lastActiveDate: null },
+    }),
+  ]);
+  revalidateProgressSurfaces();
   return { ok: true };
 }

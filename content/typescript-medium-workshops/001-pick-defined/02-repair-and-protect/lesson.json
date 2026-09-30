@@ -1,0 +1,101 @@
+{
+  "id": "sf_77fb11fb8b80640a62bd0ea1",
+  "title": "Pick Defined Fields: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_d13db821e2ff2dbfc6b62b68"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export function pickDefined(input: Record<string, unknown>): Record<string, unknown> {\n  const output: Record<string, unknown> = {};\n  for (const [key, value] of Object.entries(input)) {\n    if (value === undefined) output[key] = value;\n  }\n  return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"name\":\"Ada\"}]`, the implementation returns `{}`. The contract requires `{\"name\":\"Ada\"}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nAn inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A TypeScript API patch should only send fields that were actually provided. Write a function that returns a new object with keys whose values are not undefined. Keep null, false, 0, and empty strings because those are intentional values. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the keeps intentional falsy values case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps intentional falsy values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair pickDefined to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bec0df95e56e602d000b697f",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "narrowing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"name\":\"Ada\"}]; expected: {\"name\":\"Ada\"}",
+        "choices": [
+          "args: [{\"name\":\"Ada\"}]; expected: {}",
+          "No cases; the implementation compiles",
+          "args: [{\"name\":\"Ada\"}]; expected: {\"name\":\"Ada\"}"
+        ],
+        "explanation": "For these arguments the original bug returns {}, so expecting {\"name\":\"Ada\"} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_b72fe34be265fa2278dd443e",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in pickDefined?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "narrowing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"!==\" to \"===\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"!==\" to \"===\" changes the required operator semantics"
+        ],
+        "explanation": "An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    },
+    {
+      "id": "sf_8f846012c7f2f59bf8598b56",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair pickDefined to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "narrowing",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop.",
+        "Use args [{\"name\":\"Ada\"}] with expected {\"name\":\"Ada\"} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"!==\" in place of \"===\". An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop.\n\nThe fixture [{\"name\":\"Ada\"}] must produce {\"name\":\"Ada\"}; the original returned {}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

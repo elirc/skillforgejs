@@ -1,0 +1,102 @@
+{
+  "id": "sf_0c05b50444ee103e93b49aea",
+  "title": "Counter Reducer: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_5f6ca5a6eac10d8f9f484963"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React useReducer counter supports increment, decrement, and reset actions. Write the reducer function that returns the next count for action types \"increment\", \"decrement\", and \"reset\"."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function counterReducer(count, action) {\n    if (action.type === \"increment\")\n        return count + 2;\n    if (action.type === \"decrement\")\n        return count - 1;\n    return 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[2,{\"type\":\"increment\"}]`, the implementation returns `4`. The contract requires `3`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nTempting mistake: Mutating the previous state can corrupt undo and comparisons. Copying only the outer collection still shares nested objects.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “decrements”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair counterReducer to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_e0df81c496134e1f8e79e4d0",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "reducers",
+        "state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [2,{\"type\":\"increment\"}]; expected: 3",
+        "choices": [
+          "args: [2,{\"type\":\"increment\"}]; expected: 4",
+          "args: [2,{\"type\":\"decrement\"}]; expected: 1",
+          "No cases; the implementation compiles",
+          "args: [2,{\"type\":\"increment\"}]; expected: 3"
+        ],
+        "explanation": "For these arguments the original bug returns 4, so expecting 3 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_7847656189f730fa4c70b543",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in counterReducer?",
+      "conceptTags": [
+        "react",
+        "reducers",
+        "state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"1\" to \"2\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"1\" to \"2\" changes the required constant boundary"
+        ],
+        "explanation": "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_9fd3974e794821e6950bc92c",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair counterReducer to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "reducers",
+        "state",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [2,{\"type\":\"increment\"}] with expected 3 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"1\" in place of \"2\". The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [2,{\"type\":\"increment\"}] must produce 3; the original returned 4. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

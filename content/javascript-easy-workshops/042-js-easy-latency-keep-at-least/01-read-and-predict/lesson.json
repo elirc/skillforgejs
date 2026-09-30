@@ -1,0 +1,119 @@
+{
+  "id": "sf_78f594614352faeb04e633b4",
+  "title": "Latency Keep At Least: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace latencyKeepAtLeast without running it and distinguish the contract from an implementation.\n\n**The contract.** A latency report should hide small latency measurements. Write a function that returns a new array containing only values greater than or equal to the minimum."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function latencyKeepAtLeast(values, minimum) {\n    return values.filter((value) => value >= minimum);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[120,80,250,40],100]` to the function's parameters. The required result is `[120,250]`.\n\nExample: latencyKeepAtLeast([120,80,250,40], 100) produces [120,250]. Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nCompare “handles empty input”: input [[],100] produces []. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nTempting mistake: Selecting a display position after a list changes can identify the wrong item. Use the domain key when matching two collections.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty input”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\">=\"` with `\">\"`. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Latency Keep At Least in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_8481c2d5785ed65e05f84d62",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyKeepAtLeast([120,80,250,40], 100).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[120,250]",
+        "choices": [
+          "[250]",
+          "[120,250]",
+          "[250,120]",
+          "[120,250,120]"
+        ],
+        "explanation": "The keeps qualifying values case returns [120,250]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyKeepAtLeast([120,80,250,40], 100) produces [120,250]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_cf90d0b80f1cd7d3dda1ec66",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyKeepAtLeast([], 100).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[120,250]",
+          "[]"
+        ],
+        "explanation": "The handles empty input case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: latencyKeepAtLeast([120,80,250,40], 100) produces [120,250]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_e5031845e44f26f0430d02c3",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyKeepAtLeast([99,100,102], 100).",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[100,102]",
+        "choices": [
+          "[102]",
+          "[100,102]",
+          "[102,100]",
+          "[100,102,100]"
+        ],
+        "explanation": "The keeps values equal to minimum case returns [100,102]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyKeepAtLeast([120,80,250,40], 100) produces [120,250]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_3ebfc97f928d06c9c20949b1",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\">=\"` to `\">\"`. For arguments `[[99,100,102],100]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[102]",
+        "choices": [
+          "[100,102]",
+          "[]",
+          "[102]",
+          "[102,102]"
+        ],
+        "explanation": "The edited code returns [102], while the contract requires [100,102]. An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+      }
+    }
+  ]
+}

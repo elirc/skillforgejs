@@ -1,0 +1,101 @@
+{
+  "id": "sf_e0fb647891d16eb66a041cb8",
+  "title": "Optimistic Like Update: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_f4b0692e2f099d50104cb28c"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function optimisticLike(post) {\n    const liked = !post.liked;\n    return { ...post, liked, likeCount: post.likeCount + (liked ? -1 : 1) };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"id\":\"1\",\"liked\":false,\"likeCount\":10}]`, the implementation returns `{\"id\":\"1\",\"liked\":true,\"likeCount\":9}`. The contract requires `{\"id\":\"1\",\"liked\":true,\"likeCount\":11}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the unlikes a liked post case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “unlikes a liked post”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair optimisticLike to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_b4501ebddeee56400366a3f6",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"id\":\"1\",\"liked\":false,\"likeCount\":10}]; expected: {\"id\":\"1\",\"liked\":true,\"likeCount\":11}",
+        "choices": [
+          "args: [{\"id\":\"1\",\"liked\":false,\"likeCount\":10}]; expected: {\"id\":\"1\",\"liked\":true,\"likeCount\":11}",
+          "args: [{\"id\":\"1\",\"liked\":false,\"likeCount\":10}]; expected: {\"id\":\"1\",\"liked\":true,\"likeCount\":9}",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns {\"id\":\"1\",\"liked\":true,\"likeCount\":9}, so expecting {\"id\":\"1\",\"liked\":true,\"likeCount\":11} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_b629b42eb6f5361e696f75cd",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in optimisticLike?",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"liked ? 1 : -1\" to \"liked ? -1 : 1\" changes the required branch results",
+        "choices": [
+          "The change from \"liked ? 1 : -1\" to \"liked ? -1 : 1\" changes the required branch results",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_b0e5af86dfb00b60581bf476",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair optimisticLike to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "immutability",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [{\"id\":\"1\",\"liked\":false,\"likeCount\":10}] with expected {\"id\":\"1\",\"liked\":true,\"likeCount\":11} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"liked ? 1 : -1\" in place of \"liked ? -1 : 1\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [{\"id\":\"1\",\"liked\":false,\"likeCount\":10}] must produce {\"id\":\"1\",\"liked\":true,\"likeCount\":11}; the original returned {\"id\":\"1\",\"liked\":true,\"likeCount\":9}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

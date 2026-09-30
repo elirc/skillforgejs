@@ -1,0 +1,119 @@
+{
+  "id": "sf_dd2e0a3e905b8c7aa06861a7",
+  "title": "Workout Scale Values: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace workoutScaleValues without running it and distinguish the contract from an implementation.\n\n**The contract.** A workout preview applies the same multiplier to every rep count. Write a function that returns a new array with every value multiplied by the factor."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function workoutScaleValues(values, factor) {\n    return values.map((value) => value * factor);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3],4]` to the function's parameters. The required result is `[4,8,12]`.\n\nExample: workoutScaleValues([1,2,3], 4) produces [4,8,12]. Project each included record into the requested output shape, keeping the required input order.\n\nCompare “handles zero factor”: input [[4,5],0] produces [0,0]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles zero factor”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"*\"` with `\"+\"`. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Workout Scale Values in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_26c3d89f51f4c9aa6790b1dd",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of workoutScaleValues([1,2,3], 4).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[4,8,12]",
+        "choices": [
+          "[8,12]",
+          "[4,8,12]",
+          "[12,8,4]",
+          "[4,8,12,4]"
+        ],
+        "explanation": "The scales each value case returns [4,8,12]. Follow the implementation with these arguments, preserving types and collection order. Example: workoutScaleValues([1,2,3], 4) produces [4,8,12]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_1fa434d8cef2bbc64883d4e8",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of workoutScaleValues([4,5], 0).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[0,0]",
+        "choices": [
+          "[0,0]",
+          "[0]",
+          "[0,0,0]",
+          "null"
+        ],
+        "explanation": "The handles zero factor case returns [0,0]. Follow the implementation with these arguments, preserving types and collection order. Example: workoutScaleValues([1,2,3], 4) produces [4,8,12]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_de18bac22e8828b05e4a84e7",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of workoutScaleValues([], 4).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "[]",
+          "null",
+          "[4,8,12]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: workoutScaleValues([1,2,3], 4) produces [4,8,12]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_b2d0720b52faac557ff3f5dd",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"*\"` to `\"+\"`. For arguments `[[1,2,3],4]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[5,6,7]",
+        "choices": [
+          "[4,8,12]",
+          "[6,7]",
+          "[5,6,7]",
+          "[7,6,5]"
+        ],
+        "explanation": "The edited code returns [5,6,7], while the contract requires [4,8,12]. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    }
+  ]
+}

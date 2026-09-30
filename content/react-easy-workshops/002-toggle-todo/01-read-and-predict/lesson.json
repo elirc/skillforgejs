@@ -1,0 +1,123 @@
+{
+  "id": "sf_03bb546600c547697ae7e1bd",
+  "title": "Toggle Todo: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace toggleTodo without running it and distinguish the contract from an implementation.\n\n**The contract.** A React todo list needs an immutable state update. Write a helper that returns a new todo array where only the todo with the matching id has completed flipped."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function toggleTodo(todos, id) {\n    return todos.map((todo) => (todo.id === id ? { ...todo, completed: !todo.completed } : todo));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"]` to the function's parameters. The required result is `[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]`.\n\nExample: toggleTodo([{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}], \"1\") produces [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nCompare “leaves other todos alone”: input [[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}],\"missing\"] produces [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nTempting mistake: Mutating the previous state can corrupt undo and comparisons. Copying only the outer collection still shares nested objects.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “leaves other todos alone”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"todo.id === id ? { ...todo, completed: !todo.completed } : todo\"` with `\"todo.id === id ? todo : { ...todo, completed: !todo.completed }\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Toggle Todo in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_356ddee427e7c4d55110f7a6",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of toggleTodo([{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}], \"1\").",
+      "conceptTags": [
+        "react",
+        "state",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]",
+        "choices": [
+          "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]",
+          "[{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]",
+          "[{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true},{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true}]",
+          "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true},{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true}]"
+        ],
+        "explanation": "The toggles the matching todo case returns [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]. Follow the implementation with these arguments, preserving types and collection order. Example: toggleTodo([{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}], \"1\") produces [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_5b2becb4c7e02d7f623aa7c7",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of toggleTodo([{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}], \"missing\").",
+      "conceptTags": [
+        "react",
+        "state",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}]",
+        "choices": [
+          "[]",
+          "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}]",
+          "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}]",
+          "null"
+        ],
+        "explanation": "The leaves other todos alone case returns [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}]. Follow the implementation with these arguments, preserving types and collection order. Example: toggleTodo([{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}], \"1\") produces [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_66489d659145dc11bfa882cd",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of toggleTodo([{\"id\":\"a\",\"text\":\"Done\",\"completed\":true}], \"a\").",
+      "conceptTags": [
+        "react",
+        "state",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"a\",\"text\":\"Done\",\"completed\":false}]",
+        "choices": [
+          "[]",
+          "[{\"id\":\"a\",\"text\":\"Done\",\"completed\":false},{\"id\":\"a\",\"text\":\"Done\",\"completed\":false}]",
+          "[{\"id\":\"a\",\"text\":\"Done\",\"completed\":false}]",
+          "null"
+        ],
+        "explanation": "The can toggle from true to false case returns [{\"id\":\"a\",\"text\":\"Done\",\"completed\":false}]. Follow the implementation with these arguments, preserving types and collection order. Example: toggleTodo([{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}], \"1\") produces [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_4569e6d97ff2dff2da782907",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"todo.id === id ? { ...todo, completed: !todo.completed } : todo\"` to `\"todo.id === id ? todo : { ...todo, completed: !todo.completed }\"`. For arguments `[[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}],\"1\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "state",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}]",
+        "choices": [
+          "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]",
+          "[{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}]",
+          "[{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}]",
+          "[{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false},{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false}]"
+        ],
+        "explanation": "The edited code returns [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":false},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":false}], while the contract requires [{\"id\":\"1\",\"text\":\"Ship\",\"completed\":true},{\"id\":\"2\",\"text\":\"Rest\",\"completed\":true}]. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

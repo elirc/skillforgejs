@@ -1,0 +1,102 @@
+{
+  "id": "sf_cfd91e7b3a251c6c82ea8668",
+  "title": "Validate Signup: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_181de9f0bbf1a23a5e06af08"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript signup form needs simple client-side validation. Write a function that returns an array of error messages: require an email containing \"@\" and a password at least 8 characters long."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type SignupInput = { email: string; password: string };\n\nexport function validateSignup(input: SignupInput): string[] {\n  const errors: string[] = [];\n  if (!input.email.includes(\"@\")) errors.push(\"Email must contain @\");\n  if (input.password.length <= 8) errors.push(\"Password must be at least 8 characters\");\n  return errors;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"email\":\"ada@example.com\",\"password\":\"longpass\"}]`, the implementation returns `[\"Password must be at least 8 characters\"]`. The contract requires `[]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA strict upper bound excludes equality. Including the endpoint can admit one extra value or iteration; distinguish the endpoint from a value just below it."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Check each independent constraint and associate failures with the field or rule that caused them.\n\nTempting mistake: Returning at the first error may hide other errors when the contract asks for all of them. Whitespace and empty strings need explicit treatment.\n\nThe reference uses includes. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “reports both errors”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair validateSignup to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_f5f202e72d1c446b81886dd4",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"email\":\"ada@example.com\",\"password\":\"longpass\"}]; expected: []",
+        "choices": [
+          "args: [{\"email\":\"ada@example.com\",\"password\":\"longpass\"}]; expected: []",
+          "args: [{\"email\":\"ada@example.com\",\"password\":\"longpass\"}]; expected: [\"Password must be at least 8 characters\"]",
+          "args: [{\"email\":\"bad-email\",\"password\":\"short\"}]; expected: [\"Email must contain @\",\"Password must be at least 8 characters\"]",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [\"Password must be at least 8 characters\"], so expecting [] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_892b0b51b4a443a394eb69ca",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in validateSignup?",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"<\" to \"<=\" changes the required operator semantics",
+        "choices": [
+          "The change from \"<\" to \"<=\" changes the required operator semantics",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A strict upper bound excludes equality. Including the endpoint can admit one extra value or iteration; distinguish the endpoint from a value just below it."
+      }
+    },
+    {
+      "id": "sf_5c89bcc066395b157a1bc3b1",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair validateSignup to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A strict upper bound excludes equality. Including the endpoint can admit one extra value or iteration; distinguish the endpoint from a value just below it.",
+        "Use args [{\"email\":\"ada@example.com\",\"password\":\"longpass\"}] with expected [] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"<\" in place of \"<=\". A strict upper bound excludes equality. Including the endpoint can admit one extra value or iteration; distinguish the endpoint from a value just below it.\n\nThe fixture [{\"email\":\"ada@example.com\",\"password\":\"longpass\"}] must produce []; the original returned [\"Password must be at least 8 characters\"]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

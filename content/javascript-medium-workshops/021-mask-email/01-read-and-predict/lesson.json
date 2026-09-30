@@ -1,0 +1,119 @@
+{
+  "id": "sf_efa6c214e5774082c69b2d05",
+  "title": "Mask Email: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace maskEmail without running it and distinguish the contract from an implementation.\n\n**The contract.** An account page wants to hide most of a user's email address. Write a function that keeps the first character before @, replaces the rest of the name with three asterisks, and keeps the domain unchanged."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function maskEmail(email) {\n    const [name, domain] = email.split(\"@\");\n    return `${name[0]}***@${domain}`;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"ada@example.com\"]` to the function's parameters. The required result is `\"a***@example.com\"`.\n\nExample: maskEmail(\"ada@example.com\") produces \"a***@example.com\". The result must follow this precise rule: An account page wants to hide most of a user's email address. Write a function that keeps the first character before @, replaces the rest of the name with three asterisks, and keeps the domain unchanged. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “keeps the domain”: input [\"person@sub.test.dev\"] produces \"p***@sub.test.dev\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: An account page wants to hide most of a user's email address. Write a function that keeps the first character before @, replaces the rest of the name with three asterisks, and keeps the domain unchanged. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the keeps the domain case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses split. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “keeps the domain”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Mask Email in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_ed4c7229a7efe26e41a38d94",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of maskEmail(\"ada@example.com\").",
+      "conceptTags": [
+        "strings",
+        "privacy",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"a***@example.com\"",
+        "choices": [
+          "\"a***@example.com\"",
+          "\"A***@EXAMPLE.COM\"",
+          "\"a***@example.com \"",
+          "null"
+        ],
+        "explanation": "The masks a normal email case returns \"a***@example.com\". Follow the implementation with these arguments, preserving types and collection order. Example: maskEmail(\"ada@example.com\") produces \"a***@example.com\". The result must follow this precise rule: An account page wants to hide most of a user's email address. Write a function that keeps the first character before @, replaces the rest of the name with three asterisks, and keeps the domain unchanged. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_319029fec6855aa6f3025900",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of maskEmail(\"person@sub.test.dev\").",
+      "conceptTags": [
+        "strings",
+        "privacy",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"p***@sub.test.dev\"",
+        "choices": [
+          "\"P***@SUB.TEST.DEV\"",
+          "\"p***@sub.test.dev \"",
+          "\"p***@sub.test.dev\"",
+          "null"
+        ],
+        "explanation": "The keeps the domain case returns \"p***@sub.test.dev\". Follow the implementation with these arguments, preserving types and collection order. Example: maskEmail(\"ada@example.com\") produces \"a***@example.com\". The result must follow this precise rule: An account page wants to hide most of a user's email address. Write a function that keeps the first character before @, replaces the rest of the name with three asterisks, and keeps the domain unchanged. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_5bf2305730756f010c283442",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of maskEmail(\"x@example.com\").",
+      "conceptTags": [
+        "strings",
+        "privacy",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"x***@example.com\"",
+        "choices": [
+          "\"X***@EXAMPLE.COM\"",
+          "\"x***@example.com\"",
+          "\"x***@example.com \"",
+          "null"
+        ],
+        "explanation": "The works for short names case returns \"x***@example.com\". Follow the implementation with these arguments, preserving types and collection order. Example: maskEmail(\"ada@example.com\") produces \"a***@example.com\". The result must follow this precise rule: An account page wants to hide most of a user's email address. Write a function that keeps the first character before @, replaces the rest of the name with three asterisks, and keeps the domain unchanged. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_f082222f0cacf1dda08ba4a1",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[\"ada@example.com\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "privacy",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"d***@example.com\"",
+        "choices": [
+          "\"a***@example.com\"",
+          "\"d***@example.com\"",
+          "\"D***@EXAMPLE.COM\"",
+          "\"d***@example.com \""
+        ],
+        "explanation": "The edited code returns \"d***@example.com\", while the contract requires \"a***@example.com\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

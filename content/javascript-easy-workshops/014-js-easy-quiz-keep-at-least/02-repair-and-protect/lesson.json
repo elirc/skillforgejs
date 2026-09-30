@@ -1,0 +1,99 @@
+{
+  "id": "sf_173ba7daf4d784666edfd0b5",
+  "title": "Quiz Keep At Least: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_c233fef20ac378eb8cf073b3"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A quiz report should hide small quiz scores. Write a function that returns a new array containing only values greater than or equal to the minimum."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function quizKeepAtLeast(values, minimum) {\n    return values.filter((value) => value > minimum);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[79,80,82],80]`, the implementation returns `[82]`. The contract requires `[80,82]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nAn inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nTempting mistake: Selecting a display position after a list changes can identify the wrong item. Use the domain key when matching two collections.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty input”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair quizKeepAtLeast to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d2056457b08d962813d79a06",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[79,80,82],80]; expected: [80,82]",
+        "choices": [
+          "args: [[79,80,82],80]; expected: [82]",
+          "args: [[72,88,91,64],80]; expected: [88,91]",
+          "No cases; the implementation compiles",
+          "args: [[79,80,82],80]; expected: [80,82]"
+        ],
+        "explanation": "For these arguments the original bug returns [82], so expecting [80,82] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_3e7b4e65da69dd3cd2a2c293",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in quizKeepAtLeast?",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \">=\" to \">\" changes the required operator semantics",
+        "choices": [
+          "The change from \">=\" to \">\" changes the required operator semantics",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work."
+      }
+    },
+    {
+      "id": "sf_ac5420c844a7959f9108d84b",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair quizKeepAtLeast to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "filter",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work.",
+        "Use args [[79,80,82],80] with expected [80,82] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \">=\" in place of \">\". An inclusive boundary accepts equality. Replacing it with a strict comparison loses the exact-threshold case even when larger values still work.\n\nThe fixture [[79,80,82],80] must produce [80,82]; the original returned [82]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

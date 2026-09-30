@@ -1,0 +1,119 @@
+{
+  "id": "sf_1039d67486328b3a28069ebc",
+  "title": "Missing Number: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace missingNumber without running it and distinguish the contract from an implementation.\n\n**The contract.** A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function missingNumber(numbers) {\n    const n = numbers.length;\n    const expected = (n * (n + 1)) / 2;\n    const actual = numbers.reduce((sum, value) => sum + value, 0);\n    return expected - actual;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[3,0,1]]` to the function's parameters. The required result is `2`.\n\nExample: missingNumber([3,0,1]) produces 2. The result must follow this precise rule: A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “finds missing zero”: input [[1,2,3]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the finds missing zero case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “finds missing zero”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"*\"` with `\"+\"`. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Missing Number in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d79801788441b89ea30c06de",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of missingNumber([3,0,1]).",
+      "conceptTags": [
+        "arrays",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "2",
+        "choices": [
+          "3",
+          "2",
+          "1",
+          "\"2\""
+        ],
+        "explanation": "The finds a middle missing value case returns 2. Follow the implementation with these arguments, preserving types and collection order. Example: missingNumber([3,0,1]) produces 2. The result must follow this precise rule: A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_220a8aaec86127d3396ea235",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of missingNumber([1,2,3]).",
+      "conceptTags": [
+        "arrays",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "0",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The finds missing zero case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: missingNumber([3,0,1]) produces 2. The result must follow this precise rule: A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_a347d51f6766512694db11e6",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of missingNumber([0,1]).",
+      "conceptTags": [
+        "arrays",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "2",
+        "choices": [
+          "3",
+          "2",
+          "1",
+          "\"2\""
+        ],
+        "explanation": "The finds missing n case returns 2. Follow the implementation with these arguments, preserving types and collection order. Example: missingNumber([3,0,1]) produces 2. The result must follow this precise rule: A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_4583d0bca7982f084bdaeb18",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"*\"` to `\"+\"`. For arguments `[[3,0,1]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "-0.5",
+        "choices": [
+          "2",
+          "0.5",
+          "-1.5",
+          "-0.5"
+        ],
+        "explanation": "The edited code returns -0.5, while the contract requires 2. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    }
+  ]
+}

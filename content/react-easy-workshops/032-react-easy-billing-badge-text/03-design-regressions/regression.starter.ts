@@ -1,0 +1,9 @@
+export function billingBadgeText(count: number): string {
+  if (count <= 0) return "";
+  if (count > 9) return "9+";
+  return String(count);
+}
+
+export function regressionCases(): { args: unknown[]; expected: unknown }[] {
+  return [];
+}

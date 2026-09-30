@@ -1,0 +1,123 @@
+{
+  "id": "sf_54b160e026477e2069b21835",
+  "title": "Remove Field At: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace removeFieldAt without running it and distinguish the contract from an implementation.\n\n**The contract.** A React dynamic form removes one field by index. Write a helper that returns a new array without the item at that index. If the index is out of range, return a copy of the original array."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function removeFieldAt(fields, indexToRemove) {\n    return fields.filter((_, index) => index !== indexToRemove);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"a\",\"b\",\"c\"],1]` to the function's parameters. The required result is `[\"a\",\"c\"]`.\n\nExample: removeFieldAt([\"a\",\"b\",\"c\"], 1) produces [\"a\",\"c\"]. The result must follow this precise rule: A React dynamic form removes one field by index. Write a helper that returns a new array without the item at that index. If the index is out of range, return a copy of the original array. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “handles first item”: input [[\"a\",\"b\"],0] produces [\"b\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React dynamic form removes one field by index. Write a helper that returns a new array without the item at that index. If the index is out of range, return a copy of the original array. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the handles first item case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles first item”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"!==\"` with `\"===\"`. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Remove Field At in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_66928a774f450a73da5c67bf",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of removeFieldAt([\"a\",\"b\",\"c\"], 1).",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\",\"c\"]",
+        "choices": [
+          "[\"a\",\"c\"]",
+          "[\"c\"]",
+          "[\"c\",\"a\"]",
+          "[\"a\",\"c\",\"a\"]"
+        ],
+        "explanation": "The removes the requested index case returns [\"a\",\"c\"]. Follow the implementation with these arguments, preserving types and collection order. Example: removeFieldAt([\"a\",\"b\",\"c\"], 1) produces [\"a\",\"c\"]. The result must follow this precise rule: A React dynamic form removes one field by index. Write a helper that returns a new array without the item at that index. If the index is out of range, return a copy of the original array. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_0f97a6950998de1b6e4d1b06",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of removeFieldAt([\"a\",\"b\"], 0).",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"b\"]",
+        "choices": [
+          "[]",
+          "[\"b\",\"b\"]",
+          "[\"b\"]",
+          "null"
+        ],
+        "explanation": "The handles first item case returns [\"b\"]. Follow the implementation with these arguments, preserving types and collection order. Example: removeFieldAt([\"a\",\"b\",\"c\"], 1) produces [\"a\",\"c\"]. The result must follow this precise rule: A React dynamic form removes one field by index. Write a helper that returns a new array without the item at that index. If the index is out of range, return a copy of the original array. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_c60da8955e51f06ee68aef07",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of removeFieldAt([\"a\"], 5).",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\"]",
+        "choices": [
+          "[]",
+          "[\"a\",\"a\"]",
+          "null",
+          "[\"a\"]"
+        ],
+        "explanation": "The out of range keeps values case returns [\"a\"]. Follow the implementation with these arguments, preserving types and collection order. Example: removeFieldAt([\"a\",\"b\",\"c\"], 1) produces [\"a\",\"c\"]. The result must follow this precise rule: A React dynamic form removes one field by index. Write a helper that returns a new array without the item at that index. If the index is out of range, return a copy of the original array. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_eeb66fd0ea1b79b7837c5f85",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"!==\"` to `\"===\"`. For arguments `[[\"a\",\"b\",\"c\"],1]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"b\"]",
+        "choices": [
+          "[\"a\",\"c\"]",
+          "[]",
+          "[\"b\"]",
+          "[\"b\",\"b\"]"
+        ],
+        "explanation": "The edited code returns [\"b\"], while the contract requires [\"a\",\"c\"]. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    }
+  ]
+}

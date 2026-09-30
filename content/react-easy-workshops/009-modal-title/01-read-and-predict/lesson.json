@@ -1,0 +1,123 @@
+{
+  "id": "sf_c732a58b9de6bfc1fa98a434",
+  "title": "Modal Title: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace modalTitle without running it and distinguish the contract from an implementation.\n\n**The contract.** A React modal can create or edit an item. Write a helper that returns \"Create item\" when mode is \"create\" and \"Edit item\" when mode is \"edit\"."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function modalTitle(mode) {\n    return mode === \"create\" ? \"Create item\" : \"Edit item\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"create\"]` to the function's parameters. The required result is `\"Create item\"`.\n\nExample: modalTitle(\"create\") produces \"Create item\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “labels edit mode”: input [\"edit\"] produces \"Edit item\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “labels edit mode”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"mode === \\\"create\\\" ? \\\"Create item\\\" : \\\"Edit item\\\"\"` with `\"mode === \\\"create\\\" ? \\\"Edit item\\\" : \\\"Create item\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Modal Title in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_ca30dbfea764a7ff7f637fb8",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of modalTitle(\"create\").",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Create item\"",
+        "choices": [
+          "\"Create item\"",
+          "\"CREATE ITEM\"",
+          "\"create item\"",
+          "\"Create item \""
+        ],
+        "explanation": "The labels create mode case returns \"Create item\". Follow the implementation with these arguments, preserving types and collection order. Example: modalTitle(\"create\") produces \"Create item\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_6fbf9fac84491c5e5f6174bc",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of modalTitle(\"edit\").",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Edit item\"",
+        "choices": [
+          "\"Edit item\"",
+          "\"EDIT ITEM\"",
+          "\"edit item\"",
+          "\"Edit item \""
+        ],
+        "explanation": "The labels edit mode case returns \"Edit item\". Follow the implementation with these arguments, preserving types and collection order. Example: modalTitle(\"create\") produces \"Create item\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_f30bb979cda3155b6a060e4f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of modalTitle(\"create\").",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Create item\"",
+        "choices": [
+          "\"CREATE ITEM\"",
+          "\"create item\"",
+          "\"Create item \"",
+          "\"Create item\""
+        ],
+        "explanation": "The returns exact text case returns \"Create item\". Follow the implementation with these arguments, preserving types and collection order. Example: modalTitle(\"create\") produces \"Create item\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_1f7d9320666dbae10ba23e87",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"mode === \\\"create\\\" ? \\\"Create item\\\" : \\\"Edit item\\\"\"` to `\"mode === \\\"create\\\" ? \\\"Edit item\\\" : \\\"Create item\\\"\"`. For arguments `[\"create\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Edit item\"",
+        "choices": [
+          "\"Create item\"",
+          "\"EDIT ITEM\"",
+          "\"Edit item\"",
+          "\"edit item\""
+        ],
+        "explanation": "The edited code returns \"Edit item\", while the contract requires \"Create item\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

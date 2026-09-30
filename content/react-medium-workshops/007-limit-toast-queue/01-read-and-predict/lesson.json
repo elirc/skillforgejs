@@ -1,0 +1,123 @@
+{
+  "id": "sf_7104664ab2b62e413fdb12be",
+  "title": "Limit Toast Queue: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace limitToastQueue without running it and distinguish the contract from an implementation.\n\n**The contract.** A React toast system should keep only the newest notifications on screen. Write a helper that appends the next toast and returns only the last maxToasts items."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function limitToastQueue(toasts, nextToast, maxToasts) {\n    return [...toasts, nextToast].slice(-maxToasts);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"id\":\"1\",\"message\":\"One\"}],{\"id\":\"2\",\"message\":\"Two\"},3]` to the function's parameters. The required result is `[{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]`.\n\nExample: limitToastQueue([{\"id\":\"1\",\"message\":\"One\"}], {\"id\":\"2\",\"message\":\"Two\"}, 3) produces [{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]. The result must follow this precise rule: A React toast system should keep only the newest notifications on screen. Write a helper that appends the next toast and returns only the last maxToasts items. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “drops oldest over the limit”: input [[{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}],{\"id\":\"3\",\"message\":\"Three\"},2] produces [{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"3\",\"message\":\"Three\"}]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React toast system should keep only the newest notifications on screen. Write a helper that appends the next toast and returns only the last maxToasts items. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the drops oldest over the limit case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses slice. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “drops oldest over the limit”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"[...toasts, nextToast]\"` with `\"[nextToast, ...toasts]\"`. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Limit Toast Queue in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_2191f3fc5b3eb7062e39db77",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of limitToastQueue([{\"id\":\"1\",\"message\":\"One\"}], {\"id\":\"2\",\"message\":\"Two\"}, 3).",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]",
+        "choices": [
+          "[{\"id\":\"2\",\"message\":\"Two\"}]",
+          "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"1\",\"message\":\"One\"}]",
+          "[{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]",
+          "[{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"1\",\"message\":\"One\"}]"
+        ],
+        "explanation": "The appends when under the limit case returns [{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]. Follow the implementation with these arguments, preserving types and collection order. Example: limitToastQueue([{\"id\":\"1\",\"message\":\"One\"}], {\"id\":\"2\",\"message\":\"Two\"}, 3) produces [{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]. The result must follow this precise rule: A React toast system should keep only the newest notifications on screen. Write a helper that appends the next toast and returns only the last maxToasts items. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_fb9d753cdb47b5308af91206",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of limitToastQueue([{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}], {\"id\":\"3\",\"message\":\"Three\"}, 2).",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"3\",\"message\":\"Three\"}]",
+        "choices": [
+          "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"3\",\"message\":\"Three\"}]",
+          "[{\"id\":\"3\",\"message\":\"Three\"}]",
+          "[{\"id\":\"3\",\"message\":\"Three\"},{\"id\":\"2\",\"message\":\"Two\"}]",
+          "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"3\",\"message\":\"Three\"},{\"id\":\"2\",\"message\":\"Two\"}]"
+        ],
+        "explanation": "The drops oldest over the limit case returns [{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"3\",\"message\":\"Three\"}]. Follow the implementation with these arguments, preserving types and collection order. Example: limitToastQueue([{\"id\":\"1\",\"message\":\"One\"}], {\"id\":\"2\",\"message\":\"Two\"}, 3) produces [{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]. The result must follow this precise rule: A React toast system should keep only the newest notifications on screen. Write a helper that appends the next toast and returns only the last maxToasts items. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_d59e8e1c28acdb458ebfe143",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of limitToastQueue([{\"id\":\"1\",\"message\":\"One\"}], {\"id\":\"2\",\"message\":\"Two\"}, 1).",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"2\",\"message\":\"Two\"}]",
+        "choices": [
+          "[]",
+          "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"2\",\"message\":\"Two\"}]",
+          "[{\"id\":\"2\",\"message\":\"Two\"}]",
+          "null"
+        ],
+        "explanation": "The supports a limit of one case returns [{\"id\":\"2\",\"message\":\"Two\"}]. Follow the implementation with these arguments, preserving types and collection order. Example: limitToastQueue([{\"id\":\"1\",\"message\":\"One\"}], {\"id\":\"2\",\"message\":\"Two\"}, 3) produces [{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]. The result must follow this precise rule: A React toast system should keep only the newest notifications on screen. Write a helper that appends the next toast and returns only the last maxToasts items. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_aa1baebf0e75b891a041204c",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"[...toasts, nextToast]\"` to `\"[nextToast, ...toasts]\"`. For arguments `[[{\"id\":\"1\",\"message\":\"One\"}],{\"id\":\"2\",\"message\":\"Two\"},3]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"1\",\"message\":\"One\"}]",
+        "choices": [
+          "[{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]",
+          "[{\"id\":\"1\",\"message\":\"One\"}]",
+          "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]",
+          "[{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"1\",\"message\":\"One\"}]"
+        ],
+        "explanation": "The edited code returns [{\"id\":\"2\",\"message\":\"Two\"},{\"id\":\"1\",\"message\":\"One\"}], while the contract requires [{\"id\":\"1\",\"message\":\"One\"},{\"id\":\"2\",\"message\":\"Two\"}]. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    }
+  ]
+}

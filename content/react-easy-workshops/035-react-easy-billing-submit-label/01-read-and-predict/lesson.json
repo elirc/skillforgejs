@@ -1,0 +1,119 @@
+{
+  "id": "sf_f009c29eaf16006386a34145",
+  "title": "Billing Submit Label: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace billingSubmitLabel without running it and distinguish the contract from an implementation.\n\n**The contract.** A React billing form changes its submit button text while saving. Write a helper that returns \"Saving...\" when saving is true and \"Save\" otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function billingSubmitLabel(saving) {\n    return saving ? \"Saving...\" : \"Save\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[true]` to the function's parameters. The required result is `\"Saving...\"`.\n\nExample: billingSubmitLabel(true) produces \"Saving...\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “shows default text”: input [false] produces \"Save\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “shows default text”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"saving ? \\\"Saving...\\\" : \\\"Save\\\"\"` with `\"saving ? \\\"Save\\\" : \\\"Saving...\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Billing Submit Label in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_f6eb92306c7ea8ba5286c4a1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of billingSubmitLabel(true).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Saving...\"",
+        "choices": [
+          "\"SAVING...\"",
+          "\"Saving...\"",
+          "\"saving...\"",
+          "\"Saving... \""
+        ],
+        "explanation": "The shows saving text case returns \"Saving...\". Follow the implementation with these arguments, preserving types and collection order. Example: billingSubmitLabel(true) produces \"Saving...\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_6d6a37b983a5c3154dd3ffb9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of billingSubmitLabel(false).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Save\"",
+        "choices": [
+          "\"SAVE\"",
+          "\"Save\"",
+          "\"save\"",
+          "\"Save \""
+        ],
+        "explanation": "The shows default text case returns \"Save\". Follow the implementation with these arguments, preserving types and collection order. Example: billingSubmitLabel(true) produces \"Saving...\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_be4775a07ec3946eb3d18866",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of billingSubmitLabel(true).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Saving...\"",
+        "choices": [
+          "\"SAVING...\"",
+          "\"saving...\"",
+          "\"Saving... \"",
+          "\"Saving...\""
+        ],
+        "explanation": "The returns exact copy case returns \"Saving...\". Follow the implementation with these arguments, preserving types and collection order. Example: billingSubmitLabel(true) produces \"Saving...\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_06323d47a31cf263d12972e3",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"saving ? \\\"Saving...\\\" : \\\"Save\\\"\"` to `\"saving ? \\\"Save\\\" : \\\"Saving...\\\"\"`. For arguments `[true]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "forms",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Save\"",
+        "choices": [
+          "\"Save\"",
+          "\"Saving...\"",
+          "\"SAVE\"",
+          "\"save\""
+        ],
+        "explanation": "The edited code returns \"Save\", while the contract requires \"Saving...\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

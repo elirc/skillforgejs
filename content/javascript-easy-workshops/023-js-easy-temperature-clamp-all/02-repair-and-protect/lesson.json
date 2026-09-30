@@ -1,0 +1,99 @@
+{
+  "id": "sf_4e55615ddcafd15c13e60089",
+  "title": "Temperature Clamp All: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_b3f1653847d1bc5a5060e0c9"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A temperature chart must keep every reading inside a visible range. Write a function that returns a new array where values below min become min and values above max become max."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function temperatureClampAll(values, min, max) {\n    return values.map((value) => Math.max(Math.max(value, min), max));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[-15,5,30],-10,25]`, the implementation returns `[25,25,30]`. The contract requires `[-10,5,25]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound.\n\nTempting mistake: A check for only one boundary leaves the other side invalid. Include exact boundaries in the examples.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “keeps values inside the range”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair temperatureClampAll to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_8058672711b8b04f282ac06a",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[-15,5,30],-10,25]; expected: [-10,5,25]",
+        "choices": [
+          "args: [[-15,5,30],-10,25]; expected: [25,25,30]",
+          "args: [[],-10,25]; expected: []",
+          "args: [[-15,5,30],-10,25]; expected: [-10,5,25]",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [25,25,30], so expecting [-10,5,25] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_7630a460ba52c5e22b21947c",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in temperatureClampAll?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"min\" to \"max\" changes the required method selection",
+        "choices": [
+          "The change from \"min\" to \"max\" changes the required method selection",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    },
+    {
+      "id": "sf_f92db8862778ac16581fd0dd",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair temperatureClampAll to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.",
+        "Use args [[-15,5,30],-10,25] with expected [-10,5,25] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"min\" in place of \"max\". The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.\n\nThe fixture [[-15,5,30],-10,25] must produce [-10,5,25]; the original returned [25,25,30]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

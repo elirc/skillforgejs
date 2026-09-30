@@ -1,0 +1,123 @@
+{
+  "id": "sf_ac44976c9f24c6bd228d88c1",
+  "title": "Append Field: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace appendField without running it and distinguish the contract from an implementation.\n\n**The contract.** A React dynamic form adds another field without mutating state. Write a helper that returns a new array with the new value appended to the existing fields."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function appendField(fields, value) {\n    return [...fields, value];\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"a\"],\"b\"]` to the function's parameters. The required result is `[\"a\",\"b\"]`.\n\nExample: appendField([\"a\"], \"b\") produces [\"a\",\"b\"]. Copy the old sequence and place the new value after its last element. The old sequence must remain a usable previous state.\n\nCompare “works with empty arrays”: input [[],\"first\"] produces [\"first\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Copy the old sequence and place the new value after its last element. The old sequence must remain a usable previous state.\n\nTempting mistake: push mutates the old array and returns a length, so returning fields.push(value) violates both parts of the contract.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. Copying n references costs O(n) time and O(n) additional space.\n\nRegression check: preserve the contract illustrated by “works with empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"[...fields, value]\"` with `\"[value, ...fields]\"`. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Append Field in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_5fc79ebd8cea3a129ad48eef",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of appendField([\"a\"], \"b\").",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\",\"b\"]",
+        "choices": [
+          "[\"a\",\"b\"]",
+          "[\"b\"]",
+          "[\"b\",\"a\"]",
+          "[\"a\",\"b\",\"a\"]"
+        ],
+        "explanation": "The appends a field value case returns [\"a\",\"b\"]. Follow the implementation with these arguments, preserving types and collection order. Example: appendField([\"a\"], \"b\") produces [\"a\",\"b\"]. Copy the old sequence and place the new value after its last element. The old sequence must remain a usable previous state."
+      }
+    },
+    {
+      "id": "sf_82138542c1c42102d25ae50e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of appendField([], \"first\").",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"first\"]",
+        "choices": [
+          "[]",
+          "[\"first\"]",
+          "[\"first\",\"first\"]",
+          "null"
+        ],
+        "explanation": "The works with empty arrays case returns [\"first\"]. Follow the implementation with these arguments, preserving types and collection order. Example: appendField([\"a\"], \"b\") produces [\"a\",\"b\"]. Copy the old sequence and place the new value after its last element. The old sequence must remain a usable previous state."
+      }
+    },
+    {
+      "id": "sf_391b4d27b5c1d049aa90eb34",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of appendField([\"a\"], \"\").",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\",\"\"]",
+        "choices": [
+          "[\"a\",\"\"]",
+          "[\"\"]",
+          "[\"\",\"a\"]",
+          "[\"a\",\"\",\"a\"]"
+        ],
+        "explanation": "The keeps empty strings as values case returns [\"a\",\"\"]. Follow the implementation with these arguments, preserving types and collection order. Example: appendField([\"a\"], \"b\") produces [\"a\",\"b\"]. Copy the old sequence and place the new value after its last element. The old sequence must remain a usable previous state."
+      }
+    },
+    {
+      "id": "sf_aa8570421c2442d577e087ba",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"[...fields, value]\"` to `\"[value, ...fields]\"`. For arguments `[[\"a\"],\"b\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "state",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"b\",\"a\"]",
+        "choices": [
+          "[\"a\",\"b\"]",
+          "[\"a\"]",
+          "[\"b\",\"a\",\"b\"]",
+          "[\"b\",\"a\"]"
+        ],
+        "explanation": "The edited code returns [\"b\",\"a\"], while the contract requires [\"a\",\"b\"]. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    }
+  ]
+}

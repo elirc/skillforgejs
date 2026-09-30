@@ -1,0 +1,123 @@
+{
+  "id": "sf_b20f2e9f5bc0f7c608067f21",
+  "title": "Cart Badge Text: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace cartBadgeText without running it and distinguish the contract from an implementation.\n\n**The contract.** A React header renders a shopping cart badge. Write a helper that returns an empty string for 0 items, the count as a string for 1 through 99 items, and \"99+\" for anything above 99."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function cartBadgeText(count) {\n    if (count <= 0)\n        return \"\";\n    if (count > 99)\n        return \"99+\";\n    return String(count);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[0]` to the function's parameters. The required result is `\"\"`.\n\nExample: cartBadgeText(0) produces \"\". The result must follow this precise rule: A React header renders a shopping cart badge. Write a helper that returns an empty string for 0 items, the count as a string for 1 through 99 items, and \"99+\" for anything above 99. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “shows normal counts”: input [12] produces \"12\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React header renders a shopping cart badge. Write a helper that returns an empty string for 0 items, the count as a string for 1 through 99 items, and \"99+\" for anything above 99. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the shows normal counts case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “shows normal counts”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"<=\"` with `\"<\"`. An inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Cart Badge Text in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_b0f647c9f20bb657ffb566ec",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of cartBadgeText(0).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"\"",
+          "\"12\""
+        ],
+        "explanation": "The hides zero counts case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: cartBadgeText(0) produces \"\". The result must follow this precise rule: A React header renders a shopping cart badge. Write a helper that returns an empty string for 0 items, the count as a string for 1 through 99 items, and \"99+\" for anything above 99. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_e233a983850a0fc44d2a628b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of cartBadgeText(12).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"12\"",
+        "choices": [
+          "\"12 \"",
+          "null",
+          "\"\"",
+          "\"12\""
+        ],
+        "explanation": "The shows normal counts case returns \"12\". Follow the implementation with these arguments, preserving types and collection order. Example: cartBadgeText(0) produces \"\". The result must follow this precise rule: A React header renders a shopping cart badge. Write a helper that returns an empty string for 0 items, the count as a string for 1 through 99 items, and \"99+\" for anything above 99. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_c2ad257ca157bec24d328c6a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of cartBadgeText(120).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"99+\"",
+        "choices": [
+          "\"99+ \"",
+          "null",
+          "\"99+\"",
+          "\"\""
+        ],
+        "explanation": "The caps large counts case returns \"99+\". Follow the implementation with these arguments, preserving types and collection order. Example: cartBadgeText(0) produces \"\". The result must follow this precise rule: A React header renders a shopping cart badge. Write a helper that returns an empty string for 0 items, the count as a string for 1 through 99 items, and \"99+\" for anything above 99. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_fd376a571e985936602fed84",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"<=\"` to `\"<\"`. For arguments `[0]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"0\"",
+        "choices": [
+          "\"\"",
+          "\"0 \"",
+          "\"0\"",
+          "null"
+        ],
+        "explanation": "The edited code returns \"0\", while the contract requires \"\". An inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential."
+      }
+    }
+  ]
+}

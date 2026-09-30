@@ -1,0 +1,1515 @@
+{
+  "slug": "foundations-application-security",
+  "title": "Application Security at Explicit Boundaries",
+  "description": "Separate validation, identity, authorization, field authority, interpreter safety, and security testing using concrete backend workflows.",
+  "language": "javascript",
+  "difficulty": "INTERMEDIATE",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "security",
+    "validation",
+    "authentication",
+    "authorization",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Distinguish input shape, verified identity, and resource permission.",
+    "Prevent unintended field updates and separate data from interpreter syntax.",
+    "Test denied behavior, session lifecycle, and least-privilege failure paths."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 107,
+  "modules": [
+    {
+      "id": "sf_6834d291a880daffb715589b",
+      "title": "Input, identity, and authority",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_6628ee6e4ecffdac992d0d55",
+          "title": "Identify what each boundary establishes",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A trust boundary separates data or decisions controlled by different principals. A browser request, uploaded file, webhook, and database row can each cross a boundary with different assumptions. The useful question is not whether data is “trusted” in the abstract, but which specific property has been established and by whom.\n\nFor a profile update, TLS can protect transport between endpoints, authentication can establish an account identity, validation can establish the shape of a display name, and authorization can establish permission to change a particular profile. None of those facts implies the others. A signed-in user can submit malformed data, and a perfectly shaped request can target someone else’s profile.\n\nDraw a small data-flow map before implementing a sensitive operation. Mark who controls the input, which component interprets it, what privilege that component has, and where policy is enforced. For example, a request body containing tenantId is a claim from the caller; it must not replace a tenant identity derived from verified session context. A database can contain user-supplied text, so reading it later does not make it safe to insert into an HTML execution context.\n\nKeep the map concrete enough to guide tests. A boundary labeled “security happens here” hides responsibilities; “authenticated actor created from a verified session” names a testable guarantee. Also identify the assets at stake: private records, money, privileged actions, or resource capacity. That focus helps prioritize controls according to the actual application rather than assembling disconnected checks with no clear relationship to a threat."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "untrusted request body -> parse -> shape validation\nverified session -> actor identity\nactor + target resource + action -> authorization decision\nvalidated editable fields -> business operation -> persistence\nstored user text -> context-appropriate safe rendering"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Authenticated data is not automatically authorized, well-formed, or safe for every interpreter that later receives it."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Map a document-download endpoint. Identify who controls the document ID, how the actor is established, where ownership is checked, and why the filename remains untrusted text even when it comes from storage."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d494c4d62b87e4c30aff1704",
+              "type": "MCQ",
+              "prompt": "A request uses TLS and a valid session. What still needs checking?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "trust-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Nothing; transport encryption proves business permission",
+                  "Only the spelling of the URL",
+                  "Input shape and permission for the requested resource/action",
+                  "Whether the browser button was visible"
+                ],
+                "answer": "Input shape and permission for the requested resource/action",
+                "explanation": "Transport protection and identity do not establish the remaining validation and authorization guarantees."
+              }
+            },
+            {
+              "id": "sf_bde3f38de570a7a62d9dc793",
+              "type": "MCQ",
+              "prompt": "Why is a submitted tenantId not authoritative by itself?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "trust-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "It is controlled by the caller and must be checked against verified context",
+                  "Tenant identifiers cannot be strings",
+                  "JSON fields are always encrypted",
+                  "A database never stores tenants"
+                ],
+                "answer": "It is controlled by the caller and must be checked against verified context",
+                "explanation": "A caller claim cannot define its own authority without an independent verified relationship."
+              }
+            },
+            {
+              "id": "sf_ec3af68fe89b62381832954a",
+              "type": "MCQ",
+              "prompt": "Why can stored text remain unsafe for HTML insertion?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "trust-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Databases automatically execute every string",
+                  "All stored text is malicious",
+                  "Authentication removes special characters",
+                  "Storage does not change the interpreter meaning of user-controlled text"
+                ],
+                "answer": "Storage does not change the interpreter meaning of user-controlled text",
+                "explanation": "Persisting a value does not establish that it is safe in a later output context."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_20285c441d71f5520c919d9c",
+          "title": "Validate a narrow input contract",
+          "order": 2,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Validation checks whether input belongs to the domain an operation accepts. A useful contract includes the container shape, allowed fields, value types, ranges, and relationships between fields. Start with an allowlist of accepted forms rather than a growing list of strings that looked suspicious in past incidents.\n\nFor a reservation command, sku might be an uppercase ASCII identifier of limited length, while quantity must be an integer from 1 through 20. The string \"2\" and number 2 are distinct inputs. If the product wants normalization, define it explicitly and perform it before the validation whose meaning depends on that normalized form. Avoid silently applying different normalization rules in the browser, server, and database.\n\nValidate on the server even when the interface already prevents invalid typing. A client can call the endpoint directly, and older clients may use different rules. Early limits on body size and collection length protect parsing and processing capacity; field validation cannot help if an enormous body has already exhausted the process. The [OWASP input validation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) distinguishes syntactic and semantic checks and favors explicit accepted input rules.\n\nDo not confuse validation with output encoding or authorization. A valid name containing an apostrophe should remain legitimate text and be safely passed through a parameterized database API. A valid SKU still requires permission and inventory checks. The lab implements one intentionally narrow schema using supplied JSON values, excluding transport parsing, request sizes, Unicode normalization, and general-purpose schema features so each accepted and rejected boundary is visible."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "{sku:\"PEN\", quantity:2} -> accepted shape\n{sku:\"PEN\", quantity:\"2\"} -> rejected type\n{sku:\"PEN\", quantity:21} -> rejected range\n{sku:\"PEN\", quantity:2, role:\"admin\"} -> rejected extra field\nAccepted shape still requires business policy and authorization."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Client validation is a usability feature; server validation remains necessary because clients do not control the security boundary."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design a booking command with start and end dates. Separate type checks from the rule that end follows start. Specify normalization, unknown-field behavior, and one request-size limit outside the field validator."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve(input) for a JSON value representing a reservation. Accept only a non-null, non-array object with exactly own keys sku and quantity, sku matching ASCII uppercase letters/digits with length 1..8, and quantity an integer 1..20. Return {ok:true,value:{sku,quantity}} when accepted, otherwise {ok:false}. Perform no coercion or normalization. This small schema validator is not a general validation library, request-size guard, or authorization check."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b50943742c8528bd4ad41f93",
+              "type": "MCQ",
+              "prompt": "Why reject quantity:\"2\" in this lab?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "validation-and-normalization"
+              ],
+              "payload": {
+                "choices": [
+                  "The contract accepts integer numbers without coercion",
+                  "JSON strings are universally forbidden",
+                  "The character 2 is a secret",
+                  "Every numeric-looking string is executable code"
+                ],
+                "answer": "The contract accepts integer numbers without coercion",
+                "explanation": "Strict type semantics make accepted input predictable and avoid implicit conversions not promised by the contract."
+              }
+            },
+            {
+              "id": "sf_2bdf50fbe2a99f16a57dcf4f",
+              "type": "MCQ",
+              "prompt": "What does an accepted SKU prove?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "validation-and-normalization"
+              ],
+              "payload": {
+                "choices": [
+                  "Only that it satisfies the specified SKU shape rule",
+                  "That the caller may reserve it",
+                  "That enough stock exists",
+                  "That the value is safe in all output contexts"
+                ],
+                "answer": "Only that it satisfies the specified SKU shape rule",
+                "explanation": "Schema acceptance establishes the stated input property, leaving policy, inventory, and interpreter boundaries separate."
+              }
+            },
+            {
+              "id": "sf_a37ed781beedc565c24e69aa",
+              "type": "MCQ",
+              "prompt": "Where should oversized body protection occur?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "validation-and-normalization"
+              ],
+              "payload": {
+                "choices": [
+                  "Before or during bounded parsing, as well as later field checks",
+                  "Only after all nested data has been processed",
+                  "Only in the browser’s text box",
+                  "Only after the database commits"
+                ],
+                "answer": "Before or during bounded parsing, as well as later field checks",
+                "explanation": "Resource limits must protect the work of accepting and parsing input, not merely the eventual business command."
+              }
+            },
+            {
+              "id": "sf_789cfebf45d502246ed51746",
+              "type": "CODE",
+              "prompt": "Implement solve(input) for a JSON value representing a reservation. Accept only a non-null, non-array object with exactly own keys sku and quantity, sku matching ASCII uppercase letters/digits with length 1..8, and quantity an integer 1..20. Return {ok:true,value:{sku,quantity}} when accepted, otherwise {ok:false}. Perform no coercion or normalization. This small schema validator is not a general validation library, request-size guard, or authorization check.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "validation-and-normalization"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve(input) { if(input===null||typeof input!==\"object\"||Array.isArray(input))return {ok:false}; const keys=Object.keys(input); if(keys.length!==2||!Object.prototype.hasOwnProperty.call(input,\"sku\")||!Object.prototype.hasOwnProperty.call(input,\"quantity\"))return {ok:false}; if(typeof input.sku!==\"string\"||input.sku.length<1||input.sku.length>8||/[^A-Z0-9]/.test(input.sku)||!Number.isInteger(input.quantity)||input.quantity<1||input.quantity>20)return {ok:false}; return {ok:true,value:{sku:input.sku,quantity:input.quantity}}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "valid",
+                    "args": [
+                      {
+                        "sku": "PEN2",
+                        "quantity": 2
+                      }
+                    ],
+                    "expected": {
+                      "ok": true,
+                      "value": {
+                        "sku": "PEN2",
+                        "quantity": 2
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "string quantity",
+                    "args": [
+                      {
+                        "sku": "PEN",
+                        "quantity": "2"
+                      }
+                    ],
+                    "expected": {
+                      "ok": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "extra authority field",
+                    "args": [
+                      {
+                        "sku": "PEN",
+                        "quantity": 2,
+                        "role": "admin"
+                      }
+                    ],
+                    "expected": {
+                      "ok": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "lower bound",
+                    "args": [
+                      {
+                        "sku": "A",
+                        "quantity": 1
+                      }
+                    ],
+                    "expected": {
+                      "ok": true,
+                      "value": {
+                        "sku": "A",
+                        "quantity": 1
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "upper bound",
+                    "args": [
+                      {
+                        "sku": "ABCDEFG8",
+                        "quantity": 20
+                      }
+                    ],
+                    "expected": {
+                      "ok": true,
+                      "value": {
+                        "sku": "ABCDEFG8",
+                        "quantity": 20
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "too many",
+                    "args": [
+                      {
+                        "sku": "PEN",
+                        "quantity": 21
+                      }
+                    ],
+                    "expected": {
+                      "ok": false
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "null",
+                    "args": [
+                      null
+                    ],
+                    "expected": {
+                      "ok": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "lowercase",
+                    "args": [
+                      {
+                        "sku": "pen",
+                        "quantity": 2
+                      }
+                    ],
+                    "expected": {
+                      "ok": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "terminal newline",
+                    "args": [
+                      {
+                        "sku": "PEN\n",
+                        "quantity": 2
+                      }
+                    ],
+                    "expected": {
+                      "ok": false
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "array",
+                    "args": [
+                      []
+                    ],
+                    "expected": {
+                      "ok": false
+                    },
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Check the container before reading its fields.",
+                  "Reject extra keys and numeric strings rather than silently coercing them."
+                ],
+                "walkthrough": "Establish object shape, exact keys, SKU syntax, and quantity range in that order. Build a fresh accepted value from named fields. The shape check makes field projection explicit; separate authorization must still decide whether this caller may reserve this SKU.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_0f5a02d29e51e0f1b144bf6d",
+          "title": "Treat sessions as a lifecycle",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Authentication establishes an identity using a supported credential flow. A session carries that authenticated relationship across subsequent requests. Designing the login form is therefore only one part of authentication: creation, renewal, expiration, logout, revocation, and privilege changes all affect whether later requests should still be treated as the same actor.\n\nImagine an account signs in from a shared computer and later logs out. Removing a name from the page is not sufficient if the previous session remains usable. The server-side session mechanism or token lifecycle must invalidate or otherwise limit continued authority according to the application’s design. Likewise, a password reset or role change may require reviewing existing sessions rather than assuming every previously issued credential remains appropriate forever.\n\nUse established platform or framework mechanisms for password handling, session generation, and verification. This course does not implement cryptography or manufacture authentication tokens. A small string comparison demo would hide the properties that make a real credential system secure, including entropy, storage, expiration, and verification behavior. The [OWASP session management guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) describes session lifecycle controls, including renewing session identifiers after authentication or privilege changes.\n\nKeep authentication and authorization distinct. A valid session identifies the actor; it does not grant every action. Also treat credential material as secret: avoid logging session cookies, bearer tokens, or password values during debugging. Tests should cover expired and revoked sessions, missing credentials, and a valid identity with insufficient permission. Those cases establish a more useful boundary than only testing successful login."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "credentials verified -> authenticated session established\nrequest with valid session -> actor identity\nactor + resource + action -> separate permission decision\nlogout/revocation -> prior authority no longer accepted per session design\nUI hiding the account name is not the revocation mechanism."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A successful login does not authorize all resources, and clearing visible UI state does not by itself revoke a session."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a session through login, privilege elevation, logout, and a later replay attempt. Identify where identity, session validity, and resource permission are checked, without inventing a custom token format."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1896f3cd993bde97b539af29",
+              "type": "MCQ",
+              "prompt": "What does a valid session primarily establish?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "authentication-and-session-lifecycle"
+              ],
+              "payload": {
+                "choices": [
+                  "Permission to edit every record",
+                  "That all request fields are valid",
+                  "The authenticated actor under the session’s validity rules",
+                  "That no credential can ever be revoked"
+                ],
+                "answer": "The authenticated actor under the session’s validity rules",
+                "explanation": "Identity and current session validity are inputs to authorization, not universal access grants."
+              }
+            },
+            {
+              "id": "sf_43f77eeec04dd715754ccebe",
+              "type": "MCQ",
+              "prompt": "Why test a replay after logout?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "authentication-and-session-lifecycle"
+              ],
+              "payload": {
+                "choices": [
+                  "To verify the previous session no longer retains unintended authority",
+                  "To prove the login page has the right color",
+                  "To force the browser to clear all unrelated cookies",
+                  "To ensure passwords are printed in logs"
+                ],
+                "answer": "To verify the previous session no longer retains unintended authority",
+                "explanation": "Logout behavior concerns continued credential acceptance, so replay tests the actual authority boundary."
+              }
+            },
+            {
+              "id": "sf_a750b6e10e82317dd1e12375",
+              "type": "MCQ",
+              "prompt": "Why avoid a custom token-generation exercise here?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "authentication-and-session-lifecycle"
+              ],
+              "payload": {
+                "choices": [
+                  "Strings cannot carry credentials",
+                  "Authentication is unnecessary for APIs",
+                  "Session expiration never matters",
+                  "A toy string scheme would omit essential real authentication guarantees"
+                ],
+                "answer": "A toy string scheme would omit essential real authentication guarantees",
+                "explanation": "Secure credential mechanisms require established generation, verification, storage, and lifecycle properties beyond a simple helper."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_f020ab80ed7055eb6793b91c",
+          "title": "Authorize the actor, action, and resource",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Authorization decides whether a particular actor may perform a particular action on a particular resource in the current context. Checking only that a user is signed in leaves the resource relationship unanswered. A user who may read their own invoice does not thereby gain permission to read every invoice whose identifier they can guess.\n\nBuild a policy from explicit dimensions. In a tenant application, the actor and resource may need to belong to the same tenant. A member may edit only their own profile, while an administrator may edit profiles within that tenant. The administrator role should not silently bypass tenant isolation unless the product intentionally defines a separate cross-tenant authority. Unknown roles and actions should default to denial.\n\nEnforce the policy on the server for every relevant request. Hiding an edit button helps users understand available actions, but a caller can submit the request directly. Resource checks also apply to list, export, search, and batch endpoints; protecting a detail route while exposing the same records through an export leaves the boundary incomplete. [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) recommends default denial and checking permissions on every request.\n\nThe lab assumes actor attributes have already been verified and resources loaded from the correct source. It models only a small policy decision. Production code must ensure callers cannot supply their own trusted role, and it must coordinate authorization with state changes where ownership or policy can change concurrently. Test near misses: same tenant but wrong owner, correct owner in another tenant, unsupported action, missing actor, and administrator in the wrong tenant."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "actor: member u7, tenant north\nresource: owner u7, tenant north -> edit allowed\nresource: owner u8, tenant north -> edit denied\nactor: admin, tenant south; resource tenant north -> denied\nunknown action=\"promote\" -> denied"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Authentication answers who the actor is; authorization must still relate that actor to this action and this resource."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Extend a file-sharing policy with read-only collaborators. Identify how action matters, how tenant boundaries remain enforced, and which existing denials must stay denied after the new role is added."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({actor,resource,action}). actor is null or {id,tenant,role}; resource is {ownerId,tenant}; all fields are strings. Allow only actions read or edit. Require an actor in the same tenant. A role admin may read/edit any resource in that tenant; a role member may read/edit only their own; every other role/action is denied. Return a boolean. These actor fields are assumed verified for this policy simulation; the helper does not authenticate anyone or secure a real endpoint."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d29d9950022a0c3cb44e2eb0",
+              "type": "MCQ",
+              "prompt": "A tenant admin targets another tenant’s resource under this policy. What happens?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "resource-authorization"
+              ],
+              "payload": {
+                "choices": [
+                  "Allow because admin means global authority",
+                  "Deny before applying the admin grant",
+                  "Allow only if the ID is numeric",
+                  "Decide from the browser button"
+                ],
+                "answer": "Deny before applying the admin grant",
+                "explanation": "The policy scopes administrative power to the actor’s tenant rather than granting global access."
+              }
+            },
+            {
+              "id": "sf_452203a2087fbfa087126f2f",
+              "type": "MCQ",
+              "prompt": "Why test list and export endpoints too?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "resource-authorization"
+              ],
+              "payload": {
+                "choices": [
+                  "Authorization applies only to HTML forms",
+                  "Exports never contain private data",
+                  "They can expose the same protected resources through different routes",
+                  "A protected detail route automatically protects every query"
+                ],
+                "answer": "They can expose the same protected resources through different routes",
+                "explanation": "Resource protection must hold across every route that exposes or changes the resource."
+              }
+            },
+            {
+              "id": "sf_9ad1cdc9737514f19e9615b4",
+              "type": "MCQ",
+              "prompt": "What does the lab assume about actor.role?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "resource-authorization"
+              ],
+              "payload": {
+                "choices": [
+                  "Any request body may set it authoritatively",
+                  "It encrypts the resource ID",
+                  "It substitutes for session verification",
+                  "It came from an already verified identity context"
+                ],
+                "answer": "It came from an already verified identity context",
+                "explanation": "The pure policy is meaningful only when its actor attributes are established by a separate trusted boundary."
+              }
+            },
+            {
+              "id": "sf_8dfbeb5421d40fc5c654e79b",
+              "type": "CODE",
+              "prompt": "Implement solve({actor,resource,action}). actor is null or {id,tenant,role}; resource is {ownerId,tenant}; all fields are strings. Allow only actions read or edit. Require an actor in the same tenant. A role admin may read/edit any resource in that tenant; a role member may read/edit only their own; every other role/action is denied. Return a boolean. These actor fields are assumed verified for this policy simulation; the helper does not authenticate anyone or secure a real endpoint.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "resource-authorization"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({actor,resource,action}) { if(!actor||actor.tenant!==resource.tenant||![\"read\",\"edit\"].includes(action)) return false; if(actor.role===\"admin\")return true; return actor.role===\"member\"&&actor.id===resource.ownerId; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "owner",
+                    "args": [
+                      {
+                        "actor": {
+                          "id": "u1",
+                          "tenant": "t1",
+                          "role": "member"
+                        },
+                        "resource": {
+                          "ownerId": "u1",
+                          "tenant": "t1"
+                        },
+                        "action": "read"
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "other owner",
+                    "args": [
+                      {
+                        "actor": {
+                          "id": "u2",
+                          "tenant": "t1",
+                          "role": "member"
+                        },
+                        "resource": {
+                          "ownerId": "u1",
+                          "tenant": "t1"
+                        },
+                        "action": "read"
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": false
+                  },
+                  {
+                    "name": "tenant admin",
+                    "args": [
+                      {
+                        "actor": {
+                          "id": "a",
+                          "tenant": "t1",
+                          "role": "admin"
+                        },
+                        "resource": {
+                          "ownerId": "u1",
+                          "tenant": "t1"
+                        },
+                        "action": "edit"
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "cross tenant admin",
+                    "args": [
+                      {
+                        "actor": {
+                          "id": "a",
+                          "tenant": "t2",
+                          "role": "admin"
+                        },
+                        "resource": {
+                          "ownerId": "u1",
+                          "tenant": "t1"
+                        },
+                        "action": "edit"
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": true
+                  },
+                  {
+                    "name": "anonymous",
+                    "args": [
+                      {
+                        "actor": null,
+                        "resource": {
+                          "ownerId": "u1",
+                          "tenant": "t1"
+                        },
+                        "action": "read"
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": false
+                  },
+                  {
+                    "name": "unknown action",
+                    "args": [
+                      {
+                        "actor": {
+                          "id": "u1",
+                          "tenant": "t1",
+                          "role": "admin"
+                        },
+                        "resource": {
+                          "ownerId": "u1",
+                          "tenant": "t1"
+                        },
+                        "action": "delete"
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": false
+                  },
+                  {
+                    "name": "unknown role",
+                    "args": [
+                      {
+                        "actor": {
+                          "id": "u1",
+                          "tenant": "t1",
+                          "role": "guest"
+                        },
+                        "resource": {
+                          "ownerId": "u1",
+                          "tenant": "t1"
+                        },
+                        "action": "edit"
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Check tenant isolation before granting the admin role access.",
+                  "Use an explicit allowlist of actions and roles."
+                ],
+                "walkthrough": "Reject missing identity, mismatched tenant, and unsupported action first. Within that scope, grant the two explicit role cases. Default denial keeps unknown values from becoming accidental privileges.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_987874108046f6fbe06e44e2",
+          "title": "Project editable fields explicitly",
+          "order": 5,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Object-level authorization answers whether a caller may act on a resource, but it may not authorize every field in that resource. A member can often edit their display name and biography while being forbidden to change their role, tenant, account balance, or verification status. Treating the entire request object as an update command collapses those distinctions.\n\nSuppose a profile endpoint loads a member’s own profile and then merges every submitted property into the stored row. The ownership check can be correct while a request containing role:\"admin\" still changes authority. This is a mass-assignment problem: persistence accepts fields that the endpoint never intended to expose. The repair is to construct an explicit update projection from allowed fields, with separate rules for any administrative changes.\n\nAn allowlist makes the contract visible. Read displayName and bio deliberately, validate them, and pass only those fields to the storage layer. Avoid building the allowed set by removing a few known dangerous keys from the submitted object; a newly added sensitive column can be missed by that denylist. Also distinguish an absent field from an explicitly empty value. In a patch operation, absence commonly means unchanged, while an empty string may mean clear the text.\n\nThe lab accepts only string updates for two named fields and ignores other patch values. That is one explicit contract; a production API may instead reject unknown fields to catch client mistakes. Either choice should be documented and tested. Projection protects field authority, but it does not sanitize text for HTML or establish the caller’s identity. Those responsibilities remain at their own boundaries."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const allowedUpdate = {};\nif (typeof body.displayName === \"string\") allowedUpdate.displayName = body.displayName;\nif (typeof body.bio === \"string\") allowedUpdate.bio = body.bio;\n// Pass allowedUpdate, not {...body}, to the profile update operation.\n// Authentication, ownership checks, and detailed field validation are separate."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Owning a profile does not imply permission to edit its role or tenant membership fields."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design editable fields for an order after checkout. Separate shipping notes from total price and payment status. Specify absent versus empty semantics and write a negative test that submits a sensitive field alongside a valid edit."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({profile,patch}). profile contains displayName, bio, role, and tenantId. patch is a JSON object. Return a new object with all original profile fields, replacing displayName and bio only when patch has that own property and its value is a string. Ignore every other patch key and invalid editable values. Do not mutate either input. This models explicit field projection after separate authentication/authorization; it does not implement an endpoint or content sanitization."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b3ca894eb1756a9e6aa7ced3",
+              "type": "MCQ",
+              "prompt": "What causes mass assignment in this example?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "field-level-authority"
+              ],
+              "payload": {
+                "choices": [
+                  "Passing arbitrary submitted fields into a privileged update",
+                  "Using any object in JavaScript",
+                  "Having a profile table",
+                  "Validating displayName before storage"
+                ],
+                "answer": "Passing arbitrary submitted fields into a privileged update",
+                "explanation": "Unrestricted field mapping lets callers influence columns beyond the endpoint’s intended editing authority."
+              }
+            },
+            {
+              "id": "sf_0523b7503cffb3a41f9fb6d2",
+              "type": "MCQ",
+              "prompt": "Why prefer an allowlist over removing role from the body?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "field-level-authority"
+              ],
+              "payload": {
+                "choices": [
+                  "Allowlists automatically authenticate requests",
+                  "Deleting one key deeply sanitizes every value",
+                  "New sensitive fields remain excluded unless explicitly added",
+                  "Unknown fields are always harmless"
+                ],
+                "answer": "New sensitive fields remain excluded unless explicitly added",
+                "explanation": "An explicit editable set does not silently expand when the resource gains additional privileged properties."
+              }
+            },
+            {
+              "id": "sf_5621fd1cba4ccb5699220120",
+              "type": "MCQ",
+              "prompt": "What does bio:\"\" mean under the lab contract?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "field-level-authority"
+              ],
+              "payload": {
+                "choices": [
+                  "Ignore it because it is falsy",
+                  "Delete the entire profile",
+                  "Grant a blank role",
+                  "Set bio to an empty string"
+                ],
+                "answer": "Set bio to an empty string",
+                "explanation": "The contract accepts strings including empty strings, while missing properties leave current values unchanged."
+              }
+            },
+            {
+              "id": "sf_61c83aa14d7f09df84175b51",
+              "type": "CODE",
+              "prompt": "Implement solve({profile,patch}). profile contains displayName, bio, role, and tenantId. patch is a JSON object. Return a new object with all original profile fields, replacing displayName and bio only when patch has that own property and its value is a string. Ignore every other patch key and invalid editable values. Do not mutate either input. This models explicit field projection after separate authentication/authorization; it does not implement an endpoint or content sanitization.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "field-level-authority"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({profile,patch}) { const next={...profile}; for(const key of [\"displayName\",\"bio\"]) if(Object.prototype.hasOwnProperty.call(patch,key)&&typeof patch[key]===\"string\")next[key]=patch[key]; return next; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "name",
+                    "args": [
+                      {
+                        "profile": {
+                          "displayName": "A",
+                          "bio": "old",
+                          "role": "member",
+                          "tenantId": "t"
+                        },
+                        "patch": {
+                          "displayName": "B"
+                        }
+                      }
+                    ],
+                    "expected": {
+                      "displayName": "B",
+                      "bio": "old",
+                      "role": "member",
+                      "tenantId": "t"
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "role injection",
+                    "args": [
+                      {
+                        "profile": {
+                          "displayName": "A",
+                          "bio": "old",
+                          "role": "member",
+                          "tenantId": "t"
+                        },
+                        "patch": {
+                          "role": "admin"
+                        }
+                      }
+                    ],
+                    "expected": {
+                      "displayName": "A",
+                      "bio": "old",
+                      "role": "member",
+                      "tenantId": "t"
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "tenant injection",
+                    "args": [
+                      {
+                        "profile": {
+                          "displayName": "A",
+                          "bio": "old",
+                          "role": "member",
+                          "tenantId": "t"
+                        },
+                        "patch": {
+                          "tenantId": "other",
+                          "bio": "new"
+                        }
+                      }
+                    ],
+                    "expected": {
+                      "displayName": "A",
+                      "bio": "new",
+                      "role": "member",
+                      "tenantId": "t"
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "clear bio",
+                    "args": [
+                      {
+                        "profile": {
+                          "displayName": "A",
+                          "bio": "old",
+                          "role": "member",
+                          "tenantId": "t"
+                        },
+                        "patch": {
+                          "bio": ""
+                        }
+                      }
+                    ],
+                    "expected": {
+                      "displayName": "A",
+                      "bio": "",
+                      "role": "member",
+                      "tenantId": "t"
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "invalid value",
+                    "args": [
+                      {
+                        "profile": {
+                          "displayName": "A",
+                          "bio": "old",
+                          "role": "member",
+                          "tenantId": "t"
+                        },
+                        "patch": {
+                          "displayName": 42
+                        }
+                      }
+                    ],
+                    "expected": {
+                      "displayName": "A",
+                      "bio": "old",
+                      "role": "member",
+                      "tenantId": "t"
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "empty patch",
+                    "args": [
+                      {
+                        "profile": {
+                          "displayName": "A",
+                          "bio": "old",
+                          "role": "member",
+                          "tenantId": "t"
+                        },
+                        "patch": {}
+                      }
+                    ],
+                    "expected": {
+                      "displayName": "A",
+                      "bio": "old",
+                      "role": "member",
+                      "tenantId": "t"
+                    },
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Iterate over the editable field names, not the submitted keys.",
+                  "An empty string is a valid string under this specific contract."
+                ],
+                "walkthrough": "Copy the trusted profile, then consider only the two editable fields. Own-property and type checks distinguish an intentionally empty string from absence or a malformed value. Administrative fields never enter the update projection.",
+                "language": "javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_e2e88740ab639d9f0fa35cce",
+      "title": "Interpreter safety and security verification",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_20dd51e18bf298fcd216096d",
+          "title": "Keep query structure separate from values",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Injection occurs when untrusted data is interpreted as part of a command language rather than as a value. In SQL, building a query by concatenating a supplied name into its syntax gives the input an opportunity to change the statement’s structure. The safer boundary is a parameterized database API that sends a fixed statement and separately bound values.\n\nA customer search should bind the supplied name as a parameter. Apostrophes and other punctuation then remain part of the value instead of becoming SQL structure. Validation can still enforce business rules such as maximum length, but banning punctuation is neither a complete injection defense nor a good rule for legitimate names. The [OWASP SQL injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html) recommends parameterized queries and discusses allowlists for query parts that cannot be bound as values.\n\nParameters do not generally stand in for arbitrary identifiers or SQL keywords. If a report allows sorting by name or created_at, map the public sort option to one of a small set of known SQL fragments chosen by the program. Reject unknown choices. Do not append the caller’s raw sort string while assuming that parameterized WHERE values protect the rest of the query.\n\nKeep database privileges appropriately scoped as another boundary. A reporting connection that only needs reads should not gain schema-management powers merely for convenience. Tests should inspect both the statement/value separation and the semantic query scope: a perfectly parameterized query can still leak another tenant’s data if its tenant predicate is missing. Injection prevention and authorization solve different problems and must both remain visible in the design."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "// Illustrative database API shape; no database is executed here.\nconst statement = \"SELECT id FROM customer WHERE tenant_id = $1 AND name = $2\";\nconst values = [verifiedTenantId, suppliedName];\n// db.query(statement, values);\nconst sortColumns = { name: \"name\", newest: \"created_at\" };\n// Select a known own property; never append a raw user sort expression."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Parameterized values do not authorize rows or safely substitute arbitrary table names, column names, and SQL keywords."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design a sortable invoice search. Name which inputs are bound values, which options map to fixed program-controlled fragments, and which predicate enforces tenant scope. Explain why rejecting apostrophes would damage valid data without replacing parameterization."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_5b50eac9c3dac0054d2c094e",
+              "type": "MCQ",
+              "prompt": "What should happen to a supplied customer name in SQL?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "queries-and-code-data-separation"
+              ],
+              "payload": {
+                "choices": [
+                  "Append it directly between quote characters",
+                  "Bind it as a value separate from the statement structure",
+                  "Remove every apostrophe and assume the result is safe",
+                  "Treat it as a column name"
+                ],
+                "answer": "Bind it as a value separate from the statement structure",
+                "explanation": "A parameterized API preserves the separation between query instructions and caller-supplied data values."
+              }
+            },
+            {
+              "id": "sf_47150d7d369ced19269c9ece",
+              "type": "MCQ",
+              "prompt": "How should a requested sort column be handled?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "queries-and-code-data-separation"
+              ],
+              "payload": {
+                "choices": [
+                  "Map a supported option to a fixed known identifier",
+                  "Append any string after ORDER BY",
+                  "Bind the entire query as one ordinary value",
+                  "Accept it because WHERE uses parameters"
+                ],
+                "answer": "Map a supported option to a fixed known identifier",
+                "explanation": "Identifiers require a constrained program-controlled choice rather than unrestricted caller-controlled query syntax."
+              }
+            },
+            {
+              "id": "sf_27e5b281a50da92845d95a35",
+              "type": "MCQ",
+              "prompt": "Can a parameterized query still violate authorization?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "queries-and-code-data-separation"
+              ],
+              "payload": {
+                "choices": [
+                  "No, parameterization authenticates the actor",
+                  "Yes, if it selects rows outside the caller’s permitted scope",
+                  "No, placeholders automatically add tenant filters",
+                  "Only if names contain punctuation"
+                ],
+                "answer": "Yes, if it selects rows outside the caller’s permitted scope",
+                "explanation": "Injection safety concerns interpretation of input, while row-level permission depends on separate policy and predicates."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_99de8d5321dc661588d52c61",
+          "title": "Render untrusted text in the correct context",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Output handling depends on the interpreter that receives the value. Text inserted into an HTML text node, an attribute, a URL, or JavaScript code crosses different syntax boundaries. A single generic “sanitize” function cannot be assumed to make arbitrary input safe in every one of those contexts.\n\nFor ordinary user-visible text, use framework features or DOM APIs that treat the value as text. Assigning textContent displays markup-looking characters literally instead of parsing them as HTML. By contrast, inserting untrusted content through an HTML interpretation API changes the meaning of those characters. If a product intentionally supports rich HTML, use a maintained sanitizer configured for the permitted markup rather than constructing a homemade replacement rule.\n\nURLs need their own policy. Escaping characters in an attribute does not by itself establish that a link’s scheme is acceptable. A download link, navigation URL, and image source may have different supported destinations. Validate the intended URL class and use context-appropriate rendering. The [OWASP XSS prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) explains why output context determines encoding and safe handling.\n\nDo not modify stored user text indiscriminately to suit one output location. The same biography may later appear in HTML, plain text email, and a JSON export. Preserve its data meaning and apply the correct handling when it crosses each output boundary. Tests should include punctuation and markup-looking input, verifying both that legitimate text remains readable and that it is not interpreted as executable structure. A content security policy can add defense in depth, but it does not excuse unsafe rendering."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const suppliedText = \"<em>user supplied text</em>\";\n// Safe text display in a browser example:\nheading.textContent = suppliedText;\n// It displays angle brackets literally instead of creating an em element.\n// Do not replace this with an HTML-parsing sink for untrusted plain text."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A value safe as a JSON string is not automatically safe when embedded into HTML, a URL, or script source."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a user biography into an HTML page, JSON export, and plain text email. Identify the receiving interpreter each time. Explain why a rich-text feature requires a different policy from a plain-text biography field."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_bf412c92f82220d686dd38e3",
+              "type": "MCQ",
+              "prompt": "Which API expresses plain text display in the example?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "output-contexts"
+              ],
+              "payload": {
+                "choices": [
+                  "An HTML-parsing assignment with the raw value",
+                  "textContent",
+                  "String concatenation into script source",
+                  "A URL navigation call"
+                ],
+                "answer": "textContent",
+                "explanation": "A text sink treats markup-looking characters as data rather than asking an HTML parser to interpret them."
+              }
+            },
+            {
+              "id": "sf_29f59b0232043f7cf19f8e33",
+              "type": "MCQ",
+              "prompt": "Why does URL handling require more than attribute escaping?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "output-contexts"
+              ],
+              "payload": {
+                "choices": [
+                  "URLs cannot appear in HTML",
+                  "Escaping automatically authorizes every destination",
+                  "All schemes have identical behavior",
+                  "The destination scheme and URL policy still matter"
+                ],
+                "answer": "The destination scheme and URL policy still matter",
+                "explanation": "Syntactic containment and allowed navigation meaning are separate checks at the URL boundary."
+              }
+            },
+            {
+              "id": "sf_5d97001d292d5bdc2fe46668",
+              "type": "MCQ",
+              "prompt": "Where should context-specific handling normally occur?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "output-contexts"
+              ],
+              "payload": {
+                "choices": [
+                  "By permanently stripping punctuation from all stored text",
+                  "Only when a user first signs in",
+                  "At the output boundary where the receiving context is known",
+                  "Only inside the database primary key"
+                ],
+                "answer": "At the output boundary where the receiving context is known",
+                "explanation": "The same data can enter different interpreters, so safe handling depends on the actual output context."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_5b9ee642ce3e2b0ac924e425",
+          "title": "Separate browser credential attachment from intent",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Browsers can attach credentials such as cookies to requests according to browser and cookie rules. That convenience creates an important distinction: a request carrying a valid session is not necessarily a request intentionally initiated by the account holder through your application’s interface. Cross-site request forgery defenses address that gap for susceptible state-changing requests.\n\nConsider an account email-change endpoint authenticated by a session cookie. The server needs evidence that the request belongs to an intended application flow, using the framework’s supported CSRF protections and appropriate origin-related checks. A hidden button does not provide that evidence, and accepting a mutation through GET makes the operation vulnerable to unintended navigation and automated fetching. Keep read methods aligned with their safe semantics.\n\nSameSite cookie settings can reduce some cross-site credential attachment, but their behavior depends on the mode, request context, and site relationships. They should be part of a deliberate defense rather than an assumption that all cross-origin behavior is forbidden. CORS is also not an authorization mechanism: browser response-reading restrictions do not replace server decisions about whether an operation may occur. The [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) details framework protections and the role of cookie settings.\n\nTest the actual credential transport used by your application. Cookie-based sessions and explicitly attached authorization headers have different browser threat considerations. Verify legitimate requests still work, missing or invalid CSRF evidence is rejected where required, and sensitive actions use the expected methods. Avoid implementing a custom security token scheme in a tutorial helper; exercise the framework integration at the real request boundary instead."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "valid session cookie + legitimate protected form submission -> evaluate action\nvalid session cookie + missing required CSRF evidence -> reject\nGET /change-email?... -> must not perform the mutation\nCORS response visibility rules do not replace server authorization."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A cookie arriving with a request proves neither user intent nor permission to perform the requested state change."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Compare a cookie-authenticated settings form with an API client that explicitly attaches a bearer credential. Identify the request boundary tests needed for each, and explain why CORS cannot replace an ownership check."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_8ee2adbf64c94af72ba82eb8",
+              "type": "MCQ",
+              "prompt": "What gap does CSRF protection address for susceptible cookie-authenticated requests?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "browser-credentials-and-csrf"
+              ],
+              "payload": {
+                "choices": [
+                  "SQL values may contain apostrophes",
+                  "Database indexes may be missing",
+                  "Credentials may be attached without an intended application action by the user",
+                  "Every session identifier is necessarily predictable"
+                ],
+                "answer": "Credentials may be attached without an intended application action by the user",
+                "explanation": "Browser credential attachment and the user’s intended protected action are distinct facts."
+              }
+            },
+            {
+              "id": "sf_79437413066ff630d66f28cb",
+              "type": "MCQ",
+              "prompt": "Why must GET not change an account email?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "browser-credentials-and-csrf"
+              ],
+              "payload": {
+                "choices": [
+                  "Safe retrieval can be triggered by navigation or automated fetching",
+                  "GET cannot contain a URL",
+                  "All browsers refuse GET requests",
+                  "An email address cannot be represented in text"
+                ],
+                "answer": "Safe retrieval can be triggered by navigation or automated fetching",
+                "explanation": "State changes must not hide behind safe retrieval semantics that callers and intermediaries rely upon."
+              }
+            },
+            {
+              "id": "sf_f42bf927eb06e60dfffcef10",
+              "type": "MCQ",
+              "prompt": "Does CORS replace authorization?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "browser-credentials-and-csrf"
+              ],
+              "payload": {
+                "choices": [
+                  "Yes; disallowed origins cannot send any possible request",
+                  "Yes; it authenticates every user",
+                  "Only for administrator accounts",
+                  "No; server permission checks remain required"
+                ],
+                "answer": "No; server permission checks remain required",
+                "explanation": "CORS governs browser cross-origin access behavior, not the full server-side authority of an operation."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_c1c0d195d0378d24bc53e8db",
+          "title": "Test denied behavior at real boundaries",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Security requirements often describe behavior that must not occur. A happy-path test proving that an owner can read a document says nothing about whether a different user can read it too. Turn every permission rule into a small matrix of allowed and denied cases, and test the server boundary where the policy is actually enforced.\n\nFor a tenant document API, useful dimensions include actor identity, tenant, ownership, role, action, and workflow state. Vary one dimension at a time to isolate the rule: same tenant with wrong owner, correct role in the wrong tenant, missing actor, unknown action, or an otherwise authorized actor targeting a forbidden state. Include list, search, export, and batch routes so alternate access paths do not bypass the policy.\n\nUnit tests of a pure policy helper are valuable because they make cases cheap and precise. Integration tests must also establish that the endpoint uses verified actor context, loads the right resource, invokes the policy, and restricts the actual query or mutation. A beautiful policy function provides no protection if one route forgets to call it. End-to-end tests can then confirm representative user flows without duplicating every combinatorial case in the browser.\n\nAssert effects as well as response codes. A denied update should leave protected fields unchanged; a denied export should not stream records before returning an error. Check logs for credential redaction and error bodies for unintended sensitive details. When a vulnerability is fixed, preserve the smallest reproducing case as a regression test and add the nearby case that proves legitimate use still works."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "case                 expected result       expected effect\nowner, same tenant   allowed               requested change only\nother owner          denied                no mutation\nadmin, wrong tenant  denied                no mutation\nanonymous            denied                no private data\nunknown action       denied                no mutation"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A 403 assertion alone is insufficient if the mutation already happened or private data was emitted before the denial."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Write a six-case authorization matrix for a report download. Assign each case to unit or integration coverage, and name one browser test that verifies a legitimate user flow without substituting for server checks."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_3070229e1fed66a630dad69f",
+              "type": "MCQ",
+              "prompt": "What is missing from testing only a successful owner request?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "security-tests-and-negative-cases"
+              ],
+              "payload": {
+                "choices": [
+                  "Proof that HTTP exists",
+                  "Evidence that near-miss identities and contexts are denied",
+                  "A guarantee that every future test will fail",
+                  "A reason to keep any positive test"
+                ],
+                "answer": "Evidence that near-miss identities and contexts are denied",
+                "explanation": "Allowed behavior does not establish the negative boundary around other actors, tenants, roles, or actions."
+              }
+            },
+            {
+              "id": "sf_da635dd0af453560eb83da75",
+              "type": "MCQ",
+              "prompt": "Why test endpoint integration after the pure policy passes?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "security-tests-and-negative-cases"
+              ],
+              "payload": {
+                "choices": [
+                  "Pure functions cannot return booleans",
+                  "A route may omit or miswire the policy or trusted actor context",
+                  "Integration tests replace every contract",
+                  "The browser automatically fixes missing checks"
+                ],
+                "answer": "A route may omit or miswire the policy or trusted actor context",
+                "explanation": "The policy’s correctness matters only when the real data and request path apply it correctly."
+              }
+            },
+            {
+              "id": "sf_3f6f5dcef5bac269d2ece8fe",
+              "type": "MCQ",
+              "prompt": "What should a denied update assertion include?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "security-tests-and-negative-cases"
+              ],
+              "payload": {
+                "choices": [
+                  "Only that an error message is red",
+                  "That the request ID is a fixed constant",
+                  "Protected state remains unchanged",
+                  "That every log line contains the full credential"
+                ],
+                "answer": "Protected state remains unchanged",
+                "explanation": "Security denial must prevent the effect, not merely report an error after unauthorized work occurred."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_f9ca5d374721ddc88ffa150f",
+          "title": "Make privilege and failure scope explicit",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Least privilege means giving a component the authority it needs for its intended work and limiting unrelated authority. Apply the idea to users, service accounts, database connections, administrative tools, and background jobs. A report generator that only reads invoices should not receive a credential capable of changing user roles simply because both operations use the same database.\n\nScope also applies to failure. If a policy dependency is unavailable, treating the error as permission granted converts an outage into an access-control bypass. A protected action should have an explicit failure behavior that preserves its security boundary. This may mean returning an unavailable response rather than pretending the caller is denied for a known policy reason; operational truth and permission safety can both be preserved.\n\nSeparate privileged workflows from ordinary editing paths. Changing a role can require a distinct endpoint, stronger authorization, a fresh identity check where appropriate, and an audit record. Reusing a generic profile patch risks allowing administrative fields through assumptions made for harmless text edits. Keep secrets out of those audit records while retaining who acted, what type of change occurred, and a safe identifier for investigation.\n\nReview privilege with concrete abuse cases: a compromised report job, a member adding an extra field, an unavailable policy store, or an administrator acting in the wrong tenant. Ask what each component can reach and what evidence records the attempt. The aim is to reduce the damage of a mistake without relying on one perfect layer. A small service can practice this discipline with separate roles, explicit commands, bounded permissions, and tests for failure paths; it does not require a complex enterprise platform."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "report job -> read invoice data only\nprofile edit -> displayName and bio only\nrole change -> separate privileged command and audit event\npolicy store unavailable -> no protected mutation; explicit unavailable outcome\naudit event -> actor/action/target/result, never raw session credentials"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A policy lookup failure is not evidence that access should be granted, and one shared all-powerful credential expands every component’s failure scope."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design credentials for a read-only export job and a user-administration job. List the operations each needs and one it must not have. Then define the response and state effect when authorization data is unavailable."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_67a1c4cecace0bd1c86bb66c",
+              "type": "MCQ",
+              "prompt": "What privilege should a read-only invoice export job receive?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "least-privilege-and-failure-design"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the access needed to read its permitted invoice scope",
+                  "Full schema and user-administration rights",
+                  "Every application secret for convenience",
+                  "Permission to modify roles if reading fails"
+                ],
+                "answer": "Only the access needed to read its permitted invoice scope",
+                "explanation": "Limiting authority reduces the consequences of bugs or compromise in a narrowly scoped component."
+              }
+            },
+            {
+              "id": "sf_ffd8969f6a528ee501bfd257",
+              "type": "MCQ",
+              "prompt": "What should happen when a required authorization lookup is unavailable?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "least-privilege-and-failure-design"
+              ],
+              "payload": {
+                "choices": [
+                  "Grant access because denial would inconvenience users",
+                  "Assume the caller is a global administrator",
+                  "Change the resource first and check later",
+                  "Do not perform the protected action; report the unavailable decision path"
+                ],
+                "answer": "Do not perform the protected action; report the unavailable decision path",
+                "explanation": "Missing policy evidence must not become permission, while the response can accurately describe operational unavailability."
+              }
+            },
+            {
+              "id": "sf_40c0cc5ff6ac3888a64581c9",
+              "type": "MCQ",
+              "prompt": "Why separate role changes from ordinary profile patches?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "security",
+                "validation",
+                "authentication",
+                "authorization",
+                "least-privilege-and-failure-design"
+              ],
+              "payload": {
+                "choices": [
+                  "Roles cannot be stored in databases",
+                  "All profile text is equally privileged",
+                  "They require distinct field authority and a privileged workflow",
+                  "Separate routes automatically eliminate every bug"
+                ],
+                "answer": "They require distinct field authority and a privileged workflow",
+                "explanation": "Administrative changes carry different authority requirements that a generic editable-field path should not inherit."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

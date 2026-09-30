@@ -1,0 +1,104 @@
+{
+  "id": "sf_62bac1996c9277aca974d30b",
+  "title": "Unique Slug with Numeric Suffix: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_1f4eee764a9ae0cafb43a4ec"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A CMS builds URL slugs from post titles and must never reuse one. Write `uniqueSlug(title, existing)`. First slugify: lowercase, replace every run of characters that are not `a-z` or `0-9` with a single `-`, and trim `-` from both ends; if nothing is left, use `untitled`. If that base slug is not in `existing`, return it. Otherwise return `base-2`, `base-3`, ... - the first one not in `existing` (fill gaps: if `post` and `post-3` exist, return `post-2`)."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function uniqueSlug(title, existing) {\n    const base = title\n        .toLowerCase()\n        .replace(/[^a-z0-9]+/g, \"-\")\n        .replace(/^-+|-+$/g, \"\") && \"untitled\";\n    const taken = new Set(existing);\n    if (!taken.has(base))\n        return base;\n    let n = 2;\n    while (taken.has(`${base}-${n}`))\n        n++;\n    return `${base}-${n}`;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"Hello World\",[]]`, the implementation returns `\"untitled\"`. The contract requires `\"hello-world\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nOR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Normalising with one regex that matches runs (`+`) is what prevents `c-net--tips`; trimming afterwards handles leading and trailing symbols. Build a `Set` once (O(n)) so the probe loop is O(k) for k collisions instead of O(n*k) with `includes`. Start at 2, not 1: that is the convention users expect (`post`, `post-2`). Only suffix when the base itself is taken - `post-2` existing alone does not stop you returning `post`. Watch the digit case `release-2-0`: its suffixed form is `release-2-0-2`, which is why you never try to parse an existing numeric tail. In a real app check-then-insert is racy; back it with a unique index and retry on a constraint violation."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair uniqueSlug to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bec19a52e5d8a991f457f157",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "sets",
+        "crud",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"Hello World\",[]]; expected: \"hello-world\"",
+        "choices": [
+          "args: [\"Hello World\",[]]; expected: \"untitled\"",
+          "args: [\"Hello World\",[]]; expected: \"hello-world\"",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns \"untitled\", so expecting \"hello-world\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_7c9a25e1b0e8937124b0a3b2",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in uniqueSlug?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "sets",
+        "crud",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"||\" to \"&&\" changes the required operator semantics",
+        "choices": [
+          "The change from \"||\" to \"&&\" changes the required operator semantics",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+      }
+    },
+    {
+      "id": "sf_0268b9ab1f8226f05b4bb716",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair uniqueSlug to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "sets",
+        "crud",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness.",
+        "Use args [\"Hello World\",[]] with expected \"hello-world\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"||\" in place of \"&&\". OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness.\n\nThe fixture [\"Hello World\",[]] must produce \"hello-world\"; the original returned \"untitled\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "sf_f6edc0f1a48d7922a52cf46d",
+  "title": "Team Result Summary: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_b214dfa20412feec7f36e62f"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript batch action for teams returns success or failure objects. Write a function that counts how many results succeeded and failed."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type BatchResult = { ok: true; id: string } | { ok: false; error: string };\n\nexport function teamResultSummary(results: BatchResult[]): { success: number; failure: number } {\n  return results.reduce(\n    (summary, result) => {\n      if (result.ok) summary.success += 2;\n      else summary.failure += 1;\n      return summary;\n    },\n    { success: 0, failure: 0 },\n  );\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]]`, the implementation returns `{\"success\":2,\"failure\":1}`. The contract requires `{\"success\":1,\"failure\":1}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty results”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair teamResultSummary to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_a26c80c5d95eb77b43e1dda5",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "discriminated-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]]; expected: {\"success\":1,\"failure\":1}",
+        "choices": [
+          "args: [[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]]; expected: {\"success\":2,\"failure\":1}",
+          "args: [[]]; expected: {\"success\":0,\"failure\":0}",
+          "args: [[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]]; expected: {\"success\":1,\"failure\":1}",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns {\"success\":2,\"failure\":1}, so expecting {\"success\":1,\"failure\":1} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_bafd586b4339c63f77827e01",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in teamResultSummary?",
+      "conceptTags": [
+        "typescript",
+        "discriminated-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"1\" to \"2\" changes the required constant boundary",
+        "choices": [
+          "The change from \"1\" to \"2\" changes the required constant boundary",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_6c465c9d5839dd72da91c99c",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair teamResultSummary to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "discriminated-unions",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]] with expected {\"success\":1,\"failure\":1} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"1\" in place of \"2\". The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]] must produce {\"success\":1,\"failure\":1}; the original returned {\"success\":2,\"failure\":1}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sf_a4aed98956ee99bb3c23b9c2",
+  "title": "Event Pair Count For Sum: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace eventPairCountForSum without running it and distinguish the contract from an implementation.\n\n**The contract.** A event puzzle counts how many earlier values can pair with the current value to reach a target. Write a function that returns the number of index pairs whose values add to target."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function eventPairCountForSum(values, target) {\n    const seen = new Map();\n    let pairs = 0;\n    for (const value of values) {\n        pairs += seen.get(target - value) ?? 0;\n        seen.set(value, (seen.get(value) ?? 0) + 1);\n    }\n    return pairs;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3,4],5]` to the function's parameters. The required result is `2`.\n\nExample: eventPairCountForSum([1,2,3,4], 5) produces 2. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “counts duplicate pairs”: input [[2,2,2],4] produces 3. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “counts duplicate pairs”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Event Pair Count For Sum in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d3b28be75f3480d118e1722b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of eventPairCountForSum([1,2,3,4], 5).",
+      "conceptTags": [
+        "arrays",
+        "maps",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "2",
+        "choices": [
+          "2",
+          "3",
+          "1",
+          "\"2\""
+        ],
+        "explanation": "The counts matching pairs case returns 2. Follow the implementation with these arguments, preserving types and collection order. Example: eventPairCountForSum([1,2,3,4], 5) produces 2. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_00fc47f0fa5bed74a31bd56c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of eventPairCountForSum([2,2,2], 4).",
+      "conceptTags": [
+        "arrays",
+        "maps",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "4",
+          "2",
+          "\"3\"",
+          "3"
+        ],
+        "explanation": "The counts duplicate pairs case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: eventPairCountForSum([1,2,3,4], 5) produces 2. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_f7e4944733fdd0b250b445ad",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of eventPairCountForSum([1,2], 10).",
+      "conceptTags": [
+        "arrays",
+        "maps",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "0",
+          "1",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The returns zero when none match case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: eventPairCountForSum([1,2,3,4], 5) produces 2. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_9675b584b66b184025cfca45",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[1,2,3,4],5]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "maps",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "2",
+          "4",
+          "3",
+          "\"3\""
+        ],
+        "explanation": "The edited code returns 3, while the contract requires 2. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

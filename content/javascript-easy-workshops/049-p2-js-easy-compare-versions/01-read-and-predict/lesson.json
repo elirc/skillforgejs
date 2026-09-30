@@ -1,0 +1,123 @@
+{
+  "id": "sf_21b5bb723d224de8845a6e5c",
+  "title": "Compare App Version Strings: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace compareVersions without running it and distinguish the contract from an implementation.\n\n**The contract.** The update checker must decide whether the installed app version is older than the latest release. Write `compareVersions(a, b)` returning `-1` if `a` is older, `1` if `a` is newer and `0` if they are equal. Versions are dot-separated non-negative integers, optionally prefixed with `v` (`v2.0.1`). Missing parts count as `0`, so `1.2` equals `1.2.0`. Compare numerically, part by part: `1.10.0` is newer than `1.9.3`."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function parse(version) {\n    return version.trim().replace(/^v/i, \"\").split(\".\").map(Number);\n}\nfunction compareVersions(a, b) {\n    const left = parse(a);\n    const right = parse(b);\n    for (let i = 0; i < Math.max(left.length, right.length); i++) {\n        const x = left[i] ?? 0;\n        const y = right[i] ?? 0;\n        if (x !== y)\n            return x < y ? -1 : 1;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"1.10.0\",\"1.9.3\"]` to the function's parameters. The required result is `1`.\n\nComparing the strings directly does not work: as text, `1.10` sorts before `1.9` because the character `1` comes before `9`. Instead remove a leading `v`, split each version on `.`, and turn every piece into a number. Then walk both lists side by side from the left, using `0` when one list is shorter. The first position where the numbers differ decides the answer; if you reach the end without a difference, the versions are equal."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Parse with `s.replace(/^v/, '').split('.').map(Number)` and loop to `Math.max(a.length, b.length)` with `?? 0` for missing parts. That handles `1.2` vs `1.2.0` and `1.01` vs `1.1` (both parse to 1). It is O(n) in the number of parts. Returning -1/0/1 makes it a valid `Array.prototype.sort` comparator. Real semver adds pre-release tags (`1.0.0-beta < 1.0.0`) and build metadata that is ignored in precedence; if you need those, use a library rather than growing this function."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Compare App Version Strings in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_cec0b209edf54fbf12db5796",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of compareVersions(\"1.10.0\", \"1.9.3\").",
+      "conceptTags": [
+        "strings",
+        "parsing",
+        "comparison",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "1",
+        "choices": [
+          "2",
+          "1",
+          "0",
+          "\"1\""
+        ],
+        "explanation": "The compares parts numerically, not as text case returns 1. Follow the implementation with these arguments, preserving types and collection order. Comparing the strings directly does not work: as text, `1.10` sorts before `1.9` because the character `1` comes before `9`. Instead remove a leading `v`, split each version on `.`, and turn every piece into a number. Then walk both lists side by side from the left, using `0` when one list is shorter. The first position where the numbers differ decides the answer; if you reach the end without a difference, the versions are equal."
+      }
+    },
+    {
+      "id": "sf_e2f9226bcf3c78429f0e76f5",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of compareVersions(\"1.2\", \"1.2.0\").",
+      "conceptTags": [
+        "strings",
+        "parsing",
+        "comparison",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "0",
+          "1",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The missing parts count as zero case returns 0. Follow the implementation with these arguments, preserving types and collection order. Comparing the strings directly does not work: as text, `1.10` sorts before `1.9` because the character `1` comes before `9`. Instead remove a leading `v`, split each version on `.`, and turn every piece into a number. Then walk both lists side by side from the left, using `0` when one list is shorter. The first position where the numbers differ decides the answer; if you reach the end without a difference, the versions are equal."
+      }
+    },
+    {
+      "id": "sf_93b67cb951ca35f81b2927ce",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of compareVersions(\"v2.0.1\", \"2.0.10\").",
+      "conceptTags": [
+        "strings",
+        "parsing",
+        "comparison",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "-1",
+        "choices": [
+          "0",
+          "-2",
+          "\"-1\"",
+          "-1"
+        ],
+        "explanation": "The ignores a leading v case returns -1. Follow the implementation with these arguments, preserving types and collection order. Comparing the strings directly does not work: as text, `1.10` sorts before `1.9` because the character `1` comes before `9`. Instead remove a leading `v`, split each version on `.`, and turn every piece into a number. Then walk both lists side by side from the left, using `0` when one list is shorter. The first position where the numbers differ decides the answer; if you reach the end without a difference, the versions are equal."
+      }
+    },
+    {
+      "id": "sf_ec31624e3e622d6bbc622d65",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[\"3\",\"2.99.99\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "parsing",
+        "comparison",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "-1",
+        "choices": [
+          "1",
+          "0",
+          "-2",
+          "-1"
+        ],
+        "explanation": "The edited code returns -1, while the contract requires 1. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

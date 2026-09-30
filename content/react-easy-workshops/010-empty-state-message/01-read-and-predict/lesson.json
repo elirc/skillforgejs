@@ -1,0 +1,123 @@
+{
+  "id": "sf_86289edaf11893811dd17974",
+  "title": "Empty State Message: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace emptyStateMessage without running it and distinguish the contract from an implementation.\n\n**The contract.** A React list view needs empty-state copy. Write a helper that returns \"No results\" when count is 0 and an empty string when count is greater than 0."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function emptyStateMessage(count) {\n    return count === 0 ? \"No results\" : \"\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[0]` to the function's parameters. The required result is `\"No results\"`.\n\nExample: emptyStateMessage(0) produces \"No results\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “hides empty state for results”: input [3] produces \"\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “hides empty state for results”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"count === 0 ? \\\"No results\\\" : \\\"\\\"\"` with `\"count === 0 ? \\\"\\\" : \\\"No results\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Empty State Message in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_1c54ccc1b0973c78624d35cb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of emptyStateMessage(0).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"No results\"",
+        "choices": [
+          "\"NO RESULTS\"",
+          "\"No results\"",
+          "\"no results\"",
+          "\"No results \""
+        ],
+        "explanation": "The shows empty state for zero case returns \"No results\". Follow the implementation with these arguments, preserving types and collection order. Example: emptyStateMessage(0) produces \"No results\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_0859b2355839213535a14f2b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of emptyStateMessage(3).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "\"\"",
+          "null",
+          "\"No results\""
+        ],
+        "explanation": "The hides empty state for results case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: emptyStateMessage(0) produces \"No results\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_707711023e9ac75ecddc3630",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of emptyStateMessage(1).",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "\"\"",
+          "null",
+          "\"No results\""
+        ],
+        "explanation": "The requires exactly zero case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: emptyStateMessage(0) produces \"No results\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_710e0e85da9a243f74b96de2",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"count === 0 ? \\\"No results\\\" : \\\"\\\"\"` to `\"count === 0 ? \\\"\\\" : \\\"No results\\\"\"`. For arguments `[0]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"\"",
+          "\"No results\"",
+          "\" \"",
+          "null"
+        ],
+        "explanation": "The edited code returns \"\", while the contract requires \"No results\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

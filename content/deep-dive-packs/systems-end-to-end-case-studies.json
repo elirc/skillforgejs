@@ -1,0 +1,1401 @@
+{
+  "slug": "systems-end-to-end-case-studies",
+  "title": "System Design: Ten End-to-End Design Studios",
+  "description": "Build reasoned designs for redirects, feeds, chat, uploads, jobs, search, notifications, bookings, analytics, and tenant isolation.",
+  "language": "javascript",
+  "difficulty": "ADVANCED",
+  "topicTags": [
+    "system-design",
+    "architecture",
+    "case-studies",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Trace complete request and asynchronous paths from product requirements to authoritative state.",
+    "Compare design alternatives using workload, consistency, failure, and recovery assumptions.",
+    "Apply deterministic merge, chunking, and interval models while identifying their production limitations."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 111,
+  "modules": [
+    {
+      "id": "sf_c02233e6edfc92f8303fb436",
+      "title": "Content Delivery and Background Work",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_9c91cff2bd58ee676d3708c4",
+          "title": "Design a link shortener with mutable destinations",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume a short-link service creates ten thousand links per day and serves one hundred redirects for each creation. Owners may change destinations and disable abusive links. The primary read is a key lookup from short code to destination and status; creation and updates are much less frequent. This asymmetry suggests a cacheable redirect path with an authoritative mapping store.\n\nChoose identifier semantics before choosing generation machinery. A monotonically allocated number encoded in a compact alphabet provides uniqueness when allocation is coordinated, but makes enumeration easier. Random codes reduce predictability but need collision handling through an authoritative uniqueness check. A six-character alphabet of sixty-two symbols has 62 to the sixth possible strings; that namespace size is not the number of safe random insertions before collision risk matters.\n\nMutable destinations complicate caching. A long-lived permanent redirect may be cached by clients beyond the service’s immediate control. If owners need changes to take effect quickly, the redirect status and cache policy should match that promise. A disabled link must not continue resolving indefinitely from an edge cache. Define propagation delay and abuse-response requirements explicitly.\n\nKeep click analytics off the critical redirect path when approximate delayed counts are acceptable. Emit a bounded event or log for asynchronous aggregation, and decide what happens if analytics is unavailable. Protect creation with quotas and destination validation appropriate to the product. For recovery, back up mappings and ownership records; losing a derived click count and losing a published short code have very different consequences."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Create: authenticate -> allocate candidate -> unique insert(code,destination,owner,status)\nRedirect: edge/app cache -> mapping store on miss -> response\nUpdate/disable: authority commit -> invalidate derived caches\nAnalytics: redirect event -> asynchronous aggregation; not required for redirect success"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A large random namespace does not eliminate collisions, and a permanent redirect can conflict with a promise that destinations remain rapidly editable."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Choose between sequential and random codes for private unlisted links. Explain why an unguessable code still should not replace authorization for genuinely restricted content."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_8783214fa5f9368ba13ad20e",
+              "type": "MCQ",
+              "prompt": "Which data belongs on the authoritative redirect lookup path?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "link-shortener"
+              ],
+              "payload": {
+                "choices": [
+                  "The full analytics warehouse history",
+                  "The current destination and enabled status for the code",
+                  "Every owner’s billing invoice",
+                  "The latest marketing experiment report"
+                ],
+                "answer": "The current destination and enabled status for the code",
+                "explanation": "Redirect correctness depends on the mapping and its current permission to resolve."
+              }
+            },
+            {
+              "id": "sf_db927ca047b886ba8556305a",
+              "type": "MCQ",
+              "prompt": "What must random code creation still handle?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "link-shortener"
+              ],
+              "payload": {
+                "choices": [
+                  "Guaranteed uniqueness from randomness alone",
+                  "Collisions enforced by an authoritative uniqueness check",
+                  "The elimination of every database write",
+                  "A mandatory global order of clicks"
+                ],
+                "answer": "Collisions enforced by an authoritative uniqueness check",
+                "explanation": "Random generation reduces predictability but does not prove two generated codes differ."
+              }
+            },
+            {
+              "id": "sf_15e3af37df840a148c6adc49",
+              "type": "MCQ",
+              "prompt": "Why keep delayed click aggregation off the required response path?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "link-shortener"
+              ],
+              "payload": {
+                "choices": [
+                  "Analytics events can never be lost",
+                  "Every click requires a global transaction",
+                  "Caches replace mapping ownership",
+                  "The stated product permits approximate delayed counts while prioritizing redirects"
+                ],
+                "answer": "The stated product permits approximate delayed counts while prioritizing redirects",
+                "explanation": "Separating the optional derived workload reduces latency and dependency coupling for redirects."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_96d28d9077a6b49165eeaa4a",
+          "title": "Design a hybrid feed and stable merge semantics",
+          "order": 2,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume a social feed shows recent posts from followed accounts, with one second of propagation delay acceptable and authorization checked before display. Most authors have a few hundred followers, but a small number have millions. The uneven follower distribution drives the fan-out choice more than the average number of users.\n\nFan-out on write inserts a post reference into followers’ inboxes, making reads cheap but making popular authors expensive to publish. Fan-out on read gathers recent posts from followed authors, reducing publication work but increasing read-time gathering and merging. A hybrid can precompute ordinary authors while fetching high-fan-out authors at read time. Define the threshold from measured write and read costs rather than treating celebrity status as a magic constant.\n\nMerging needs deterministic identity and order. The same post may appear in a precomputed inbox and a fetched source during migration. Deduplicate by stable post identifier before limiting the page, then sort by timestamp and a stable tie-breaker. A cursor should encode an ordering boundary; a raw offset can skip or repeat items as new posts arrive. Deletions and visibility changes require filtering against the appropriate current policy.\n\nFor this teaching design, ranking is chronological and the lab receives a finite snapshot. Production ranking, per-user policy, and pagination across changing datasets are separate concerns. A durable event stream can feed inbox projections; [Kafka documents partition-level ordering and processing boundaries](https://kafka.apache.org/40/design/design/). Monitor publication-to-visible delay and inbox backlog rather than assuming successful event publication means every follower can already see the post."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Ordinary author -> post store + event -> follower inbox references\nLarge author -> post store; fetch recent posts during feed read\nFeed read -> merge inbox and fetched sources -> deduplicate -> visibility filter -> stable order -> page\nOrdering example: time DESC, id ASC for equal times"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A hybrid feed can contain duplicate references during overlapping paths. Limiting before deduplication may produce an unexpectedly short page."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Estimate writes for one author with two million followers under write fan-out. Describe how deletion should affect a cached inbox reference without treating that reference as permanent authorization."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {sources, limit}; sources is an array of arrays of {id, time} posts. IDs are nonempty ASCII strings, times are finite integers, and duplicate IDs always have the same time. limit is a nonnegative integer. Return up to limit unique IDs ordered by descending time, with ascending ASCII ID order for equal times. Inputs need not be sorted. Deduplicate before limiting. Do not mutate the input. This models a finite snapshot without deletions or changing visibility."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_36af7c0d3d315faa0192fa8d",
+              "type": "MCQ",
+              "prompt": "Why use a hybrid in the stated workload?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "activity-feed"
+              ],
+              "payload": {
+                "choices": [
+                  "Very large follower counts make write fan-out disproportionately expensive",
+                  "Every author has identical cost",
+                  "Read-time work is always free",
+                  "Hybrid designs remove visibility checks"
+                ],
+                "answer": "Very large follower counts make write fan-out disproportionately expensive",
+                "explanation": "Highly skewed follower counts create very different publication costs, so one fan-out strategy can be inefficient across authors."
+              }
+            },
+            {
+              "id": "sf_0bcb496ff759f1c9fa86d7f1",
+              "type": "MCQ",
+              "prompt": "Why deduplicate before applying the page limit?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "activity-feed"
+              ],
+              "payload": {
+                "choices": [
+                  "Duplicates always have newer timestamps",
+                  "Duplicate references should not consume slots meant for distinct posts",
+                  "Limiting first guarantees full pages",
+                  "Post identifiers are irrelevant"
+                ],
+                "answer": "Duplicate references should not consume slots meant for distinct posts",
+                "explanation": "The required output contains unique posts, so repeated references must not reduce its useful count."
+              }
+            },
+            {
+              "id": "sf_245a792170e4fbf4a9679c56",
+              "type": "MCQ",
+              "prompt": "What does the timestamp tie-breaker provide?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "activity-feed"
+              ],
+              "payload": {
+                "choices": [
+                  "A guarantee of global causal order",
+                  "Automatic authorization",
+                  "Zero propagation delay",
+                  "A deterministic order for distinct posts with equal timestamps"
+                ],
+                "answer": "A deterministic order for distinct posts with equal timestamps",
+                "explanation": "A stable secondary key prevents source iteration order from deciding equal-time results."
+              }
+            },
+            {
+              "id": "sf_c9a8e1de2412a92848644c35",
+              "type": "CODE",
+              "prompt": "Input is {sources, limit}; sources is an array of arrays of {id, time} posts. IDs are nonempty ASCII strings, times are finite integers, and duplicate IDs always have the same time. limit is a nonnegative integer. Return up to limit unique IDs ordered by descending time, with ascending ASCII ID order for equal times. Inputs need not be sorted. Deduplicate before limiting. Do not mutate the input. This models a finite snapshot without deletions or changing visibility.",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "activity-feed"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i){ const unique=new Map(); for(const source of i.sources) for(const post of source) if(!unique.has(post.id)) unique.set(post.id,post); return [...unique.values()].sort((a,b)=>b.time-a.time||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,i.limit).map(p=>p.id); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty sources",
+                    "args": [
+                      {
+                        "sources": [],
+                        "limit": 5
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "zero limit",
+                    "args": [
+                      {
+                        "sources": [
+                          [
+                            {
+                              "id": "a",
+                              "time": 1
+                            }
+                          ]
+                        ],
+                        "limit": 0
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "merge times",
+                    "args": [
+                      {
+                        "sources": [
+                          [
+                            {
+                              "id": "a",
+                              "time": 1
+                            }
+                          ],
+                          [
+                            {
+                              "id": "b",
+                              "time": 3
+                            },
+                            {
+                              "id": "c",
+                              "time": 2
+                            }
+                          ]
+                        ],
+                        "limit": 2
+                      }
+                    ],
+                    "expected": [
+                      "b",
+                      "c"
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "deduplicate before limit",
+                    "args": [
+                      {
+                        "sources": [
+                          [
+                            {
+                              "id": "a",
+                              "time": 5
+                            },
+                            {
+                              "id": "b",
+                              "time": 4
+                            }
+                          ],
+                          [
+                            {
+                              "id": "a",
+                              "time": 5
+                            },
+                            {
+                              "id": "c",
+                              "time": 3
+                            }
+                          ]
+                        ],
+                        "limit": 3
+                      }
+                    ],
+                    "expected": [
+                      "a",
+                      "b",
+                      "c"
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "deterministic ties",
+                    "args": [
+                      {
+                        "sources": [
+                          [
+                            {
+                              "id": "z",
+                              "time": 2
+                            },
+                            {
+                              "id": "a",
+                              "time": 2
+                            },
+                            {
+                              "id": "b",
+                              "time": 3
+                            }
+                          ]
+                        ],
+                        "limit": 9
+                      }
+                    ],
+                    "expected": [
+                      "b",
+                      "a",
+                      "z"
+                    ],
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Keep one record per stable ID.",
+                  "Use a tie-breaker so equal timestamps do not depend on source order."
+                ],
+                "walkthrough": "Build a fresh map of unique records, sort a new array using time then identifier, and apply the limit last. A real feed needs visibility checks, stable pagination, and handling for concurrent edits; this snapshot model isolates deterministic merge semantics.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_291c58a0b30dbd5c05124da6",
+          "title": "Separate accepted messages, delivery, and read receipts",
+          "order": 3,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume a team chat product needs durable message history, live updates for connected members, and catch-up after disconnection. Typing indicators may be dropped, but accepted messages must remain queryable under the chosen durability policy. Distinguish acceptance by the service, delivery to a device, and reading by a person; these are different states with different evidence.\n\nThe sender supplies a stable client message identifier so a reconnect retry can map to the same accepted message. The service authenticates the sender and authorizes room membership, assigns an authoritative room sequence, persists the message, and acknowledges acceptance. A live gateway forwards it to connected devices. If the gateway crashes, clients can resume from their last observed sequence and fetch missing history. The persistent log is the recovery path; the socket is a delivery optimization.\n\nOrdering should match the conversation contract. A per-room sequence creates a useful order within a room, but does not establish a meaningful total order across every room. Multiple devices may observe delivery at different times. Read receipts should record a user’s acknowledged position or message identifier without pretending the server can prove human attention.\n\nLarge rooms stress fan-out and membership checks differently from small direct conversations. Batch delivery, per-room ownership, and gateway routing can help, while presence and typing should use bounded ephemeral state. Define edit and deletion semantics, offline notification rules, and retention. A message deleted from current history may still exist in a notification already delivered, so the product contract must distinguish removal from storage from withdrawal of every previously displayed copy."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Client send(clientMessageId) -> membership check -> persist(roomSeq=81) -> accepted ACK\nPersisted event -> gateway -> online devices\nReconnect(lastSeen=78) -> history after 78 -> messages 79,80,81\nTyping event -> ephemeral channel, no durable-history guarantee"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A socket write is not proof that a message is durable, displayed, or read. Each receipt must name the boundary it actually observes."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a lost acceptance response followed by reconnect and retry. Explain how the stable client identifier and room sequence solve different problems."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_3bad863dcbbcbd8bdde9f81e",
+              "type": "MCQ",
+              "prompt": "What is the authoritative catch-up source after gateway failure?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "chat-messaging"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the old socket buffer",
+                  "The typing indicator cache",
+                  "Persisted room history",
+                  "The sender’s current online status"
+                ],
+                "answer": "Persisted room history",
+                "explanation": "The design treats durable history as recovery state and sockets as live delivery paths."
+              }
+            },
+            {
+              "id": "sf_8a872129d3f952857a5f5f9a",
+              "type": "MCQ",
+              "prompt": "What does the client message identifier protect against?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "chat-messaging"
+              ],
+              "payload": {
+                "choices": [
+                  "Every possible out-of-order event across all rooms",
+                  "Creating a second accepted message when retrying the same send",
+                  "A user reading a message twice",
+                  "All offline notification delays"
+                ],
+                "answer": "Creating a second accepted message when retrying the same send",
+                "explanation": "Stable command identity allows the server to recognize a repeated send attempt."
+              }
+            },
+            {
+              "id": "sf_9bf8f5a3eedb2827e6dc949d",
+              "type": "MCQ",
+              "prompt": "What does a per-room sequence establish?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "chat-messaging"
+              ],
+              "payload": {
+                "choices": [
+                  "An authoritative order within that room under the stated owner protocol",
+                  "A human read receipt",
+                  "A total causal order across all rooms",
+                  "An automatic encryption key"
+                ],
+                "answer": "An authoritative order within that room under the stated owner protocol",
+                "explanation": "Its scope is the room history, not every conversation or client observation."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_7cccf178cede847593fcd9c0",
+          "title": "Design uploads as a verified state machine",
+          "order": 4,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume users upload large videos over unreliable connections. Sending the full payload through the application server consumes application bandwidth and makes every reconnect expensive. A control-plane API can authorize an upload, assign an object key and upload identifier, and let the client transfer bytes directly to object storage using narrowly scoped credentials or URLs.\n\nSplit a large object into numbered parts so failed parts can be retried independently. The client and server maintain a manifest of expected ranges and completed parts. Completion should verify the intended object identity, size, and integrity information before changing application metadata from pending to ready. A client claiming success is not sufficient evidence that the object is complete and acceptable.\n\nAssume an eleven-byte teaching object and a five-byte part size. The ranges are zero through four, five through nine, and ten alone. Real providers impose additional limits and completion rules; [Amazon S3 describes multipart upload lifecycle and checksums](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html). The lab is generic byte partitioning and intentionally does not encode those provider limits.\n\nPlan abandoned and unsafe states. Expire incomplete uploads, reclaim orphaned parts, and prevent one tenant from finalizing another tenant’s object. Malware scanning or transcoding may introduce a processing state before public readiness. A durable completion event can trigger those workers, but retries must not create duplicate metadata or billing. [S3 presigned upload documentation](https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html) also illustrates that direct upload authorization is a capability with a defined scope and lifetime, not a replacement for application ownership checks."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Authorize -> create pending metadata + upload ID -> scoped direct upload\n11 bytes, part size 5: {part:1,offset:0,size:5}, {2,5,5}, {3,10,1}\nComplete -> verify parts/object -> processing -> ready\nAbandoned pending upload -> expiry cleanup of parts and metadata"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A successful client-side progress bar does not establish verified object completeness or readiness for other users."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a crash after storage completion but before metadata becomes ready. Design an idempotent reconciliation step and identify which ownership facts it must check."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {sizeBytes, partSizeBytes}; sizeBytes is a nonnegative integer, partSizeBytes a positive integer, and both are safe integers. Return an array of {part, offset, size} for consecutive chunks covering the object. Parts start at 1 and offsets at 0. Every part except possibly the last has partSizeBytes; no zero-length trailing part is emitted. A zero-byte input returns []. This generic model deliberately omits provider-specific minimum sizes and maximum part counts."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_c8cd122a674f012500be4aee",
+              "type": "MCQ",
+              "prompt": "Why use independently retriable parts for large uploads?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "resumable-uploads"
+              ],
+              "payload": {
+                "choices": [
+                  "Parts remove the need for authorization",
+                  "Every provider allows arbitrary part sizes",
+                  "A failed portion can be resent without restarting the entire payload",
+                  "Checksums become unnecessary"
+                ],
+                "answer": "A failed portion can be resent without restarting the entire payload",
+                "explanation": "Chunking limits retransmission work when a connection fails during a large transfer."
+              }
+            },
+            {
+              "id": "sf_71f8dc05bf6725edb2dfbe36",
+              "type": "MCQ",
+              "prompt": "What should precede the ready state in the stated design?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "resumable-uploads"
+              ],
+              "payload": {
+                "choices": [
+                  "Only a client assertion that upload finished",
+                  "Verification of object identity, size, and required integrity or processing checks",
+                  "Only creation of a filename",
+                  "Only the first uploaded byte"
+                ],
+                "answer": "Verification of object identity, size, and required integrity or processing checks",
+                "explanation": "Ready is an application promise that requires evidence about the completed object."
+              }
+            },
+            {
+              "id": "sf_f10e02a29d1eb0e79bc4551a",
+              "type": "MCQ",
+              "prompt": "Why does an exact part-size multiple emit no extra empty part in the lab?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "resumable-uploads"
+              ],
+              "payload": {
+                "choices": [
+                  "All uploads must have an odd number of parts",
+                  "The last real part is discarded",
+                  "The generated ranges already cover every byte exactly once",
+                  "Empty parts contain hidden metadata bytes"
+                ],
+                "answer": "The generated ranges already cover every byte exactly once",
+                "explanation": "The half-open ranges stop at sizeBytes, so an additional zero-length range serves no purpose."
+              }
+            },
+            {
+              "id": "sf_3c4bb427eee0d504c997aae4",
+              "type": "CODE",
+              "prompt": "Input is {sizeBytes, partSizeBytes}; sizeBytes is a nonnegative integer, partSizeBytes a positive integer, and both are safe integers. Return an array of {part, offset, size} for consecutive chunks covering the object. Parts start at 1 and offsets at 0. Every part except possibly the last has partSizeBytes; no zero-length trailing part is emitted. A zero-byte input returns []. This generic model deliberately omits provider-specific minimum sizes and maximum part counts.",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "resumable-uploads"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i){ const parts=[]; for(let offset=0;offset<i.sizeBytes;offset+=i.partSizeBytes){ parts.push({part:parts.length+1,offset,size:Math.min(i.partSizeBytes,i.sizeBytes-offset)}); } return parts; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty object",
+                    "args": [
+                      {
+                        "sizeBytes": 0,
+                        "partSizeBytes": 5
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "single short part",
+                    "args": [
+                      {
+                        "sizeBytes": 3,
+                        "partSizeBytes": 5
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "part": 1,
+                        "offset": 0,
+                        "size": 3
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "exact boundary",
+                    "args": [
+                      {
+                        "sizeBytes": 5,
+                        "partSizeBytes": 5
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "part": 1,
+                        "offset": 0,
+                        "size": 5
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "one byte over",
+                    "args": [
+                      {
+                        "sizeBytes": 6,
+                        "partSizeBytes": 5
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "part": 1,
+                        "offset": 0,
+                        "size": 5
+                      },
+                      {
+                        "part": 2,
+                        "offset": 5,
+                        "size": 1
+                      }
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "multiple exact parts",
+                    "args": [
+                      {
+                        "sizeBytes": 6,
+                        "partSizeBytes": 2
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "part": 1,
+                        "offset": 0,
+                        "size": 2
+                      },
+                      {
+                        "part": 2,
+                        "offset": 2,
+                        "size": 2
+                      },
+                      {
+                        "part": 3,
+                        "offset": 4,
+                        "size": 2
+                      }
+                    ],
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Advance by the configured part size.",
+                  "The last size is the smaller of the configured size and remaining bytes."
+                ],
+                "walkthrough": "Generate contiguous half-open byte ranges until the offset reaches the object size. Exact multiples end cleanly with no extra part. A manifest would additionally bind these ranges to checksums and upload identifiers; provider validation remains outside this generic exercise.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_0bd478d5ea56437f4cfcdcf4",
+          "title": "Build a job system with leases and inspectable state",
+          "order": 5,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume a background job platform accepts exports, runs them for up to several minutes, and exposes status to users. Acceptance must create a durable job record and queued work through a defined consistency boundary. The API returns a job identifier quickly; completion is a later state that users can poll or receive through notification.\n\nWorkers need temporary ownership rather than a permanent claim that survives a crash. A lease or visibility timeout hides work while one worker processes it. If that interval expires before completion, another worker may receive the job. [Amazon SQS documents visibility timeout behavior](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html). Extending a lease supports long work but does not prove that an old worker has stopped after losing ownership.\n\nUse attempt identity and fencing where the output store supports it. For example, only the current attempt version may mark a job complete, and a stable job identifier names the output object. A stale worker should not overwrite a newer result. External side effects still require their own idempotency or reconciliation policy. A successful queue acknowledgment does not itself validate the produced file.\n\nRetries should classify failures and remain bounded. Temporary storage errors may retry; a permanently invalid export definition should fail with an actionable reason. After repeated failures, move work to an inspectable terminal or quarantine state with a replay procedure. Record attempt count, last error category, lease owner, and timestamps. Fairness matters when one tenant submits thousands of jobs: separate quotas or scheduling shares can protect smaller customers without hiding the true backlog."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Job: queued -> leased(attempt=3) -> running -> succeeded(output key)\nLease expires -> eligible for attempt=4\nLate attempt=3 completion -> reject by current-attempt check\nRepeated permanent failure -> failed/quarantined with reason and controlled replay"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Lease expiry does not stop the old process physically. Without fencing or idempotent effects, an expired worker can still cause conflicting work."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a worker that pauses longer than its lease and resumes after another worker completes. Explain which state update and external output operations need stale-attempt protection."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_bd2f8afa1f57455936c280be",
+              "type": "MCQ",
+              "prompt": "What does lease expiration allow in this design?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "job-platform"
+              ],
+              "payload": {
+                "choices": [
+                  "The original process is guaranteed terminated",
+                  "The output is automatically correct",
+                  "Another worker may obtain the job for recovery",
+                  "The job must be deleted immediately"
+                ],
+                "answer": "Another worker may obtain the job for recovery",
+                "explanation": "Expiration changes ownership eligibility, not the physical execution state of the old worker."
+              }
+            },
+            {
+              "id": "sf_9cc2b16777ac5012ab114190",
+              "type": "MCQ",
+              "prompt": "Why include an attempt version in completion checks?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "job-platform"
+              ],
+              "payload": {
+                "choices": [
+                  "To reject a stale worker’s update after ownership has advanced",
+                  "To make timestamps globally synchronized",
+                  "To remove every need for retries",
+                  "To hide failures from users"
+                ],
+                "answer": "To reject a stale worker’s update after ownership has advanced",
+                "explanation": "A fencing condition prevents an older attempt from overwriting the current job state."
+              }
+            },
+            {
+              "id": "sf_a7916a0853417cb790e41061",
+              "type": "MCQ",
+              "prompt": "Which failure should normally stop automatic retries under the stated policy?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "job-platform"
+              ],
+              "payload": {
+                "choices": [
+                  "A classified temporary storage outage",
+                  "A recoverable worker restart",
+                  "A permanently invalid export definition",
+                  "A brief retryable network failure"
+                ],
+                "answer": "A permanently invalid export definition",
+                "explanation": "Repeating an unchanged invalid request consumes capacity without addressing its deterministic cause."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_8cec46886d0268ecbe518068",
+      "title": "Correctness and Derived Systems",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_f7825ffc27cbb38424aaa67b",
+          "title": "Design search as a rebuildable projection",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume a marketplace searches product titles and descriptions while checkout requires authoritative price and stock. A search index is a derived read model optimized for retrieval and ranking. Product writes belong to an authoritative store, and a change pipeline updates the index. This separation gives each path a useful purpose but introduces a freshness contract.\n\nA product edit may commit before it becomes searchable. [Elastic explains near-real-time search visibility through refresh](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search). In this teaching design, the product page reads current authoritative details even if search discovery lags. Do not treat a stale search result as permission to sell unavailable stock or disclose content that has lost access rights.\n\nIndex updates need stable identifiers and version rules. If version twelve arrives before version eleven, blindly applying the late older event can regress the document. Deletes need tombstones or another policy that prevents old events from resurrecting removed products. Monitor source-to-index lag and failed updates, and provide a repair path for individual documents.\n\nRebuilding is an essential capability. Create a new index, backfill a consistent source snapshot, capture changes that occur during backfill, verify counts and sampled query behavior, and switch the read alias or routing pointer. A naive snapshot followed by cutover can miss intervening writes. Ranking quality and infrastructure health are separate dimensions: a fast index that returns irrelevant results is not a successful search product. Evaluate query examples, empty-result rate, and business relevance alongside latency and freshness."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Product DB -> durable change stream -> version-aware indexer -> search index\nSearch result -> product detail -> authoritative price/stock check\nRebuild: snapshot + changes during backfill -> validate -> alias cutover\nLate version 11 after version 12 -> reject stale update"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A search index is not automatically an authoritative source for price, inventory, or authorization merely because it returns a result quickly."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design a rebuild timeline that includes an edit during backfill. Explain how a delete marker prevents a delayed update from bringing a removed product back."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_ea6564ffc3f9cfd821a09c73",
+              "type": "MCQ",
+              "prompt": "Why reject version eleven after version twelve is indexed?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "search-index"
+              ],
+              "payload": {
+                "choices": [
+                  "Odd versions are always invalid",
+                  "Every event must be applied in arrival order regardless of semantics",
+                  "Search engines cannot store versions",
+                  "Applying it could replace newer product state with stale data"
+                ],
+                "answer": "Applying it could replace newer product state with stale data",
+                "explanation": "Version comparison prevents a delayed older update from replacing a newer product projection when deliveries arrive out of order."
+              }
+            },
+            {
+              "id": "sf_17f69f1709c4982ee133ee39",
+              "type": "MCQ",
+              "prompt": "What must a rebuild capture besides a starting snapshot?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "search-index"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the old index’s display name",
+                  "Only the total number of servers",
+                  "Only a screenshot of one search result",
+                  "Changes committed while the backfill is running"
+                ],
+                "answer": "Changes committed while the backfill is running",
+                "explanation": "Otherwise records changed after the snapshot can be absent or stale at cutover."
+              }
+            },
+            {
+              "id": "sf_295f4c15516f510f48b27e84",
+              "type": "MCQ",
+              "prompt": "Where should checkout validate current stock in this design?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "search-index"
+              ],
+              "payload": {
+                "choices": [
+                  "Only in the stale search result",
+                  "At the authoritative inventory boundary",
+                  "In the user’s browser cache",
+                  "In the ranking score"
+                ],
+                "answer": "At the authoritative inventory boundary",
+                "explanation": "The search projection permits lag and therefore cannot enforce current inventory acceptance."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_80bc2ff3bd6e830182050dff",
+          "title": "Separate notification intent from channel delivery",
+          "order": 2,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume an application sends account alerts by email, push, or in-app inbox. A business event should create notification intent with a stable identity, recipient, template version, and purpose. Channel delivery is a later attempt whose outcome may be delayed or ambiguous. This separation makes retries, preferences, and audit history understandable.\n\nNot all notifications share the same rules. A marketing digest can obey quiet hours and batching, while a requested sign-in code may need immediate handling. Evaluate the current recipient preferences and the notification’s purpose at the appropriate point. If preferences change while work waits in a queue, decide whether the send-time policy or the creation-time policy governs; leaving it implicit produces surprises.\n\nAssume a provider accepts an email but the response is lost. Retrying may send a duplicate unless the provider supports a compatible idempotency key or status query. Record provider identifiers when available and distinguish accepted, delivered, bounced, and opened states. A delivery callback is another input that can repeat or arrive out of order, so callback handling needs stable event identity and a state-transition policy.\n\nScale through bounded channel queues and provider quotas. One failing provider should not block the in-app inbox or consume every worker. Template rendering failures should be inspectable rather than retried forever. Avoid putting sensitive content in logs merely to debug delivery. Metrics should measure delay from intent to channel outcome and failure categories, while acknowledging that a provider’s delivered state does not establish that a person read or understood the message."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Business event -> notification intent(id, recipient, purpose, templateVersion)\nPreference/policy check -> channel queue -> provider attempt\nProvider callback -> deduplicate -> update channel state\nIn-app inbox can succeed while email remains pending or fails."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Provider acceptance, delivery, opening, and human understanding are different observations. A single boolean “sent” hides these distinctions."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a preference change while a marketing message is queued. Choose and justify a policy, then describe a separate rule for a user-requested sign-in code."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_7e061db079c40e9f1196dfcc",
+              "type": "MCQ",
+              "prompt": "Why preserve notification intent separately from attempts?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "notification-orchestration"
+              ],
+              "payload": {
+                "choices": [
+                  "One intended notification can have several channel attempts and outcomes",
+                  "Every attempt is necessarily a new business event",
+                  "Providers never fail",
+                  "Preferences should never be evaluated"
+                ],
+                "answer": "One intended notification can have several channel attempts and outcomes",
+                "explanation": "Separating identity from delivery work makes retries and partial channel results traceable."
+              }
+            },
+            {
+              "id": "sf_c6723a361b90f9d0db787fa5",
+              "type": "MCQ",
+              "prompt": "What ambiguity follows a lost provider acceptance response?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "notification-orchestration"
+              ],
+              "payload": {
+                "choices": [
+                  "The provider may already have accepted the email despite the timeout",
+                  "The email definitely was not sent",
+                  "The provider must have deleted the recipient",
+                  "The application can safely create infinite new attempts"
+                ],
+                "answer": "The provider may already have accepted the email despite the timeout",
+                "explanation": "The caller lacks an answer, not necessarily evidence that the external effect did not occur."
+              }
+            },
+            {
+              "id": "sf_c2a0b8e6c65b70be5f55a711",
+              "type": "MCQ",
+              "prompt": "What policy is needed for repeated delivery callbacks?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "notification-orchestration"
+              ],
+              "payload": {
+                "choices": [
+                  "Always count each callback as a new message",
+                  "Delete the notification on any callback",
+                  "Ignore all provider identifiers",
+                  "Deduplication and valid state transitions using stable callback identity"
+                ],
+                "answer": "Deduplication and valid state transitions using stable callback identity",
+                "explanation": "Callbacks can be duplicated or reordered, so blindly applying them can corrupt delivery state."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_bbcf108e02027db5ceb2c72a",
+          "title": "Protect booking capacity across time intervals",
+          "order": 3,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume a meeting-space service rents seats for time intervals, with a fixed room capacity and no overbooking. A request specifies start, end, and seat count. Define intervals as half-open: a booking ending at noon does not overlap one beginning at noon. This small boundary decision changes both implementation and user expectations.\n\nAvailability is a concurrency-over-time question. Suppose capacity is two, an existing one-seat booking runs from zero to two, another runs from two to four, and a new one-seat request runs from zero to four. Summing every overlapping booking gives three seats and incorrectly rejects it. The actual peak is two because the existing bookings do not overlap each other. A sweep over start and end boundaries computes the correct snapshot peak.\n\nSnapshot feasibility is not atomic acceptance. Two clients can both observe the same free seat and both pass an in-memory calculation. The authoritative booking operation needs a transaction, constraint, lock, or other protocol covering the shared capacity decision. [PostgreSQL describes transaction isolation and retry obligations](https://www.postgresql.org/docs/current/transaction-iso.html); select the mechanism for the actual invariant and database rather than assuming any transaction wrapper is sufficient.\n\nTemporary holds add state and time. Decide whether holds consume capacity, when they expire, and which authority evaluates expiration. Payment completion can race with expiry, so confirmation must verify current hold ownership and state. Cancellation should release capacity through an idempotent transition. Keep an audit trail of reservation changes and distinguish a rejected request from an accepted reservation whose confirmation response was lost."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Capacity 2\nExisting: [0,2) seats=1 and [2,4) seats=1\nRequest: [0,4) seats=1\nOccupancy: [0,2)=2; [2,4)=2 -> fits\nSnapshot check -> authoritative coordinated commit; never treat the check alone as a reservation."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Summing the seats of all intervals that touch a requested range can overestimate peak occupancy. Passing a snapshot check also does not prevent concurrent overbooking."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Explain the noon boundary using half-open intervals. Then draw two simultaneous clients passing the snapshot calculation and identify the coordination needed before either receives confirmation."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {capacity, bookings, request}. capacity is a nonnegative integer. Each booking and request is {start,end,seats} with finite integer times start < end and positive integer seats. Existing bookings already satisfy capacity. Intervals are half-open [start,end), so a departure and arrival at the same time do not overlap. Return true if adding request keeps occupancy <= capacity at every time, otherwise false. Use a deterministic snapshot sweep; this does not implement concurrent reservation commits."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_80af91546a79e0c59219ebe5",
+              "type": "MCQ",
+              "prompt": "Does the worked request fit the two-seat room?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "booking-capacity"
+              ],
+              "payload": {
+                "choices": [
+                  "No, because three booking records exist",
+                  "No, because touching endpoints always overlap",
+                  "Yes, because peak concurrent occupancy is two",
+                  "Yes, because capacity checks can be skipped"
+                ],
+                "answer": "Yes, because peak concurrent occupancy is two",
+                "explanation": "The existing bookings are sequential, so only one is active alongside the request at any time."
+              }
+            },
+            {
+              "id": "sf_2e0c9d348170a9dfec2919c9",
+              "type": "MCQ",
+              "prompt": "Why process departures before arrivals at the same timestamp in the lab?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "booking-capacity"
+              ],
+              "payload": {
+                "choices": [
+                  "The half-open interval contract excludes the ending booking at that instant",
+                  "All bookings have zero duration",
+                  "Arrivals must always be rejected",
+                  "Time is ordered alphabetically"
+                ],
+                "answer": "The half-open interval contract excludes the ending booking at that instant",
+                "explanation": "Half-open intervals exclude the ending booking at its end time, so departures release capacity before equal-time arrivals."
+              }
+            },
+            {
+              "id": "sf_be83b67d7639188c395c7cc0",
+              "type": "MCQ",
+              "prompt": "What remains necessary after a snapshot feasibility result?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "booking-capacity"
+              ],
+              "payload": {
+                "choices": [
+                  "Only sending an email",
+                  "Atomic coordination of the actual reservation acceptance",
+                  "Only increasing the browser timeout",
+                  "Only sorting display names"
+                ],
+                "answer": "Atomic coordination of the actual reservation acceptance",
+                "explanation": "Concurrent clients can pass separate checks before either writes unless acceptance is coordinated."
+              }
+            },
+            {
+              "id": "sf_8344655f4418765b3cf82144",
+              "type": "CODE",
+              "prompt": "Input is {capacity, bookings, request}. capacity is a nonnegative integer. Each booking and request is {start,end,seats} with finite integer times start < end and positive integer seats. Existing bookings already satisfy capacity. Intervals are half-open [start,end), so a departure and arrival at the same time do not overlap. Return true if adding request keeps occupancy <= capacity at every time, otherwise false. Use a deterministic snapshot sweep; this does not implement concurrent reservation commits.",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "booking-capacity"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i){ const events=[]; for(const b of [...i.bookings,i.request]){events.push([b.start,b.seats],[b.end,-b.seats]);} events.sort((a,b)=>a[0]-b[0]||a[1]-b[1]); let active=0; for(const [,delta] of events){active+=delta;if(active>i.capacity)return false;} return true; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty fits exactly",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "bookings": [],
+                        "request": {
+                          "start": 0,
+                          "end": 2,
+                          "seats": 2
+                        }
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "zero capacity",
+                    "args": [
+                      {
+                        "capacity": 0,
+                        "bookings": [],
+                        "request": {
+                          "start": 0,
+                          "end": 1,
+                          "seats": 1
+                        }
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": false
+                  },
+                  {
+                    "name": "touching boundary",
+                    "args": [
+                      {
+                        "capacity": 1,
+                        "bookings": [
+                          {
+                            "start": 0,
+                            "end": 2,
+                            "seats": 1
+                          }
+                        ],
+                        "request": {
+                          "start": 2,
+                          "end": 3,
+                          "seats": 1
+                        }
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "overlap exceeds",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "bookings": [
+                          {
+                            "start": 0,
+                            "end": 3,
+                            "seats": 2
+                          }
+                        ],
+                        "request": {
+                          "start": 2,
+                          "end": 4,
+                          "seats": 1
+                        }
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": true
+                  },
+                  {
+                    "name": "staggered overlap is not summed blindly",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "bookings": [
+                          {
+                            "start": 0,
+                            "end": 2,
+                            "seats": 1
+                          },
+                          {
+                            "start": 2,
+                            "end": 4,
+                            "seats": 1
+                          }
+                        ],
+                        "request": {
+                          "start": 0,
+                          "end": 4,
+                          "seats": 1
+                        }
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": true
+                  },
+                  {
+                    "name": "nested interval",
+                    "args": [
+                      {
+                        "capacity": 3,
+                        "bookings": [
+                          {
+                            "start": 0,
+                            "end": 10,
+                            "seats": 1
+                          }
+                        ],
+                        "request": {
+                          "start": 3,
+                          "end": 5,
+                          "seats": 2
+                        }
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Represent each start as a positive delta and end as a negative delta.",
+                  "Process departures before arrivals at equal timestamps."
+                ],
+                "walkthrough": "Sweep all interval boundaries in time order while tracking occupancy. Applying negative deltas first implements half-open intervals. Compare the peak concurrent occupancy with capacity instead of summing every booking that overlaps any portion of the requested interval. A database transaction must still protect real concurrent acceptance.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_6fa1ccfb8ef35339a634ea67",
+          "title": "Design analytics around late and corrected events",
+          "order": 4,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume an analytics service reports purchases per minute with a five-minute correction window. Events contain a stable identifier, event time, ingestion time, and an amount in a defined currency unit. Event time describes when the purchase happened; ingestion time describes when the pipeline received it. They diverge when clients reconnect, queues stall, or systems backfill history.\n\nIf a purchase occurred at 10:00:50 but arrives at 10:02:10, an event-time report places it in the 10:00 minute. An ingestion-time report places it in 10:02. Neither choice is universally right; the dashboard must state which question it answers. A watermark or progress estimate can guide when results are considered sufficiently complete, but it is not proof that no older event can ever arrive.\n\nDefine late-data behavior. Within the correction window, update the affected aggregate using deduplicated event identity. Beyond it, route the event to a correction process, a historical rebuild, or a documented exclusion policy. Silently dropping old data makes operational simplicity look like accuracy. Refunds and corrections should have explicit semantics, such as compensating events, rather than casually overwriting an already counted purchase.\n\nKeep raw events long enough for the intended replay and audit needs, while respecting retention and deletion requirements. Version the transformation so a rebuilt metric can be explained. Separate a fast approximate live dashboard from a reconciled financial report when their contracts differ. Monitor pipeline lag, duplicate rate, late-event distribution, and reconciliation gaps; a healthy consumer process can still produce an incorrect aggregate."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Event E: eventTime=10:00:50, ingestTime=10:02:10\nEvent-time minute -> 10:00 bucket\nIngestion-time minute -> 10:02 bucket\nRepeated E -> deduplicate, no second purchase\nRefund R referencing E -> explicit compensating metric update"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A watermark is a policy-driven estimate of progress, not an absolute guarantee that earlier data will never appear."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Choose a rule for an event arriving one day late. Explain how to label a live metric so viewers understand corrections, and how replay avoids counting the same purchase twice."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_168f97ca8687209b79b63e62",
+              "type": "MCQ",
+              "prompt": "Which bucket receives the worked purchase under event-time aggregation?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "analytics-event-time"
+              ],
+              "payload": {
+                "choices": [
+                  "The 10:02 minute",
+                  "Every minute until arrival",
+                  "The 10:00 minute",
+                  "No bucket because timestamps differ"
+                ],
+                "answer": "The 10:00 minute",
+                "explanation": "Event-time aggregation groups by when the purchase occurred rather than when ingestion completed."
+              }
+            },
+            {
+              "id": "sf_905c46b89f113fcd1115e8d8",
+              "type": "MCQ",
+              "prompt": "Why retain a transformation version for replay?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "analytics-event-time"
+              ],
+              "payload": {
+                "choices": [
+                  "To explain which metric logic produced the rebuilt results",
+                  "To guarantee events never arrive late",
+                  "To avoid storing event identifiers",
+                  "To make every timestamp identical"
+                ],
+                "answer": "To explain which metric logic produced the rebuilt results",
+                "explanation": "Changes in aggregation logic can alter results, so provenance matters during rebuilding and comparison."
+              }
+            },
+            {
+              "id": "sf_659d61261f7c2806e85d5612",
+              "type": "MCQ",
+              "prompt": "What should happen to data beyond the stated correction window?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "analytics-event-time"
+              ],
+              "payload": {
+                "choices": [
+                  "Silently assume it never existed",
+                  "Automatically count it twice",
+                  "Follow an explicit correction, rebuild, or documented exclusion policy",
+                  "Always change its event time to now"
+                ],
+                "answer": "Follow an explicit correction, rebuild, or documented exclusion policy",
+                "explanation": "Late data remains a product and accuracy decision rather than merely a queue implementation detail."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_4b1fb34cf120e1f8d146c4ee",
+          "title": "Design tenant isolation across every path",
+          "order": 5,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Assume a business application serves many organizations, with shared infrastructure for ordinary tenants and stronger isolation options for a few large customers. Tenant identity must flow from authenticated context into authorization, queries, caches, background jobs, and storage paths. A tenant identifier supplied by the caller is a requested scope, not proof that the caller may access it.\n\nIn a pooled database, composite keys and query predicates should include tenant ownership where required. A cache key using only record identifier can leak or confuse data when different tenants use the same local identifier. Background jobs must carry verified tenant context and recheck relevant permissions or ownership before exporting data. Administrative tools need equally explicit scoping; isolation failures often hide outside the main HTTP path.\n\nResource isolation is separate from data authorization. One tenant’s report burst can exhaust shared connections even when every query is correctly scoped. Per-tenant quotas, weighted scheduling, and separate pools for expensive workloads provide containment. A dedicated deployment can strengthen some boundaries but adds provisioning, upgrade, monitoring, and cost-management work; it does not remove application authorization requirements.\n\nPlan tenant lifecycle operations. Export, deletion, migration, and backup restoration need a way to identify every owned object and derived copy. Moving a tenant between pools requires routing changes and write coordination, not just copying rows. Audit both who acted and which tenant’s authority they used. Test with two tenants deliberately sharing local record identifiers and with background or administrative paths, because happy-path single-tenant tests cannot expose cross-tenant key collisions."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Authenticated principal -> authorized tenant context -> scoped query\nCache key: tenantId + recordId, not recordId alone\nJob payload: tenant + stable job ID -> ownership validation -> scoped output path\nResource control: per-tenant quota + global capacity ceiling"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Data isolation and performance isolation are distinct. Correct tenant predicates do not stop one tenant from consuming every shared worker."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a tenant export through API, queue, worker, cache, and object storage. Identify the ownership check or scoped key at each boundary, then describe a safe tenant-migration cutover."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_10d8d119b5a3a20cd23bafe9",
+              "type": "MCQ",
+              "prompt": "Why include tenant identity in the stated cache key?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "multi-tenant-platform"
+              ],
+              "payload": {
+                "choices": [
+                  "Tenant names are always globally secret",
+                  "Caches automatically authorize every request",
+                  "Different tenants can have the same local record identifier",
+                  "All records should be shared by default"
+                ],
+                "answer": "Different tenants can have the same local record identifier",
+                "explanation": "The cache namespace must preserve the same ownership distinction as the underlying data model."
+              }
+            },
+            {
+              "id": "sf_23507d77bb92634c91598edc",
+              "type": "MCQ",
+              "prompt": "What does per-tenant scheduling protect beyond authorization?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "multi-tenant-platform"
+              ],
+              "payload": {
+                "choices": [
+                  "The mathematical uniqueness of every password",
+                  "Fair access to finite shared processing resources",
+                  "Automatic schema migration correctness",
+                  "A guarantee of zero latency"
+                ],
+                "answer": "Fair access to finite shared processing resources",
+                "explanation": "Per-tenant scheduling limits resource monopolization even when every request is correctly authorized and scoped to its own tenant."
+              }
+            },
+            {
+              "id": "sf_7534d9bdd93771c31f1b0cb2",
+              "type": "MCQ",
+              "prompt": "What must tenant migration address besides copying existing rows?",
+              "conceptTags": [
+                "system-design",
+                "architecture",
+                "case-studies",
+                "multi-tenant-platform"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the destination server’s display name",
+                  "Only the number of UI themes",
+                  "Only the old tenant’s logo",
+                  "Routing and writes that occur during transfer and cutover"
+                ],
+                "answer": "Routing and writes that occur during transfer and cutover",
+                "explanation": "Live writes and changing ownership can otherwise create stale routes or missing updates."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

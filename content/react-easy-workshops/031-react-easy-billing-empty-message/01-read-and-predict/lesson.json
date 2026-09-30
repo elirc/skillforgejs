@@ -1,0 +1,119 @@
+{
+  "id": "sf_39b6806e0c8b65275c770a23",
+  "title": "Billing Empty Message: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace billingEmptyMessage without running it and distinguish the contract from an implementation.\n\n**The contract.** A React billing list needs empty-state text. Write a helper that returns \"No billing items\" when count is 0 and an empty string otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function billingEmptyMessage(count) {\n    return count === 0 ? \"No billing items\" : \"\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[0]` to the function's parameters. The required result is `\"No billing items\"`.\n\nExample: billingEmptyMessage(0) produces \"No billing items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “hides message when items exist”: input [2] produces \"\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “hides message when items exist”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"count === 0 ? \\\"No billing items\\\" : \\\"\\\"\"` with `\"count === 0 ? \\\"\\\" : \\\"No billing items\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Billing Empty Message in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_9a6f93779d289476b5543681",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of billingEmptyMessage(0).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"No billing items\"",
+        "choices": [
+          "\"NO BILLING ITEMS\"",
+          "\"No billing items\"",
+          "\"no billing items\"",
+          "\"No billing items \""
+        ],
+        "explanation": "The shows empty message case returns \"No billing items\". Follow the implementation with these arguments, preserving types and collection order. Example: billingEmptyMessage(0) produces \"No billing items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_bbf76c17a2379e0ac727b7b9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of billingEmptyMessage(2).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"\"",
+          "\"No billing items\""
+        ],
+        "explanation": "The hides message when items exist case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: billingEmptyMessage(0) produces \"No billing items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_3d63b4be9015af4a7098e864",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of billingEmptyMessage(1).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"\"",
+          "\" \"",
+          "null",
+          "\"No billing items\""
+        ],
+        "explanation": "The requires exactly zero case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: billingEmptyMessage(0) produces \"No billing items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_63db7546e8bcd5ed75b72180",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"count === 0 ? \\\"No billing items\\\" : \\\"\\\"\"` to `\"count === 0 ? \\\"\\\" : \\\"No billing items\\\"\"`. For arguments `[0]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"No billing items\"",
+          "\" \"",
+          "null",
+          "\"\""
+        ],
+        "explanation": "The edited code returns \"\", while the contract requires \"No billing items\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

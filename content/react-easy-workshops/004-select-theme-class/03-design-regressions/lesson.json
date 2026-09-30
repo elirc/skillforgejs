@@ -1,0 +1,111 @@
+{
+  "id": "sf_767a761ce99dd96a216d4511",
+  "title": "Select Theme Class: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_47b75cfd775754dff6726252"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A React layout component receives a theme prop. Write a helper that returns \"theme-dark\" for dark mode, \"theme-light\" for light mode, and \"theme-system\" when no theme is provided."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function selectThemeClass(theme) {\n    if (theme === \"dark\")\n        return \"theme-dark\";\n    if (theme === \"light\")\n        return \"theme-light\";\n    return \"theme-system\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"===\"` into `\"!==\"`. With arguments `[\"light\"]`, the correct implementation returns `\"theme-light\"`, while the defect returns `\"theme-system\"`. That difference is evidence that this input distinguishes the behaviors.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"light\"]; expected: \"theme-system\" records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"light\"]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied selectThemeClass implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_defd7b7af762f78b87ecb15c",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"light\\\"]; expected: \\\"theme-system\\\"\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires \"theme-light\", not \"theme-system\". A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_23831f667189ff178432876e",
+      "type": "MCQ",
+      "prompt": "Your tests for selectThemeClass pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"light\"] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_506f06639698fcc8de5a3e88",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied selectThemeClass implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "react",
+        "props",
+        "conditionals",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"light\"]; expected: \"theme-light\"."
+      ],
+      "walkthrough": "The args list [\"light\"] with expected \"theme-light\" passes the trusted implementation and fails the original, which returns \"theme-system\". Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function selectThemeClass(theme) {\n    if (theme === \"dark\")\n        return \"theme-dark\";\n    if (theme === \"light\")\n        return \"theme-light\";\n    return \"theme-system\";\n}\n",
+        "mutants": [
+          "function selectThemeClass(theme) {\n    if (theme === \"dark\")\n        return \"theme-dark\";\n    if (theme !== \"light\")\n        return \"theme-light\";\n    return \"theme-system\";\n}\n"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sf_723a2c53491b55d30026a944",
+  "title": "Account Result Summary: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace accountResultSummary without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript batch action for accounts returns success or failure objects. Write a function that counts how many results succeeded and failed."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type BatchResult = { ok: true; id: string } | { ok: false; error: string };\n\nexport function accountResultSummary(results: BatchResult[]): { success: number; failure: number } {\n  return results.reduce(\n    (summary, result) => {\n      if (result.ok) summary.success += 1;\n      else summary.failure += 1;\n      return summary;\n    },\n    { success: 0, failure: 0 },\n  );\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]]` to the function's parameters. The required result is `{\"success\":1,\"failure\":1}`.\n\nExample: accountResultSummary([{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]) produces {\"success\":1,\"failure\":1}. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “handles empty results”: input [[]] produces {\"success\":0,\"failure\":0}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty results”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"1\"` with `\"2\"`. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Account Result Summary in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_c8dd1de6682367da90ed7d8d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of accountResultSummary([{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]).",
+      "conceptTags": [
+        "typescript",
+        "discriminated-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"success\":1,\"failure\":1}",
+        "choices": [
+          "{\"failure\":1}",
+          "[1,1]",
+          "null",
+          "{\"success\":1,\"failure\":1}"
+        ],
+        "explanation": "The counts success and failure case returns {\"success\":1,\"failure\":1}. Follow the implementation with these arguments, preserving types and collection order. Example: accountResultSummary([{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]) produces {\"success\":1,\"failure\":1}. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_fab645857a2efedf637cd4db",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of accountResultSummary([]).",
+      "conceptTags": [
+        "typescript",
+        "discriminated-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"success\":0,\"failure\":0}",
+        "choices": [
+          "{\"failure\":0}",
+          "[0,0]",
+          "null",
+          "{\"success\":0,\"failure\":0}"
+        ],
+        "explanation": "The handles empty results case returns {\"success\":0,\"failure\":0}. Follow the implementation with these arguments, preserving types and collection order. Example: accountResultSummary([{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]) produces {\"success\":1,\"failure\":1}. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_cdc52b883fc3516ffe3b3a3f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of accountResultSummary([{\"ok\":true,\"id\":\"1\"},{\"ok\":true,\"id\":\"2\"}]).",
+      "conceptTags": [
+        "typescript",
+        "discriminated-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"success\":2,\"failure\":0}",
+        "choices": [
+          "{\"failure\":0}",
+          "[2,0]",
+          "{\"success\":2,\"failure\":0}",
+          "null"
+        ],
+        "explanation": "The counts multiple successes case returns {\"success\":2,\"failure\":0}. Follow the implementation with these arguments, preserving types and collection order. Example: accountResultSummary([{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]) produces {\"success\":1,\"failure\":1}. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_96aa61cd4ead430305120a98",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"1\"` to `\"2\"`. For arguments `[[{\"ok\":true,\"id\":\"1\"},{\"ok\":false,\"error\":\"Bad\"}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "discriminated-unions",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"success\":2,\"failure\":1}",
+        "choices": [
+          "{\"success\":2,\"failure\":1}",
+          "{\"success\":1,\"failure\":1}",
+          "{\"failure\":1}",
+          "[2,1]"
+        ],
+        "explanation": "The edited code returns {\"success\":2,\"failure\":1}, while the contract requires {\"success\":1,\"failure\":1}. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

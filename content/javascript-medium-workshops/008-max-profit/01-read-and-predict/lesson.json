@@ -1,0 +1,123 @@
+{
+  "id": "sf_e50c4e3f7d5fcd7f37f02468",
+  "title": "Best Stock Profit: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace maxProfit without running it and distinguish the contract from an implementation.\n\n**The contract.** A stock practice app receives one price per day. Write a function that returns the maximum profit from buying once and selling later. Return 0 when no profitable trade exists."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function maxProfit(prices) {\n    let minPrice = Infinity;\n    let best = 0;\n    for (const price of prices) {\n        minPrice = Math.min(minPrice, price);\n        best = Math.max(best, price - minPrice);\n    }\n    return best;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[7,1,5,3,6,4]]` to the function's parameters. The required result is `5`.\n\nExample: maxProfit([7,1,5,3,6,4]) produces 5. Track the cheapest earlier buying price and the best profit so far. A candidate sale must use an earlier buy, then update the running minimum.\n\nCompare “returns 0 for decreasing prices”: input [[9,7,4,1]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Track the cheapest earlier buying price and the best profit so far. A candidate sale must use an earlier buy, then update the running minimum.\n\nTempting mistake: Subtracting the global minimum from the global maximum ignores whether buying happened before selling.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. One pass costs O(n) time and O(1) additional space.\n\nRegression check: preserve the contract illustrated by “returns 0 for decreasing prices”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Best Stock Profit in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_da163c6ac38aca0684fa5a8f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of maxProfit([7,1,5,3,6,4]).",
+      "conceptTags": [
+        "arrays",
+        "greedy",
+        "tracking-minimum",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "5",
+        "choices": [
+          "5",
+          "6",
+          "4",
+          "\"5\""
+        ],
+        "explanation": "The finds the best later sale case returns 5. Follow the implementation with these arguments, preserving types and collection order. Example: maxProfit([7,1,5,3,6,4]) produces 5. Track the cheapest earlier buying price and the best profit so far. A candidate sale must use an earlier buy, then update the running minimum."
+      }
+    },
+    {
+      "id": "sf_9afc3181b8078feb7ea4df2b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of maxProfit([9,7,4,1]).",
+      "conceptTags": [
+        "arrays",
+        "greedy",
+        "tracking-minimum",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "0",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The returns 0 for decreasing prices case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: maxProfit([7,1,5,3,6,4]) produces 5. Track the cheapest earlier buying price and the best profit so far. A candidate sale must use an earlier buy, then update the running minimum."
+      }
+    },
+    {
+      "id": "sf_40418116fed30c220923678a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of maxProfit([5]).",
+      "conceptTags": [
+        "arrays",
+        "greedy",
+        "tracking-minimum",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "0",
+          "1",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The handles one price case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: maxProfit([7,1,5,3,6,4]) produces 5. Track the cheapest earlier buying price and the best profit so far. A candidate sale must use an earlier buy, then update the running minimum."
+      }
+    },
+    {
+      "id": "sf_7738d52c8927143e4a2febf4",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[9,7,4,1]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "greedy",
+        "tracking-minimum",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "1",
+        "choices": [
+          "0",
+          "2",
+          "1",
+          "\"1\""
+        ],
+        "explanation": "The edited code returns 1, while the contract requires 0. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

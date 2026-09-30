@@ -1,0 +1,123 @@
+{
+  "id": "sf_042505918bebb508c07f748a",
+  "title": "Requires Any Role: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace requiresAnyRole without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript route guard receives the current user roles and the roles allowed for a route. Write a function that returns true when the user has at least one allowed role."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export function requiresAnyRole(userRoles: string[], allowedRoles: string[]): boolean {\n  const allowed = new Set(allowedRoles);\n  return userRoles.some((role) => allowed.has(role));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"admin\",\"editor\"],[\"admin\"]]` to the function's parameters. The required result is `true`.\n\nExample: requiresAnyRole([\"admin\",\"editor\"], [\"admin\"]) produces true. The result must follow this precise rule: A TypeScript route guard receives the current user roles and the roles allowed for a route. Write a function that returns true when the user has at least one allowed role. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “rejects missing roles”: input [[\"viewer\"],[\"admin\",\"editor\"]] produces false. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A TypeScript route guard receives the current user roles and the roles allowed for a route. Write a function that returns true when the user has at least one allowed role. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the rejects missing roles case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses some. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “rejects missing roles”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"some\"` with `\"every\"`. The methods some and every encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Requires Any Role in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_3a5b29d2c6727653e63d1d04",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of requiresAnyRole([\"admin\",\"editor\"], [\"admin\"]).",
+      "conceptTags": [
+        "typescript",
+        "sets",
+        "authorization",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "true",
+          "false",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The allows matching roles case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: requiresAnyRole([\"admin\",\"editor\"], [\"admin\"]) produces true. The result must follow this precise rule: A TypeScript route guard receives the current user roles and the roles allowed for a route. Write a function that returns true when the user has at least one allowed role. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_bb29f1b2555e7d7ac77416e0",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of requiresAnyRole([\"viewer\"], [\"admin\",\"editor\"]).",
+      "conceptTags": [
+        "typescript",
+        "sets",
+        "authorization",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "\"false\"",
+          "null",
+          "false"
+        ],
+        "explanation": "The rejects missing roles case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: requiresAnyRole([\"admin\",\"editor\"], [\"admin\"]) produces true. The result must follow this precise rule: A TypeScript route guard receives the current user roles and the roles allowed for a route. Write a function that returns true when the user has at least one allowed role. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_61103410db9b62fbc3dbbf18",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of requiresAnyRole([\"admin\"], []).",
+      "conceptTags": [
+        "typescript",
+        "sets",
+        "authorization",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "false",
+          "true",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The handles empty allowed roles case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: requiresAnyRole([\"admin\",\"editor\"], [\"admin\"]) produces true. The result must follow this precise rule: A TypeScript route guard receives the current user roles and the roles allowed for a route. Write a function that returns true when the user has at least one allowed role. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_4134fac2c84734f859231a96",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"some\"` to `\"every\"`. For arguments `[[\"admin\",\"editor\"],[\"admin\"]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "sets",
+        "authorization",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "false",
+          "true",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The edited code returns false, while the contract requires true. The methods some and every encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

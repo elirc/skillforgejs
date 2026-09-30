@@ -1,0 +1,119 @@
+{
+  "id": "sf_4b5f2cd02d7cf6f2793f45d0",
+  "title": "Readonly Total: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace readonlyTotal without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript helper receives a readonly list of numbers from shared state. Write a function that returns the total without mutating the list."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export function readonlyTotal(values: readonly number[]): number {\n  return values.reduce((total, value) => total + value, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3]]` to the function's parameters. The required result is `6`.\n\nExample: readonlyTotal([1,2,3]) produces 6. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “handles empty values”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Readonly Total in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_3f192c4d14debc5cd08d990a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of readonlyTotal([1,2,3]).",
+      "conceptTags": [
+        "typescript",
+        "readonly-arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "6",
+        "choices": [
+          "7",
+          "5",
+          "6",
+          "\"6\""
+        ],
+        "explanation": "The sums readonly values case returns 6. Follow the implementation with these arguments, preserving types and collection order. Example: readonlyTotal([1,2,3]) produces 6. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_dce70ef560e750cb8585a23b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of readonlyTotal([]).",
+      "conceptTags": [
+        "typescript",
+        "readonly-arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "\"0\"",
+          "0"
+        ],
+        "explanation": "The handles empty values case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: readonlyTotal([1,2,3]) produces 6. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_2135c68dc6de2b57369aca60",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of readonlyTotal([5,-2]).",
+      "conceptTags": [
+        "typescript",
+        "readonly-arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "4",
+          "2",
+          "3",
+          "\"3\""
+        ],
+        "explanation": "The handles negatives case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: readonlyTotal([1,2,3]) produces 6. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_011c59c9d8abd1d2643f9469",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[1,2,3]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "readonly-arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "7",
+        "choices": [
+          "6",
+          "8",
+          "7",
+          "\"7\""
+        ],
+        "explanation": "The edited code returns 7, while the contract requires 6. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

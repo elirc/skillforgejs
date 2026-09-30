@@ -1,0 +1,119 @@
+{
+  "id": "sf_feca67b17fabc656a422e8e1",
+  "title": "Slugify a Title: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace slugifyTitle without running it and distinguish the contract from an implementation.\n\n**The contract.** A blog editor needs URL-friendly titles. Write a function that lowercases the title, removes punctuation, trims extra spaces, and joins remaining words with hyphens."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function slugifyTitle(title) {\n    return title\n        .toLowerCase()\n        .replace(/[^a-z0-9\\s-]/g, \"\")\n        .trim()\n        .split(/\\s+/)\n        .filter(Boolean)\n        .join(\"-\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"Hello World Today\"]` to the function's parameters. The required result is `\"hello-world-today\"`.\n\nExample: slugifyTitle(\"Hello World Today\") produces \"hello-world-today\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “removes punctuation”: input [\"Build, Test, Ship!\"] produces \"build-test-ship\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nThe reference uses split, filter, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “removes punctuation”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"toLowerCase\"` with `\"toUpperCase\"`. The methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Slugify a Title in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_51a146ca4e323702e7ded5ee",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of slugifyTitle(\"Hello World Today\").",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"hello-world-today\"",
+        "choices": [
+          "\"HELLO-WORLD-TODAY\"",
+          "\"hello-world-today \"",
+          "null",
+          "\"hello-world-today\""
+        ],
+        "explanation": "The slugifies a normal title case returns \"hello-world-today\". Follow the implementation with these arguments, preserving types and collection order. Example: slugifyTitle(\"Hello World Today\") produces \"hello-world-today\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_f4943e84f5ec29c32987dde2",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of slugifyTitle(\"Build, Test, Ship!\").",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"build-test-ship\"",
+        "choices": [
+          "\"build-test-ship\"",
+          "\"BUILD-TEST-SHIP\"",
+          "\"build-test-ship \"",
+          "null"
+        ],
+        "explanation": "The removes punctuation case returns \"build-test-ship\". Follow the implementation with these arguments, preserving types and collection order. Example: slugifyTitle(\"Hello World Today\") produces \"hello-world-today\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_0fbd7f07e006dffc6804d169",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of slugifyTitle(\"  TypeScript   Basics  \").",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"typescript-basics\"",
+        "choices": [
+          "\"TYPESCRIPT-BASICS\"",
+          "\"typescript-basics\"",
+          "\"typescript-basics \"",
+          "null"
+        ],
+        "explanation": "The trims repeated spaces case returns \"typescript-basics\". Follow the implementation with these arguments, preserving types and collection order. Example: slugifyTitle(\"Hello World Today\") produces \"hello-world-today\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_384e10dc5645033a886ab2f5",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"toLowerCase\"` to `\"toUpperCase\"`. For arguments `[\"Hello World Today\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"hello-world-today\"",
+          "\"\"",
+          "\" \"",
+          "null"
+        ],
+        "explanation": "The edited code returns \"\", while the contract requires \"hello-world-today\". The methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

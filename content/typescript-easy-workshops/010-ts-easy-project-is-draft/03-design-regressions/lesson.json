@@ -1,0 +1,108 @@
+{
+  "id": "sf_8315712fcd0f39d1fd222ec5",
+  "title": "Project Is Draft: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_f35e43cacf96fe598e145c40"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A TypeScript workflow uses status strings for projects. Write a function that returns true only when status is \"draft\"."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Status = \"draft\" | \"published\" | \"archived\";\n\nexport function projectIsDraft(status: Status): boolean {\n  return status === \"draft\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"===\"` into `\"!==\"`. With arguments `[\"draft\"]`, the correct implementation returns `true`, while the defect returns `false`. That difference is evidence that this input distinguishes the behaviors.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"draft\"]; expected: false records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"draft\"]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied projectIsDraft implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_843ae50ddd7282fc39acc876",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"draft\\\"]; expected: false\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It records the original defect and disagrees with the documented contract",
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires true, not false. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_6aa7368e270a8df2ac485187",
+      "type": "MCQ",
+      "prompt": "Your tests for projectIsDraft pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"draft\"] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_ed219d3eab3c31ca45da8787",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "typescript",
+      "prompt": "Keep the supplied projectIsDraft implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "typescript",
+        "literal-unions",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"draft\"]; expected: true."
+      ],
+      "walkthrough": "The args list [\"draft\"] with expected true passes the trusted implementation and fails the original, which returns false. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function projectIsDraft(status) {\n    return status === \"draft\";\n}\n",
+        "mutants": [
+          "function projectIsDraft(status) {\n    return status !== \"draft\";\n}\n"
+        ]
+      }
+    }
+  ]
+}

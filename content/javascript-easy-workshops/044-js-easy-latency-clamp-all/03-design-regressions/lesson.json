@@ -1,0 +1,108 @@
+{
+  "id": "sf_f4f56d2c69d016d9a7ca9312",
+  "title": "Latency Clamp All: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_aaacf00ff26d8fcab24fd00a"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A latency chart must keep every measurement inside a visible range. Write a function that returns a new array where values below min become min and values above max become max."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function latencyClampAll(values, min, max) {\n    return values.map((value) => Math.min(Math.max(value, min), max));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"min\"` into `\"max\"`. With arguments `[[45,100,305],50,300]`, the correct implementation returns `[50,100,300]`, while the defect returns `[300,300,305]`. That difference is evidence that this input distinguishes the behaviors.\n\nThe methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [[45,100,305],50,300]; expected: [300,300,305] records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[[45,100,305],50,300]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied latencyClampAll implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_8a76887ea0a36f5afe68d5d4",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [[45,100,305],50,300]; expected: [300,300,305]\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It records the original defect and disagrees with the documented contract",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires [50,100,300], not [300,300,305]. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_dea60fe1a255c441e91e9444",
+      "type": "MCQ",
+      "prompt": "Your tests for latencyClampAll pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [[45,100,305],50,300] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_301c2ec92a52cb43cd3c5bf6",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied latencyClampAll implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [[45,100,305],50,300]; expected: [50,100,300]."
+      ],
+      "walkthrough": "The args list [[45,100,305],50,300] with expected [50,100,300] passes the trusted implementation and fails the original, which returns [300,300,305]. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function latencyClampAll(values, min, max) {\n    return values.map((value) => Math.min(Math.max(value, min), max));\n}\n",
+        "mutants": [
+          "function latencyClampAll(values, min, max) {\n    return values.map((value) => Math.max(Math.max(value, min), max));\n}\n"
+        ]
+      }
+    }
+  ]
+}

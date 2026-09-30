@@ -1,0 +1,123 @@
+{
+  "id": "sf_9bd8a0c22512c04d9ca3c66c",
+  "title": "Compact an Object: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace compactObject without running it and distinguish the contract from an implementation.\n\n**The contract.** A profile form sends optional fields to an API. Write a function that returns a new object without keys whose values are null, undefined, or an empty string. Keep useful values like false, 0, and non-empty strings."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function compactObject(input) {\n    const output = {};\n    for (const [key, value] of Object.entries(input)) {\n        if (value !== null && value !== undefined && value !== \"\") {\n            output[key] = value;\n        }\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"name\":\"Ada\",\"title\":\"\",\"score\":null}]` to the function's parameters. The required result is `{\"name\":\"Ada\"}`.\n\nExample: compactObject({\"name\":\"Ada\",\"title\":\"\",\"score\":null}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A profile form sends optional fields to an API. Write a function that returns a new object without keys whose values are null, undefined, or an empty string. Keep useful values like false, 0, and non-empty strings. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “keeps false and zero”: input [{\"active\":false,\"count\":0}] produces {\"active\":false,\"count\":0}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A profile form sends optional fields to an API. Write a function that returns a new object without keys whose values are null, undefined, or an empty string. Keep useful values like false, 0, and non-empty strings. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the keeps false and zero case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps false and zero”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"!==\"` with `\"===\"`. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Compact an Object in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7abbc2cf33c665c0ec8a7140",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of compactObject({\"name\":\"Ada\",\"title\":\"\",\"score\":null}).",
+      "conceptTags": [
+        "objects",
+        "filtering",
+        "truthiness",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"name\":\"Ada\"}",
+        "choices": [
+          "{}",
+          "[\"Ada\"]",
+          "null",
+          "{\"name\":\"Ada\"}"
+        ],
+        "explanation": "The removes empty values case returns {\"name\":\"Ada\"}. Follow the implementation with these arguments, preserving types and collection order. Example: compactObject({\"name\":\"Ada\",\"title\":\"\",\"score\":null}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A profile form sends optional fields to an API. Write a function that returns a new object without keys whose values are null, undefined, or an empty string. Keep useful values like false, 0, and non-empty strings. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_5137e7137f9658dd201492a2",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of compactObject({\"active\":false,\"count\":0}).",
+      "conceptTags": [
+        "objects",
+        "filtering",
+        "truthiness",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"active\":false,\"count\":0}",
+        "choices": [
+          "{\"active\":false,\"count\":0}",
+          "{\"count\":0}",
+          "[false,0]",
+          "null"
+        ],
+        "explanation": "The keeps false and zero case returns {\"active\":false,\"count\":0}. Follow the implementation with these arguments, preserving types and collection order. Example: compactObject({\"name\":\"Ada\",\"title\":\"\",\"score\":null}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A profile form sends optional fields to an API. Write a function that returns a new object without keys whose values are null, undefined, or an empty string. Keep useful values like false, 0, and non-empty strings. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_995d32468ef445313b5a884a",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of compactObject({\"a\":1,\"b\":\"x\"}).",
+      "conceptTags": [
+        "objects",
+        "filtering",
+        "truthiness",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"a\":1,\"b\":\"x\"}",
+        "choices": [
+          "{\"a\":1,\"b\":\"x\"}",
+          "{\"b\":\"x\"}",
+          "[1,\"x\"]",
+          "null"
+        ],
+        "explanation": "The handles already compact objects case returns {\"a\":1,\"b\":\"x\"}. Follow the implementation with these arguments, preserving types and collection order. Example: compactObject({\"name\":\"Ada\",\"title\":\"\",\"score\":null}) produces {\"name\":\"Ada\"}. The result must follow this precise rule: A profile form sends optional fields to an API. Write a function that returns a new object without keys whose values are null, undefined, or an empty string. Keep useful values like false, 0, and non-empty strings. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_cb7100164704cb18f3718a4b",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"!==\"` to `\"===\"`. For arguments `[{\"name\":\"Ada\",\"title\":\"\",\"score\":null}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "objects",
+        "filtering",
+        "truthiness",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"score\":null}",
+        "choices": [
+          "{\"name\":\"Ada\"}",
+          "{\"score\":null}",
+          "{}",
+          "[null]"
+        ],
+        "explanation": "The edited code returns {\"score\":null}, while the contract requires {\"name\":\"Ada\"}. An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    }
+  ]
+}

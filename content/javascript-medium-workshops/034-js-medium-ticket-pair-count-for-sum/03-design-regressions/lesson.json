@@ -1,0 +1,108 @@
+{
+  "id": "sf_fe08c6dbae48a6b7cc814dc3",
+  "title": "Ticket Pair Count For Sum: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_ae15b797a9a39322fc19c4cf"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A ticket puzzle counts how many earlier values can pair with the current value to reach a target. Write a function that returns the number of index pairs whose values add to target."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function ticketPairCountForSum(values, target) {\n    const seen = new Map();\n    let pairs = 0;\n    for (const value of values) {\n        pairs += seen.get(target - value) ?? 0;\n        seen.set(value, (seen.get(value) ?? 0) + 1);\n    }\n    return pairs;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"0\"` into `\"1\"`. With arguments `[[1,2,3,4],5]`, the correct implementation returns `2`, while the defect returns `3`. That difference is evidence that this input distinguishes the behaviors.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [[1,2,3,4],5]; expected: 3 records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[[1,2,3,4],5]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied ticketPairCountForSum implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_8aca0acba38339879d6f7842",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [[1,2,3,4],5]; expected: 3\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "arrays",
+        "maps",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It records the original defect and disagrees with the documented contract",
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires 2, not 3. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_7b243aa41b65c319b7658fdc",
+      "type": "MCQ",
+      "prompt": "Your tests for ticketPairCountForSum pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "arrays",
+        "maps",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [[1,2,3,4],5] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_31cbee80c9d7646527527db9",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied ticketPairCountForSum implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "arrays",
+        "maps",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [[1,2,3,4],5]; expected: 2."
+      ],
+      "walkthrough": "The args list [[1,2,3,4],5] with expected 2 passes the trusted implementation and fails the original, which returns 3. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function ticketPairCountForSum(values, target) {\n    const seen = new Map();\n    let pairs = 0;\n    for (const value of values) {\n        pairs += seen.get(target - value) ?? 0;\n        seen.set(value, (seen.get(value) ?? 0) + 1);\n    }\n    return pairs;\n}\n",
+        "mutants": [
+          "function ticketPairCountForSum(values, target) {\n    const seen = new Map();\n    let pairs = 1;\n    for (const value of values) {\n        pairs += seen.get(target - value) ?? 0;\n        seen.set(value, (seen.get(value) ?? 0) + 1);\n    }\n    return pairs;\n}\n"
+        ]
+      }
+    }
+  ]
+}

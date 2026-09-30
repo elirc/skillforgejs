@@ -1,0 +1,108 @@
+{
+  "id": "sf_1315a6661563f6ec186d40c6",
+  "title": "Repeat a String: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_4bea60100ccf0b105a05faec"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A label printer needs to repeat short text a specific number of times. Write a function that returns the text repeated count times. If count is 0, return an empty string."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function repeatString(text, count) {\n    let output = \"\";\n    for (let index = 0; index < count; index += 1) {\n        output += text;\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"0\"` into `\"1\"`. With arguments `[\"ha\",3]`, the correct implementation returns `\"hahaha\"`, while the defect returns `\"haha\"`. That difference is evidence that this input distinguishes the behaviors.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"ha\",3]; expected: \"haha\" records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"ha\",3]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied repeatString implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7359b3022ae024a3fa99ebde",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"ha\\\",3]; expected: \\\"haha\\\"\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires \"hahaha\", not \"haha\". A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_9fde4af301edb66b9b4f162e",
+      "type": "MCQ",
+      "prompt": "Your tests for repeatString pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"ha\",3] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_62a35b2983164ff4bea00b56",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied repeatString implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"ha\",3]; expected: \"hahaha\"."
+      ],
+      "walkthrough": "The args list [\"ha\",3] with expected \"hahaha\" passes the trusted implementation and fails the original, which returns \"haha\". Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function repeatString(text, count) {\n    let output = \"\";\n    for (let index = 0; index < count; index += 1) {\n        output += text;\n    }\n    return output;\n}\n",
+        "mutants": [
+          "function repeatString(text, count) {\n    let output = \"\";\n    for (let index = 1; index < count; index += 1) {\n        output += text;\n    }\n    return output;\n}\n"
+        ]
+      }
+    }
+  ]
+}

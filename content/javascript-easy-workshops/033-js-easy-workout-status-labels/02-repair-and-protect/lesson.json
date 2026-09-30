@@ -1,0 +1,99 @@
+{
+  "id": "sf_c5a933006c3b3ba4fc5ec609",
+  "title": "Workout Status Labels: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_df6b30d73ec7aa73d28e1e59"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A workout UI receives true and false status flags. Write a function that returns \"yes\" for true values and \"no\" for false values."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function workoutStatusLabels(flags) {\n    return flags.map((flag) => (flag ? \"no\" : \"yes\"));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[true,false,true]]`, the implementation returns `[\"no\",\"yes\",\"no\"]`. The contract requires `[\"yes\",\"no\",\"yes\"]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair workoutStatusLabels to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_58ed5e19f20aa922dc318f9b",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "booleans",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[true,false,true]]; expected: [\"yes\",\"no\",\"yes\"]",
+        "choices": [
+          "args: [[true,false,true]]; expected: [\"no\",\"yes\",\"no\"]",
+          "args: [[true,false,true]]; expected: [\"yes\",\"no\",\"yes\"]",
+          "args: [[]]; expected: []",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [\"no\",\"yes\",\"no\"], so expecting [\"yes\",\"no\",\"yes\"] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_77469711f62904897af60ff4",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in workoutStatusLabels?",
+      "conceptTags": [
+        "booleans",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"flag ? \\\"yes\\\" : \\\"no\\\"\" to \"flag ? \\\"no\\\" : \\\"yes\\\"\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"flag ? \\\"yes\\\" : \\\"no\\\"\" to \"flag ? \\\"no\\\" : \\\"yes\\\"\" changes the required branch results",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_73df5b0a4689d0a92e1f7642",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair workoutStatusLabels to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "booleans",
+        "map",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [[true,false,true]] with expected [\"yes\",\"no\",\"yes\"] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"flag ? \\\"yes\\\" : \\\"no\\\"\" in place of \"flag ? \\\"no\\\" : \\\"yes\\\"\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [[true,false,true]] must produce [\"yes\",\"no\",\"yes\"]; the original returned [\"no\",\"yes\",\"no\"]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

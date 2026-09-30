@@ -1,0 +1,99 @@
+{
+  "id": "sf_d17ccaf1dcc32a9348deb942",
+  "title": "Workout Scale Values: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_dd2e0a3e905b8c7aa06861a7"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A workout preview applies the same multiplier to every rep count. Write a function that returns a new array with every value multiplied by the factor."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function workoutScaleValues(values, factor) {\n    return values.map((value) => value + factor);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[1,2,3],4]`, the implementation returns `[5,6,7]`. The contract requires `[4,8,12]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nMultiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles zero factor”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair workoutScaleValues to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_c184a38adf9a53d451ba84ac",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[1,2,3],4]; expected: [4,8,12]",
+        "choices": [
+          "args: [[1,2,3],4]; expected: [5,6,7]",
+          "args: [[],4]; expected: []",
+          "No cases; the implementation compiles",
+          "args: [[1,2,3],4]; expected: [4,8,12]"
+        ],
+        "explanation": "For these arguments the original bug returns [5,6,7], so expecting [4,8,12] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_9f89f2dc8a856216a88291b5",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in workoutScaleValues?",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"*\" to \"+\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"*\" to \"+\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    },
+    {
+      "id": "sf_a8bc3024ccc5919dee94819f",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair workoutScaleValues to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.",
+        "Use args [[1,2,3],4] with expected [4,8,12] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"*\" in place of \"+\". Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.\n\nThe fixture [[1,2,3],4] must produce [4,8,12]; the original returned [5,6,7]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "sf_5f6ca5a6eac10d8f9f484963",
+  "title": "Counter Reducer: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace counterReducer without running it and distinguish the contract from an implementation.\n\n**The contract.** A React useReducer counter supports increment, decrement, and reset actions. Write the reducer function that returns the next count for action types \"increment\", \"decrement\", and \"reset\"."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function counterReducer(count, action) {\n    if (action.type === \"increment\")\n        return count + 1;\n    if (action.type === \"decrement\")\n        return count - 1;\n    return 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[2,{\"type\":\"increment\"}]` to the function's parameters. The required result is `3`.\n\nExample: counterReducer(2, {\"type\":\"increment\"}) produces 3. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nCompare “decrements”: input [2,{\"type\":\"decrement\"}] produces 1. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nTempting mistake: Mutating the previous state can corrupt undo and comparisons. Copying only the outer collection still shares nested objects.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “decrements”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"1\"` with `\"2\"`. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Counter Reducer in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_158c976a656d5f945b4c46c9",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of counterReducer(2, {\"type\":\"increment\"}).",
+      "conceptTags": [
+        "react",
+        "reducers",
+        "state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "4",
+          "2",
+          "3",
+          "\"3\""
+        ],
+        "explanation": "The increments case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: counterReducer(2, {\"type\":\"increment\"}) produces 3. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_d91bf8e43022292a898d6ad0",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of counterReducer(2, {\"type\":\"decrement\"}).",
+      "conceptTags": [
+        "react",
+        "reducers",
+        "state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "1",
+        "choices": [
+          "2",
+          "1",
+          "0",
+          "\"1\""
+        ],
+        "explanation": "The decrements case returns 1. Follow the implementation with these arguments, preserving types and collection order. Example: counterReducer(2, {\"type\":\"increment\"}) produces 3. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_aa9516c0a4ac77a062c952ab",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of counterReducer(9, {\"type\":\"reset\"}).",
+      "conceptTags": [
+        "react",
+        "reducers",
+        "state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "0",
+          "\"0\""
+        ],
+        "explanation": "The resets case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: counterReducer(2, {\"type\":\"increment\"}) produces 3. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_a976d8078dba3a5d8f606a2a",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"1\"` to `\"2\"`. For arguments `[2,{\"type\":\"increment\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "reducers",
+        "state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "4",
+        "choices": [
+          "3",
+          "5",
+          "\"4\"",
+          "4"
+        ],
+        "explanation": "The edited code returns 4, while the contract requires 3. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

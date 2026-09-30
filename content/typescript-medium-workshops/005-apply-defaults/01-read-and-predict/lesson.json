@@ -1,0 +1,123 @@
+{
+  "id": "sf_e42f562952433a5a05aed713",
+  "title": "Apply Defaults: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace applyDefaults without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript config loader has defaults and partial user config. Write a function that returns a new config where user-provided values replace defaults."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Config = { retries: number; timeout: number; verbose: boolean };\n\nexport function applyDefaults(defaults: Config, userConfig: Partial<Config>): Config {\n  return { ...defaults, ...userConfig };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]` to the function's parameters. The required result is `{\"retries\":3,\"timeout\":2000,\"verbose\":false}`.\n\nExample: applyDefaults({\"retries\":3,\"timeout\":1000,\"verbose\":false}, {\"timeout\":2000}) produces {\"retries\":3,\"timeout\":2000,\"verbose\":false}. Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nCompare “keeps false overrides”: input [{\"retries\":3,\"timeout\":1000,\"verbose\":true},{\"verbose\":false}] produces {\"retries\":3,\"timeout\":1000,\"verbose\":false}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nTempting mistake: A truthiness check also replaces 0, false, and an empty string. Nullish absence and falsiness are different rules.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps false overrides”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"{ ...defaults, ...userConfig }\"` with `\"{...userConfig, ...defaults}\"`. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Apply Defaults in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_b81fc3cec67746e8666e0f3e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of applyDefaults({\"retries\":3,\"timeout\":1000,\"verbose\":false}, {\"timeout\":2000}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"retries\":3,\"timeout\":2000,\"verbose\":false}",
+        "choices": [
+          "{\"timeout\":2000,\"verbose\":false}",
+          "[3,2000,false]",
+          "null",
+          "{\"retries\":3,\"timeout\":2000,\"verbose\":false}"
+        ],
+        "explanation": "The applies partial config case returns {\"retries\":3,\"timeout\":2000,\"verbose\":false}. Follow the implementation with these arguments, preserving types and collection order. Example: applyDefaults({\"retries\":3,\"timeout\":1000,\"verbose\":false}, {\"timeout\":2000}) produces {\"retries\":3,\"timeout\":2000,\"verbose\":false}. Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_035139d0306502a346b47fec",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of applyDefaults({\"retries\":3,\"timeout\":1000,\"verbose\":true}, {\"verbose\":false}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"retries\":3,\"timeout\":1000,\"verbose\":false}",
+        "choices": [
+          "{\"retries\":3,\"timeout\":1000,\"verbose\":false}",
+          "{\"timeout\":1000,\"verbose\":false}",
+          "[3,1000,false]",
+          "null"
+        ],
+        "explanation": "The keeps false overrides case returns {\"retries\":3,\"timeout\":1000,\"verbose\":false}. Follow the implementation with these arguments, preserving types and collection order. Example: applyDefaults({\"retries\":3,\"timeout\":1000,\"verbose\":false}, {\"timeout\":2000}) produces {\"retries\":3,\"timeout\":2000,\"verbose\":false}. Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_f1b4b5913f23e83c9cdd3211",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of applyDefaults({\"retries\":1,\"timeout\":500,\"verbose\":false}, {}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"retries\":1,\"timeout\":500,\"verbose\":false}",
+        "choices": [
+          "{\"timeout\":500,\"verbose\":false}",
+          "{\"retries\":1,\"timeout\":500,\"verbose\":false}",
+          "[1,500,false]",
+          "null"
+        ],
+        "explanation": "The keeps defaults when user config is empty case returns {\"retries\":1,\"timeout\":500,\"verbose\":false}. Follow the implementation with these arguments, preserving types and collection order. Example: applyDefaults({\"retries\":3,\"timeout\":1000,\"verbose\":false}, {\"timeout\":2000}) produces {\"retries\":3,\"timeout\":2000,\"verbose\":false}. Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_3495ab3a83c4396a06acf826",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"{ ...defaults, ...userConfig }\"` to `\"{...userConfig, ...defaults}\"`. For arguments `[{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"timeout\":1000,\"retries\":3,\"verbose\":false}",
+        "choices": [
+          "{\"retries\":3,\"timeout\":2000,\"verbose\":false}",
+          "{\"retries\":3,\"verbose\":false}",
+          "{\"timeout\":1000,\"retries\":3,\"verbose\":false}",
+          "[1000,3,false]"
+        ],
+        "explanation": "The edited code returns {\"timeout\":1000,\"retries\":3,\"verbose\":false}, while the contract requires {\"retries\":3,\"timeout\":2000,\"verbose\":false}. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    }
+  ]
+}

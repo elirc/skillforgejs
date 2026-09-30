@@ -1,0 +1,99 @@
+{
+  "id": "sf_dcd2de2f437007231aaca6ae",
+  "title": "Project Fallback Name: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_f8a1ae9488754e01628e3fdd"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript card may receive a custom display name for projects. Write a function that returns displayName when it is present, otherwise returns the fallback name."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type ProjectCard = { displayName?: string; fallbackName: string };\n\nexport function projectFallbackName(card: ProjectCard): string {\n  return card.displayName || card.fallbackName;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"displayName\":\"\",\"fallbackName\":\"Fallback\"}]`, the implementation returns `\"Fallback\"`. The contract requires `\"\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nNullish coalescing falls back only for null or undefined. Logical OR also replaces zero, false, and an empty string; these can be valid domain values."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nTempting mistake: A truthiness check also replaces 0, false, and an empty string. Nullish absence and falsiness are different rules.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “uses fallback name”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair projectFallbackName to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d95faaff25627e30d36f07a3",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"displayName\":\"\",\"fallbackName\":\"Fallback\"}]; expected: \"\"",
+        "choices": [
+          "args: [{\"displayName\":\"\",\"fallbackName\":\"Fallback\"}]; expected: \"Fallback\"",
+          "args: [{\"displayName\":\"\",\"fallbackName\":\"Fallback\"}]; expected: \"\"",
+          "args: [{\"displayName\":\"Custom\",\"fallbackName\":\"Fallback\"}]; expected: \"Custom\"",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns \"Fallback\", so expecting \"\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_1bf113c673c922449ebd020c",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in projectFallbackName?",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"??\" to \"||\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"??\" to \"||\" changes the required operator semantics",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Nullish coalescing falls back only for null or undefined. Logical OR also replaces zero, false, and an empty string; these can be valid domain values."
+      }
+    },
+    {
+      "id": "sf_bed3119d66511b0afb37ead3",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair projectFallbackName to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Nullish coalescing falls back only for null or undefined. Logical OR also replaces zero, false, and an empty string; these can be valid domain values.",
+        "Use args [{\"displayName\":\"\",\"fallbackName\":\"Fallback\"}] with expected \"\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"??\" in place of \"||\". Nullish coalescing falls back only for null or undefined. Logical OR also replaces zero, false, and an empty string; these can be valid domain values.\n\nThe fixture [{\"displayName\":\"\",\"fallbackName\":\"Fallback\"}] must produce \"\"; the original returned \"Fallback\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

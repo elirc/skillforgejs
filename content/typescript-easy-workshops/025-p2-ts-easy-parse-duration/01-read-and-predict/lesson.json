@@ -1,0 +1,127 @@
+{
+  "id": "sf_656b6e8e402e90b4c7038bc5",
+  "title": "Parse a Human Duration: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace parseDuration without running it and distinguish the contract from an implementation.\n\n**The contract.** A reminder form accepts durations like `1h30m`, `45s`, `2d` or `1h 15m 10s`. Write `parseDuration(text)` returning the total number of seconds, or `null` if the text is invalid. Units are `d`, `h`, `m`, `s` (case-insensitive), each with a non-negative integer before it, each used at most once and in that order (largest first). Spaces are allowed around and between parts. At least one part is required; anything else (unknown unit, a bare number, repeated or out-of-order units, leftover text) is invalid."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "const PATTERN = /^\\s*(?:(\\d+)\\s*d)?\\s*(?:(\\d+)\\s*h)?\\s*(?:(\\d+)\\s*m)?\\s*(?:(\\d+)\\s*s)?\\s*$/i;\nconst UNIT_SECONDS = [86400, 3600, 60, 1];\n\nexport function parseDuration(text: string): number | null {\n  const match = PATTERN.exec(text);\n  if (!match) return null;\n  const parts = match.slice(1, 5);\n  if (parts.every((part) => part === undefined)) return null;\n  return parts.reduce((total, part, i) => total + (part === undefined ? 0 : Number(part) * UNIT_SECONDS[i]), 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"1h30m\"]` to the function's parameters. The required result is `5400`.\n\nWrite one regular expression that describes the whole allowed shape: an optional `number d`, then an optional `number h`, then optional `number m`, then optional `number s`, with optional spaces between them, anchored with `^` and `$` so nothing else may appear. Each number is a capture group. If the text does not match, or none of the groups captured anything, it is invalid. Otherwise add up days x 86400, hours x 3600, minutes x 60 and seconds."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Anchoring (`^...$`) is what rejects leftovers such as `10` or `5m later`; the fixed order of optional groups is what rejects `1m1h` and `1h1h` without extra bookkeeping. Use the `i` flag for `1H`, and check that at least one group matched, because an all-optional regex also matches the empty string. Return `number | null` rather than throwing - a form validator wants a value it can test. Complexity is O(n). Beware floating numbers and huge values: `Number('9'.repeat(400))` is Infinity, so a production parser should cap each part. If you need ISO 8601 (`PT1H30M`), that is a different grammar."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"86400\"` with `\"86401\"`. The constant 86400 fixes an initial value, index, or boundary in this implementation. Changing it to 86401 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Parse a Human Duration in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_651eae508cc14fe311cc4500",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of parseDuration(\"1h30m\").",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "5400",
+        "choices": [
+          "5400",
+          "5401",
+          "5399",
+          "\"5400\""
+        ],
+        "explanation": "The hours and minutes case returns 5400. Follow the implementation with these arguments, preserving types and collection order. Write one regular expression that describes the whole allowed shape: an optional `number d`, then an optional `number h`, then optional `number m`, then optional `number s`, with optional spaces between them, anchored with `^` and `$` so nothing else may appear. Each number is a capture group. If the text does not match, or none of the groups captured anything, it is invalid. Otherwise add up days x 86400, hours x 3600, minutes x 60 and seconds."
+      }
+    },
+    {
+      "id": "sf_da63c95fa0bb77231db40a93",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of parseDuration(\"45s\").",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "45",
+        "choices": [
+          "45",
+          "46",
+          "44",
+          "\"45\""
+        ],
+        "explanation": "The seconds only case returns 45. Follow the implementation with these arguments, preserving types and collection order. Write one regular expression that describes the whole allowed shape: an optional `number d`, then an optional `number h`, then optional `number m`, then optional `number s`, with optional spaces between them, anchored with `^` and `$` so nothing else may appear. Each number is a capture group. If the text does not match, or none of the groups captured anything, it is invalid. Otherwise add up days x 86400, hours x 3600, minutes x 60 and seconds."
+      }
+    },
+    {
+      "id": "sf_6e50e473f95f473608f7d82f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of parseDuration(\"2d\").",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "172800",
+        "choices": [
+          "172800",
+          "172801",
+          "172799",
+          "\"172800\""
+        ],
+        "explanation": "The days case returns 172800. Follow the implementation with these arguments, preserving types and collection order. Write one regular expression that describes the whole allowed shape: an optional `number d`, then an optional `number h`, then optional `number m`, then optional `number s`, with optional spaces between them, anchored with `^` and `$` so nothing else may appear. Each number is a capture group. If the text does not match, or none of the groups captured anything, it is invalid. Otherwise add up days x 86400, hours x 3600, minutes x 60 and seconds."
+      }
+    },
+    {
+      "id": "sf_85f2a9c8c21fe9b7f4df4634",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"86400\"` to `\"86401\"`. For arguments `[\"2d\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "172802",
+        "choices": [
+          "172802",
+          "172800",
+          "172803",
+          "172801"
+        ],
+        "explanation": "The edited code returns 172802, while the contract requires 172800. The constant 86400 fixes an initial value, index, or boundary in this implementation. Changing it to 86401 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

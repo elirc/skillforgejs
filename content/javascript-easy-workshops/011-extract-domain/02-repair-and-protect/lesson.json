@@ -1,0 +1,99 @@
+{
+  "id": "sf_86c891408184f2cddc2b8e2a",
+  "title": "Extract Domain: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_1e1a756e5e11469e49239ae3"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function extractDomain(url) {\n    let withoutProtocol = url;\n    if (withoutProtocol.startsWith(\"https://\"))\n        withoutProtocol = withoutProtocol.slice(9);\n    if (withoutProtocol.startsWith(\"http://\"))\n        withoutProtocol = withoutProtocol.slice(7);\n    return withoutProtocol.split(\"/\")[0];\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"https://example.com/posts/1\"]`, the implementation returns `\"xample.com\"`. The contract requires `\"example.com\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 8 fixes an initial value, index, or boundary in this implementation. Changing it to 9 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the extracts http domains case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses slice, split. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “extracts http domains”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair extractDomain to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bfdf8c10eb963086633a1a50",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"https://example.com/posts/1\"]; expected: \"example.com\"",
+        "choices": [
+          "args: [\"https://example.com/posts/1\"]; expected: \"xample.com\"",
+          "args: [\"https://example.com/posts/1\"]; expected: \"example.com\"",
+          "args: [\"http://localhost:3000/path\"]; expected: \"localhost:3000\"",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns \"xample.com\", so expecting \"example.com\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_3ae39a3168d921d6437cde17",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in extractDomain?",
+      "conceptTags": [
+        "strings",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"8\" to \"9\" changes the required constant boundary",
+        "choices": [
+          "The change from \"8\" to \"9\" changes the required constant boundary",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 8 fixes an initial value, index, or boundary in this implementation. Changing it to 9 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_28180aa5a3c9b220a8f803bd",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair extractDomain to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "urls",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 8 fixes an initial value, index, or boundary in this implementation. Changing it to 9 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [\"https://example.com/posts/1\"] with expected \"example.com\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"8\" in place of \"9\". The constant 8 fixes an initial value, index, or boundary in this implementation. Changing it to 9 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [\"https://example.com/posts/1\"] must produce \"example.com\"; the original returned \"xample.com\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

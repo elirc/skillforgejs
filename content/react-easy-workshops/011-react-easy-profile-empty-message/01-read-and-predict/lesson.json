@@ -1,0 +1,119 @@
+{
+  "id": "sf_eeac34c52667cca080907c58",
+  "title": "Profile Empty Message: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace profileEmptyMessage without running it and distinguish the contract from an implementation.\n\n**The contract.** A React profile list needs empty-state text. Write a helper that returns \"No profile items\" when count is 0 and an empty string otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function profileEmptyMessage(count) {\n    return count === 0 ? \"No profile items\" : \"\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[0]` to the function's parameters. The required result is `\"No profile items\"`.\n\nExample: profileEmptyMessage(0) produces \"No profile items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “hides message when items exist”: input [2] produces \"\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “hides message when items exist”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"count === 0 ? \\\"No profile items\\\" : \\\"\\\"\"` with `\"count === 0 ? \\\"\\\" : \\\"No profile items\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Profile Empty Message in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d1e8cca343008c27c4baea3f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of profileEmptyMessage(0).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"No profile items\"",
+        "choices": [
+          "\"NO PROFILE ITEMS\"",
+          "\"no profile items\"",
+          "\"No profile items \"",
+          "\"No profile items\""
+        ],
+        "explanation": "The shows empty message case returns \"No profile items\". Follow the implementation with these arguments, preserving types and collection order. Example: profileEmptyMessage(0) produces \"No profile items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_59cbd840671ef099b2d01699",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of profileEmptyMessage(2).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"No profile items\"",
+          "\"\""
+        ],
+        "explanation": "The hides message when items exist case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: profileEmptyMessage(0) produces \"No profile items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_4b37ee47b534b35e0595acf2",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of profileEmptyMessage(1).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"\"",
+          "\"No profile items\""
+        ],
+        "explanation": "The requires exactly zero case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: profileEmptyMessage(0) produces \"No profile items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_6887441a67874f2cebfa4441",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"count === 0 ? \\\"No profile items\\\" : \\\"\\\"\"` to `\"count === 0 ? \\\"\\\" : \\\"No profile items\\\"\"`. For arguments `[0]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"No profile items\"",
+          "\" \"",
+          "\"\"",
+          "null"
+        ],
+        "explanation": "The edited code returns \"\", while the contract requires \"No profile items\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

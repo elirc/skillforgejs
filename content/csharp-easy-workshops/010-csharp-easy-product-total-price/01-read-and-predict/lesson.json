@@ -1,0 +1,123 @@
+{
+  "id": "sf_4af331f954a4852b93fe2c87",
+  "title": "Product Total Price: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace productTotalPrice without running it and distinguish the contract from an implementation.\n\n**The contract.** A C# catalog endpoint needs the total price across products. Write a function that adds every price value and returns the total."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function productTotalPrice(items) {\n    return items.reduce((total, item) => total + item.price, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"price\":10},{\"price\":15}]]` to the function's parameters. The required result is `25`.\n\nExample: productTotalPrice([{\"price\":10},{\"price\":15}]) produces 25. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “returns zero for empty lists”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for empty lists”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Product Total Price in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_a3edc102295b13feeea64941",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of productTotalPrice([{\"price\":10},{\"price\":15}]).",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "aggregation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "25",
+        "choices": [
+          "26",
+          "25",
+          "24",
+          "\"25\""
+        ],
+        "explanation": "The totals amounts case returns 25. Follow the implementation with these arguments, preserving types and collection order. Example: productTotalPrice([{\"price\":10},{\"price\":15}]) produces 25. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_f8d727413107684808dd052e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of productTotalPrice([]).",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "aggregation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "0",
+          "\"0\""
+        ],
+        "explanation": "The returns zero for empty lists case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: productTotalPrice([{\"price\":10},{\"price\":15}]) produces 25. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_e84531ad3e6cba4f13f30591",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of productTotalPrice([{\"price\":10},{\"price\":-3}]).",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "aggregation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "7",
+        "choices": [
+          "8",
+          "6",
+          "7",
+          "\"7\""
+        ],
+        "explanation": "The handles negative adjustments case returns 7. Follow the implementation with these arguments, preserving types and collection order. Example: productTotalPrice([{\"price\":10},{\"price\":15}]) produces 25. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_7a146e145a3764a59b993c21",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[{\"price\":10},{\"price\":15}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "aggregation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "26",
+        "choices": [
+          "25",
+          "27",
+          "26",
+          "\"26\""
+        ],
+        "explanation": "The edited code returns 26, while the contract requires 25. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

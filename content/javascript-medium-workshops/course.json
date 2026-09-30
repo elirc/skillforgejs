@@ -1,0 +1,24 @@
+{
+  "slug": "javascript-medium-workshops",
+  "title": "JavaScript Workshops: Applied",
+  "version": "1",
+  "language": "javascript",
+  "description": "50 three-part workshops (150 lessons). Predict concrete outputs, repair behavioral defects, then write regression cases that catch the original bug. Build on the existing practice bank with distinct code-reading, debugging, and test-design tasks.",
+  "difficulty": "INTERMEDIATE",
+  "order": 34,
+  "prerequisites": [
+    "javascript-foundations"
+  ],
+  "topicTags": [
+    "workshops",
+    "code-reading",
+    "debugging",
+    "regression",
+    "javascript"
+  ],
+  "outcomes": [
+    "Trace input values through real implementations",
+    "Isolate a defect with a concrete counterexample",
+    "Repair behavior and prove the regression catches the bug"
+  ]
+}

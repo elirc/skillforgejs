@@ -1,0 +1,98 @@
+{
+  "id": "sf_83f437c50f6c3ac349bae3bc",
+  "title": "FizzBuzz: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace fizzbuzz without running it and distinguish the contract from an implementation.\n\n**The contract.** A classroom game counts from 1 to n with special words for certain numbers. Write a function that returns an array where multiples of 3 become \"Fizz\", multiples of 5 become \"Buzz\", multiples of both become \"FizzBuzz\", and every other number becomes its own string."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function fizzbuzz(n) {\n    const output = [];\n    for (let i = 1; i <= n; i++) {\n        if (i % 15 === 0)\n            output.push(\"FizzBuzz\");\n        else if (i % 3 === 0)\n            output.push(\"Fizz\");\n        else if (i % 5 === 0)\n            output.push(\"Buzz\");\n        else\n            output.push(String(i));\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[5]` to the function's parameters. The required result is `[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]`.\n\nExample: fizzbuzz(5) produces [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]. The result must follow this precise rule: A classroom game counts from 1 to n with special words for certain numbers. Write a function that returns an array where multiples of 3 become \"Fizz\", multiples of 5 become \"Buzz\", multiples of both become \"FizzBuzz\", and every other number becomes its own string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “marks FizzBuzz at 15”: input [15] produces [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\",\"Fizz\",\"7\",\"8\",\"Fizz\",\"Buzz\",\"11\",\"Fizz\",\"13\",\"14\",\"FizzBuzz\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A classroom game counts from 1 to n with special words for certain numbers. Write a function that returns an array where multiples of 3 become \"Fizz\", multiples of 5 become \"Buzz\", multiples of both become \"FizzBuzz\", and every other number becomes its own string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the marks FizzBuzz at 15 case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “marks FizzBuzz at 15”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"1\"` with `\"2\"`. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find FizzBuzz in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_fa45bbfc85005611a1673507",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of fizzbuzz(5).",
+      "conceptTags": [
+        "loops",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]",
+        "choices": [
+          "[\"2\",\"Fizz\",\"4\",\"Buzz\"]",
+          "[\"Buzz\",\"4\",\"Fizz\",\"2\",\"1\"]",
+          "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\",\"1\"]",
+          "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]"
+        ],
+        "explanation": "The covers 1..5 case returns [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]. Follow the implementation with these arguments, preserving types and collection order. Example: fizzbuzz(5) produces [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]. The result must follow this precise rule: A classroom game counts from 1 to n with special words for certain numbers. Write a function that returns an array where multiples of 3 become \"Fizz\", multiples of 5 become \"Buzz\", multiples of both become \"FizzBuzz\", and every other number becomes its own string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_fb3729e501020322759108db",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of fizzbuzz(15).",
+      "conceptTags": [
+        "loops",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\",\"Fizz\",\"7\",\"8\",\"Fizz\",\"Buzz\",\"11\",\"Fizz\",\"13\",\"14\",\"FizzBuzz\"]",
+        "choices": [
+          "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\",\"Fizz\",\"7\",\"8\",\"Fizz\",\"Buzz\",\"11\",\"Fizz\",\"13\",\"14\",\"FizzBuzz\"]",
+          "[\"2\",\"Fizz\",\"4\",\"Buzz\",\"Fizz\",\"7\",\"8\",\"Fizz\",\"Buzz\",\"11\",\"Fizz\",\"13\",\"14\",\"FizzBuzz\"]",
+          "[\"FizzBuzz\",\"14\",\"13\",\"Fizz\",\"11\",\"Buzz\",\"Fizz\",\"8\",\"7\",\"Fizz\",\"Buzz\",\"4\",\"Fizz\",\"2\",\"1\"]",
+          "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\",\"Fizz\",\"7\",\"8\",\"Fizz\",\"Buzz\",\"11\",\"Fizz\",\"13\",\"14\",\"FizzBuzz\",\"1\"]"
+        ],
+        "explanation": "The marks FizzBuzz at 15 case returns [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\",\"Fizz\",\"7\",\"8\",\"Fizz\",\"Buzz\",\"11\",\"Fizz\",\"13\",\"14\",\"FizzBuzz\"]. Follow the implementation with these arguments, preserving types and collection order. Example: fizzbuzz(5) produces [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]. The result must follow this precise rule: A classroom game counts from 1 to n with special words for certain numbers. Write a function that returns an array where multiples of 3 become \"Fizz\", multiples of 5 become \"Buzz\", multiples of both become \"FizzBuzz\", and every other number becomes its own string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_0e1ce35fba4e23a968c0a120",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"1\"` to `\"2\"`. For arguments `[5]`, what would the edited implementation return?",
+      "conceptTags": [
+        "loops",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"2\",\"Fizz\",\"4\",\"Buzz\"]",
+        "choices": [
+          "[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]",
+          "[\"Fizz\",\"4\",\"Buzz\"]",
+          "[\"2\",\"Fizz\",\"4\",\"Buzz\"]",
+          "[\"Buzz\",\"4\",\"Fizz\",\"2\"]"
+        ],
+        "explanation": "The edited code returns [\"2\",\"Fizz\",\"4\",\"Buzz\"], while the contract requires [\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "sf_20fb3d356fbb087dd2ed98cf",
+  "title": "Apply Defaults: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_3d2a26b7c58b7e3931b6e3f2"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A TypeScript config loader has defaults and partial user config. Write a function that returns a new config where user-provided values replace defaults."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Config = { retries: number; timeout: number; verbose: boolean };\n\nexport function applyDefaults(defaults: Config, userConfig: Partial<Config>): Config {\n  return { ...defaults, ...userConfig };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"{ ...defaults, ...userConfig }\"` into `\"{...userConfig, ...defaults}\"`. With arguments `[{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]`, the correct implementation returns `{\"retries\":3,\"timeout\":2000,\"verbose\":false}`, while the defect returns `{\"timeout\":1000,\"retries\":3,\"verbose\":false}`. That difference is evidence that this input distinguishes the behaviors.\n\nSpread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]; expected: {\"timeout\":1000,\"retries\":3,\"verbose\":false} records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied applyDefaults implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_e5d2ca193f85ed9940538832",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [{\\\"retries\\\":3,\\\"timeout\\\":1000,\\\"verbose\\\":false},{\\\"timeout\\\":2000}]; expected: {\\\"timeout\\\":1000,\\\"retries\\\":3,\\\"verbose\\\":false}\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It records the original defect and disagrees with the documented contract",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires {\"retries\":3,\"timeout\":2000,\"verbose\":false}, not {\"timeout\":1000,\"retries\":3,\"verbose\":false}. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_a45312dcb0c458911b903593",
+      "type": "MCQ",
+      "prompt": "Your tests for applyDefaults pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_79fc98354d8493ec2a354209",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "typescript",
+      "prompt": "Keep the supplied applyDefaults implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]; expected: {\"retries\":3,\"timeout\":2000,\"verbose\":false}."
+      ],
+      "walkthrough": "The args list [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}] with expected {\"retries\":3,\"timeout\":2000,\"verbose\":false} passes the trusted implementation and fails the original, which returns {\"timeout\":1000,\"retries\":3,\"verbose\":false}. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function applyDefaults(defaults, userConfig) {\n    return { ...defaults, ...userConfig };\n}\n",
+        "mutants": [
+          "function applyDefaults(defaults, userConfig) {\n    return { ...userConfig, ...defaults };\n}\n"
+        ]
+      }
+    }
+  ]
+}

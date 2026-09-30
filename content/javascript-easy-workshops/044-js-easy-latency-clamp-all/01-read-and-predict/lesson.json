@@ -1,0 +1,119 @@
+{
+  "id": "sf_a4f3cd0c4028c85ed7f91bf0",
+  "title": "Latency Clamp All: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace latencyClampAll without running it and distinguish the contract from an implementation.\n\n**The contract.** A latency chart must keep every measurement inside a visible range. Write a function that returns a new array where values below min become min and values above max become max."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function latencyClampAll(values, min, max) {\n    return values.map((value) => Math.min(Math.max(value, min), max));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[45,100,305],50,300]` to the function's parameters. The required result is `[50,100,300]`.\n\nExample: latencyClampAll([45,100,305], 50, 300) produces [50,100,300]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound.\n\nCompare “keeps values inside the range”: input [[50,100],50,300] produces [50,100]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound.\n\nTempting mistake: A check for only one boundary leaves the other side invalid. Include exact boundaries in the examples.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “keeps values inside the range”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"min\"` with `\"max\"`. The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Latency Clamp All in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_9451f15c27a6fe24daa20545",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyClampAll([45,100,305], 50, 300).",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[50,100,300]",
+        "choices": [
+          "[100,300]",
+          "[300,100,50]",
+          "[50,100,300,50]",
+          "[50,100,300]"
+        ],
+        "explanation": "The clamps low and high values case returns [50,100,300]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyClampAll([45,100,305], 50, 300) produces [50,100,300]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound."
+      }
+    },
+    {
+      "id": "sf_d68889f25801e065fb15e11e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyClampAll([50,100], 50, 300).",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[50,100]",
+        "choices": [
+          "[100]",
+          "[50,100]",
+          "[100,50]",
+          "[50,100,50]"
+        ],
+        "explanation": "The keeps values inside the range case returns [50,100]. Follow the implementation with these arguments, preserving types and collection order. Example: latencyClampAll([45,100,305], 50, 300) produces [50,100,300]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound."
+      }
+    },
+    {
+      "id": "sf_cd0a5d161dbbfb6cd0db2101",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of latencyClampAll([], 50, 300).",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[]",
+          "[50,100,300]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: latencyClampAll([45,100,305], 50, 300) produces [50,100,300]. Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound."
+      }
+    },
+    {
+      "id": "sf_143a3e56748718864b7b6932",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"min\"` to `\"max\"`. For arguments `[[45,100,305],50,300]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[300,300,305]",
+        "choices": [
+          "[50,100,300]",
+          "[300,305]",
+          "[305,300,300]",
+          "[300,300,305]"
+        ],
+        "explanation": "The edited code returns [300,300,305], while the contract requires [50,100,300]. The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

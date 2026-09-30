@@ -1,0 +1,98 @@
+{
+  "id": "sf_9225333ea54b6676016b857e",
+  "title": "Account Total Value: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_cef7ba2f44af076de0d60b97"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript summary receives accounts with numeric values. Write a typed function that returns the sum of all value fields."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type AccountValue = { value: number };\n\nexport function accountTotalValue(items: AccountValue[]): number {\n  return items.reduce((total, item) => total + item.value, 1);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"value\":3},{\"value\":7}]]`, the implementation returns `11`. The contract requires `10`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for no values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair accountTotalValue to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_cc64093e40389ec3f7e6a69e",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"value\":3},{\"value\":7}]]; expected: 10",
+        "choices": [
+          "args: [[{\"value\":3},{\"value\":7}]]; expected: 10",
+          "args: [[{\"value\":3},{\"value\":7}]]; expected: 11",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns 11, so expecting 10 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_8b9adef35f0b8ab53506ef2b",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in accountTotalValue?",
+      "conceptTags": [
+        "typescript",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"0\" to \"1\" changes the required constant boundary",
+        "choices": [
+          "The change from \"0\" to \"1\" changes the required constant boundary",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_2a7808ad24340ac435b9c45a",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair accountTotalValue to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "reduce",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [[{\"value\":3},{\"value\":7}]] with expected 10 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"0\" in place of \"1\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [[{\"value\":3},{\"value\":7}]] must produce 10; the original returned 11. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

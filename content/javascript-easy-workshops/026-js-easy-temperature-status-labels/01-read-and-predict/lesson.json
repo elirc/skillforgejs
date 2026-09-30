@@ -1,0 +1,119 @@
+{
+  "id": "sf_9401f61bd9b76e1a6e3a39b5",
+  "title": "Temperature Status Labels: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace temperatureStatusLabels without running it and distinguish the contract from an implementation.\n\n**The contract.** A temperature UI receives true and false status flags. Write a function that returns \"yes\" for true values and \"no\" for false values."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function temperatureStatusLabels(flags) {\n    return flags.map((flag) => (flag ? \"yes\" : \"no\"));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[true,false,true]]` to the function's parameters. The required result is `[\"yes\",\"no\",\"yes\"]`.\n\nExample: temperatureStatusLabels([true,false,true]) produces [\"yes\",\"no\",\"yes\"]. Project each included record into the requested output shape, keeping the required input order.\n\nCompare “handles empty arrays”: input [[]] produces []. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles empty arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"flag ? \\\"yes\\\" : \\\"no\\\"\"` with `\"flag ? \\\"no\\\" : \\\"yes\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Temperature Status Labels in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_806e48d5706420032c158941",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureStatusLabels([true,false,true]).",
+      "conceptTags": [
+        "booleans",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"yes\",\"no\",\"yes\"]",
+        "choices": [
+          "[\"no\",\"yes\"]",
+          "[\"yes\",\"no\",\"yes\",\"yes\"]",
+          "[\"yes\",\"no\",\"yes\"]",
+          "null"
+        ],
+        "explanation": "The labels boolean values case returns [\"yes\",\"no\",\"yes\"]. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureStatusLabels([true,false,true]) produces [\"yes\",\"no\",\"yes\"]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_54aaff8946a9653b42a8ee63",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureStatusLabels([]).",
+      "conceptTags": [
+        "booleans",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[\"yes\",\"no\",\"yes\"]",
+          "[]"
+        ],
+        "explanation": "The handles empty arrays case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureStatusLabels([true,false,true]) produces [\"yes\",\"no\",\"yes\"]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_e1783cd0e83f3346789abdef",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of temperatureStatusLabels([false,false]).",
+      "conceptTags": [
+        "booleans",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"no\",\"no\"]",
+        "choices": [
+          "[\"no\"]",
+          "[\"no\",\"no\",\"no\"]",
+          "null",
+          "[\"no\",\"no\"]"
+        ],
+        "explanation": "The labels false values case returns [\"no\",\"no\"]. Follow the implementation with these arguments, preserving types and collection order. Example: temperatureStatusLabels([true,false,true]) produces [\"yes\",\"no\",\"yes\"]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_641b6210f1a70119cf102ba3",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"flag ? \\\"yes\\\" : \\\"no\\\"\"` to `\"flag ? \\\"no\\\" : \\\"yes\\\"\"`. For arguments `[[true,false,true]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "booleans",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"no\",\"yes\",\"no\"]",
+        "choices": [
+          "[\"yes\",\"no\",\"yes\"]",
+          "[\"no\",\"yes\",\"no\"]",
+          "[\"yes\",\"no\"]",
+          "[\"no\",\"yes\",\"no\",\"no\"]"
+        ],
+        "explanation": "The edited code returns [\"no\",\"yes\",\"no\"], while the contract requires [\"yes\",\"no\",\"yes\"]. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

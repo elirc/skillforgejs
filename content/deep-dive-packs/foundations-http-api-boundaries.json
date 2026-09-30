@@ -1,0 +1,1418 @@
+{
+  "slug": "foundations-http-api-boundaries",
+  "title": "HTTP and API Boundaries in Practice",
+  "description": "Trace requests, design explicit API contracts, and reason about pagination, caching, retries, deadlines, and operational evidence.",
+  "language": "javascript",
+  "difficulty": "INTERMEDIATE",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "http",
+    "api-design",
+    "network-boundaries",
+    "reliability",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Distinguish transport, representation, policy, and business outcomes.",
+    "Design predictable method, pagination, and error contracts.",
+    "Reason about uncertain writes, retries, deadlines, and cache validation."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 104,
+  "modules": [
+    {
+      "id": "sf_4e3b16adc8f98aa2566eb5c6",
+      "title": "Request semantics and public contracts",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_08f3a5d29a762887333654ef",
+          "title": "Trace a request across boundaries",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An API request crosses several boundaries before application code decides what to do. A client identifies a destination, establishes transport, sends an HTTP message, and waits for a response. A reverse proxy may accept that message before a backend process sees it. The backend then parses input, applies policy, runs business logic, and constructs a response. Keeping these stages separate makes failures explainable: an HTTP 404 is a response from an HTTP participant, while a connection failure might occur before any response exists.\n\nConsider a delivery lookup. The browser asks for /deliveries/42. A proxy routes the request to the delivery service; the service checks access, loads delivery 42, and returns JSON. A successful TCP connection alone says nothing about whether delivery 42 exists. Similarly, valid JSON says nothing about whether the caller may read it. Each boundary adds a different fact, and a later stage must not infer facts that earlier stages did not establish.\n\nWrite a small boundary map when investigating a problem. Mark which component owns each observation and what evidence would distinguish adjacent stages. For example, a proxy access log can show that the edge received a request while an application trace shows whether a handler began. A correlation identifier helps connect those observations, but it is not an authorization credential. The practical goal is to turn “the API is broken” into a testable statement about one crossing."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "client -> proxy: GET /deliveries/42\nproxy -> application: route matched\napplication -> policy: may caller read delivery 42?\napplication -> storage: load authorized delivery\napplication -> client: 200 + JSON"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A connection succeeding does not mean an operation succeeded; transport and application outcomes answer different questions."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Draw the path for submitting a support ticket. Place malformed JSON, a missing route, a permission denial, and an unavailable database on the path. For each failure, name one observation that could confirm the stage without logging the entire request body."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b42346015e3f21c1d9704470",
+              "type": "MCQ",
+              "prompt": "The proxy logs a request but the handler has no trace. Where should investigation start?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "request-response-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Routing or forwarding between proxy and handler",
+                  "JSON rendering in the browser",
+                  "A confirmed successful database commit",
+                  "The caller’s object permissions after handler completion"
+                ],
+                "answer": "Routing or forwarding between proxy and handler",
+                "explanation": "The evidence places the unexplained crossing before handler entry; it does not establish a database or policy outcome."
+              }
+            },
+            {
+              "id": "sf_f7b2002f797c9b22c222ef8a",
+              "type": "MCQ",
+              "prompt": "What does an HTTP 404 establish?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "request-response-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "DNS resolution failed",
+                  "No server received any bytes",
+                  "An HTTP participant produced a not-found response",
+                  "The database is offline"
+                ],
+                "answer": "An HTTP participant produced a not-found response",
+                "explanation": "A status code is part of an HTTP response. It does not by itself identify the component that generated it."
+              }
+            },
+            {
+              "id": "sf_b90ba6a34725b487e85dca4e",
+              "type": "MCQ",
+              "prompt": "What should a correlation ID be used for?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "request-response-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Granting access to the requested record",
+                  "Proving the body is valid",
+                  "Connecting observations for a request",
+                  "Replacing authentication"
+                ],
+                "answer": "Connecting observations for a request",
+                "explanation": "An identifier links observations across components; merely knowing that identifier must not confer permission to access the record."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_c6e1ded4e98128cb0d745db8",
+          "title": "Safe methods and repeatable effects",
+          "order": 2,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "HTTP methods communicate intent to clients and intermediaries. Safety concerns whether the client requests a state change; idempotency concerns whether repeating an identical request has the same intended server effect as sending it once. These are different properties. A read can produce incidental logs while remaining safe. A deletion can change state while remaining idempotent because deleting an already absent resource does not introduce another intended change.\n\nImagine a profile resource. GET /profile retrieves its representation. PUT /profile replaces the target representation with the supplied one. Repeating the same replacement can leave the same final profile even if the first response is 200 and a later response differs. POST /messages usually requests creation of a new message, so sending the same body twice can legitimately create two messages. A product may add a deduplication contract, but the method name alone does not provide it.\n\nThe distinction matters when a connection breaks after sending a request. A client cannot assume the server did nothing simply because it received no response. Document method behavior before adding retries, and inspect the actual operation rather than treating every read-shaped URL as safe. A route named /delete-account must never mutate an account merely because a link scanner issues GET. [RFC 9110 method properties](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2) supplies the standard vocabulary; the examples here apply that vocabulary to ordinary endpoint design."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "PUT /preferences {\"theme\":\"dark\"} -> theme becomes dark\nPUT /preferences {\"theme\":\"dark\"} -> theme remains dark\nPOST /notes {\"text\":\"hello\"} -> note A\nPOST /notes {\"text\":\"hello\"} -> note B"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Idempotent does not mean identical response bytes, and it does not mean the request has no side effects."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Classify “set quantity to 4” and “increase quantity by 4.” Explain how a lost response changes the retry risk. Then invent one unsafe operation that a crawler must never trigger with GET."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({method}) for uppercase method names. Return {safe,idempotent} for GET, HEAD, OPTIONS, PUT, DELETE, POST, and PATCH; return null for any other name. In this teaching contract POST and PATCH receive false for both properties; a particular endpoint can document stronger guarantees. This pure classification helper sends no requests and cannot prove an implementation obeys HTTP."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_5670224f1b940698de714416",
+              "type": "MCQ",
+              "prompt": "Which pair best describes DELETE semantics?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "methods-and-repeatability"
+              ],
+              "payload": {
+                "choices": [
+                  "Safe and idempotent",
+                  "Safe and non-idempotent",
+                  "Unsafe and always non-idempotent",
+                  "Unsafe and idempotent"
+                ],
+                "answer": "Unsafe and idempotent",
+                "explanation": "Deletion requests a change, but repeating the same deletion has the same intended effect."
+              }
+            },
+            {
+              "id": "sf_c1d9a6e5dc596624aafc97d1",
+              "type": "MCQ",
+              "prompt": "Two identical PUT requests receive different statuses. What follows?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "methods-and-repeatability"
+              ],
+              "payload": {
+                "choices": [
+                  "PUT has become safe",
+                  "Idempotency is necessarily violated",
+                  "They can still be idempotent",
+                  "The second response must be ignored"
+                ],
+                "answer": "They can still be idempotent",
+                "explanation": "Idempotency concerns the intended server effect, so different response statuses or bodies can still describe an idempotent operation."
+              }
+            },
+            {
+              "id": "sf_364e2e2385cd1d8b65d33d28",
+              "type": "MCQ",
+              "prompt": "A POST response is lost. What is known?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "methods-and-repeatability"
+              ],
+              "payload": {
+                "choices": [
+                  "The server certainly rolled back",
+                  "The operation may or may not have completed",
+                  "The operation certainly failed validation",
+                  "Retrying cannot duplicate anything"
+                ],
+                "answer": "The operation may or may not have completed",
+                "explanation": "A missing response leaves the server outcome uncertain; method semantics and endpoint guarantees govern retry choices."
+              }
+            },
+            {
+              "id": "sf_805f6641937c9e2cd4675038",
+              "type": "CODE",
+              "prompt": "Implement solve({method}) for uppercase method names. Return {safe,idempotent} for GET, HEAD, OPTIONS, PUT, DELETE, POST, and PATCH; return null for any other name. In this teaching contract POST and PATCH receive false for both properties; a particular endpoint can document stronger guarantees. This pure classification helper sends no requests and cannot prove an implementation obeys HTTP.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "methods-and-repeatability"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve(input) { const safe = [\"GET\",\"HEAD\",\"OPTIONS\"].includes(input.method); if (safe) return {safe:true,idempotent:true}; if ([\"PUT\",\"DELETE\"].includes(input.method)) return {safe:false,idempotent:true}; if ([\"POST\",\"PATCH\"].includes(input.method)) return {safe:false,idempotent:false}; return null; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "retrieve",
+                    "args": [
+                      {
+                        "method": "GET"
+                      }
+                    ],
+                    "expected": {
+                      "safe": true,
+                      "idempotent": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "replace",
+                    "args": [
+                      {
+                        "method": "PUT"
+                      }
+                    ],
+                    "expected": {
+                      "safe": false,
+                      "idempotent": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "delete again",
+                    "args": [
+                      {
+                        "method": "DELETE"
+                      }
+                    ],
+                    "expected": {
+                      "safe": false,
+                      "idempotent": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "create",
+                    "args": [
+                      {
+                        "method": "POST"
+                      }
+                    ],
+                    "expected": {
+                      "safe": false,
+                      "idempotent": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "partial update",
+                    "args": [
+                      {
+                        "method": "PATCH"
+                      }
+                    ],
+                    "expected": {
+                      "safe": false,
+                      "idempotent": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "unsupported",
+                    "args": [
+                      {
+                        "method": "BREW"
+                      }
+                    ],
+                    "expected": null,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Separate safe methods from methods with repeatable intended effects.",
+                  "Unknown names must not silently inherit GET behavior."
+                ],
+                "walkthrough": "First recognize the three safe names supported here. Then recognize replacement and deletion. Finally classify the two methods without an inherent idempotency guarantee. Returning null for unknown methods makes the closed teaching vocabulary explicit.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_36d9a010abe80faf2eca6683",
+          "title": "Separate representation from meaning",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A representation is a sequence of bytes interpreted according to an agreed format. A JSON parser can prove that bytes obey JSON syntax, but it cannot prove that a quantity is allowed, that an identifier belongs to a caller, or that a string represents a valid business date. Treat parsing and domain validation as consecutive boundaries with separate error messages and tests.\n\nFor a stock reservation, the request body might contain {\"sku\":\"PENCIL\",\"quantity\":2}. Parsing yields a JavaScript object. Schema validation checks that sku is a string and quantity is an integer in the supported range. Business validation checks whether the item can be reserved now. Authorization checks whether the caller may reserve stock for that organization. A quantity of \"2\" is a string, even though it looks numeric to a human. Decide explicitly whether your API rejects it or normalizes it before validation; silent coercion creates surprising accepted inputs.\n\nContent-Type describes the format of the supplied content. Accept expresses response format preferences. Neither header makes the body trustworthy. Resource limits also belong near parsing: a perfectly valid giant document can still exhaust memory or processing time. Decide on size, depth, and collection limits suited to the endpoint rather than assuming syntactic validity is sufficient.\n\nKeep original transport details out of core business functions when possible. Pass a small validated command such as {sku, quantity, organizationId} instead of an entire request object. This makes the trusted assumptions visible and gives unit tests a stable contract."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const body = { sku: \"PENCIL\", quantity: \"2\" };\nconst valid = typeof body.sku === \"string\" &&\n  Number.isInteger(body.quantity) && body.quantity > 0;\n// valid is false: parsing did not establish the quantity contract."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: JSON is a serialization format, not a schema, permission system, or resource-limit policy."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Write separate failure examples for parsing, structural validation, domain validation, and authorization in a booking API. Explain which examples remain possible after JSON.parse succeeds and which values a pure booking function should receive."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_2d623fbed1e73a90a56218f5",
+              "type": "MCQ",
+              "prompt": "A parser accepts {\"quantity\":\"2\"}. What remains to check?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "representations-and-parsing"
+              ],
+              "payload": {
+                "choices": [
+                  "Whether quantity satisfies the endpoint’s type and range contract",
+                  "Whether JSON permits strings",
+                  "Whether the network used any bytes",
+                  "Nothing; valid JSON is valid input"
+                ],
+                "answer": "Whether quantity satisfies the endpoint’s type and range contract",
+                "explanation": "The parser establishes syntax. The domain contract can still reject this string."
+              }
+            },
+            {
+              "id": "sf_4eb704060eca4f94ae836c78",
+              "type": "MCQ",
+              "prompt": "Which header describes the request body format?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "representations-and-parsing"
+              ],
+              "payload": {
+                "choices": [
+                  "Accept",
+                  "Location",
+                  "Content-Type",
+                  "Retry-After"
+                ],
+                "answer": "Content-Type",
+                "explanation": "Content-Type labels the format of supplied content, while Accept expresses preferences for the response representation."
+              }
+            },
+            {
+              "id": "sf_dfcf76a4717444426f3e0662",
+              "type": "MCQ",
+              "prompt": "Why pass a validated command to business logic?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "representations-and-parsing"
+              ],
+              "payload": {
+                "choices": [
+                  "It eliminates all future authorization needs",
+                  "It automatically encrypts the command",
+                  "It makes storage failures impossible",
+                  "It makes established assumptions and dependencies explicit"
+                ],
+                "answer": "It makes established assumptions and dependencies explicit",
+                "explanation": "A narrow validated command makes established assumptions explicit without claiming to prevent storage failures or replace resource authorization."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_1c85d178c4501fd63aeb0ca8",
+          "title": "Design status and error contracts",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A useful error contract lets a caller decide what to do next without parsing prose intended for a person. The HTTP status gives a broad outcome category. A stable application error code names a specific condition. A human message can explain the problem, and a request identifier can help support investigate. These fields serve different audiences and should not be collapsed into one string.\n\nSuppose a client tries to reserve an unavailable workshop seat. The request is structurally valid, but the current resource state prevents completion. An API might document 409 with code SEAT_UNAVAILABLE. A malformed request may instead produce 400 with INVALID_REQUEST. The exact mapping is part of the public contract, so choose it consistently and document caller behavior. Avoid returning 200 with a hidden failure flag if infrastructure and clients expect status codes to represent success or failure.\n\nAn error response should expose enough detail to repair a request without revealing internals. Field paths such as quantity can be useful; database connection strings, raw SQL errors, stack traces, and session tokens are not suitable public explanations. Log operational details on the server according to a deliberate data policy and connect them through a safe request identifier.\n\nFor every expected failure, write a caller action: correct input, authenticate, choose another state, or retry under the endpoint’s rules. If several errors have different recovery behavior, giving them one vague code makes clients guess. Reference the [HTTP status definitions](https://www.rfc-editor.org/rfc/rfc9110.html#section-15) when selecting the protocol layer."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "HTTP/1.1 409 Conflict\nContent-Type: application/json\n\n{\"code\":\"SEAT_UNAVAILABLE\",\"message\":\"Choose another session.\",\"requestId\":\"r-81\"}"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A helpful error message is not a stable machine contract; clients should not branch on translated prose."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design errors for an invalid date, a seat becoming unavailable, and an unexpected storage failure. Give each a machine code and a caller action. Identify which operational details belong only in internal diagnostics."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_8ad46f0a417bdeba4ff8de72",
+              "type": "MCQ",
+              "prompt": "Which field should a client branch on for a documented seat conflict?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "status-and-error-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "The English message text",
+                  "The stable application code",
+                  "The stack trace line",
+                  "The request ID suffix"
+                ],
+                "answer": "The stable application code",
+                "explanation": "Codes express contractual categories; human text and incident identifiers can change independently."
+              }
+            },
+            {
+              "id": "sf_3ab351940f15ef5158320009",
+              "type": "MCQ",
+              "prompt": "Why is a raw database exception a poor public error body?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "status-and-error-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "It always proves the caller is malicious",
+                  "It makes HTTP unable to carry JSON",
+                  "It can leak internals and couples callers to implementation details",
+                  "It forces every response to be cached"
+                ],
+                "answer": "It can leak internals and couples callers to implementation details",
+                "explanation": "Public errors should preserve useful recovery meaning while keeping stack traces, credentials, and storage details in appropriate internal diagnostics."
+              }
+            },
+            {
+              "id": "sf_441f576750cc1424add01d6c",
+              "type": "MCQ",
+              "prompt": "What distinguishes a useful error taxonomy?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "status-and-error-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "Every exception gets a random new code",
+                  "Categories imply different recovery actions",
+                  "All failures receive status 200",
+                  "Messages include every internal variable"
+                ],
+                "answer": "Categories imply different recovery actions",
+                "explanation": "An actionable taxonomy helps callers recover rather than exposing arbitrary implementation differences."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_b812dc567de45e2f7be4a6b3",
+          "title": "Make pagination ordering explicit",
+          "order": 5,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Pagination divides a result set into manageable responses, but a page is meaningful only relative to an order. Without an explicit stable ordering, a database may return matching rows in any convenient order. A client cannot reliably continue a list if the server never defined where that list begins or how ties are resolved.\n\nConsider an activity list ordered by created_at and then id. The identifier breaks ties when two activities share the same timestamp. Offset pagination says “skip this many current rows.” Cursor pagination says “continue after this ordered position.” If a new activity appears before the second request, an offset can repeat or skip an item relative to the first page. A cursor often avoids that particular shift, but it does not magically freeze a changing dataset. A record whose sort key changes can still move across boundaries.\n\nDefine whether the product needs a live feed or a stable export. A live feed can tolerate carefully documented movement. A stable export may require a snapshot or an explicit cutoff and consistent ordering. The cursor should represent every field needed to resume the order, and a public opaque cursor should be validated before use. Its opacity does not grant access to records.\n\nApply filters and authorization consistently on every page. A next-page token from one tenant must not become a path into another tenant’s data. Set a maximum page size and return an explicit continuation indication. A bounded page makes response work predictable, while an unbounded “limit” parameter merely moves the large-response problem to the caller."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "SELECT id, created_at FROM activity\nWHERE tenant_id = $1 AND (created_at, id) > ($2, $3)\nORDER BY created_at, id\nLIMIT $4;\n-- The cursor contains both ordering values; $4 is server-bounded."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A cursor is a position, not a snapshot guarantee or a permission credential."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Two activities have the same timestamp. Explain why timestamp alone is insufficient as the cursor. Then describe what happens to offset page two when a new item is inserted before page one, and which guarantee an export requires."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({rows,after,limit}). rows contains unique positive integer id values in arbitrary order; after is null or an integer and limit is an integer from 1 to 10. Return ascending IDs strictly greater than after (all IDs when null), capped at limit, without mutating rows. This models a stable ID cursor for a fixed snapshot only; it omits authorization, concurrent changes, cursor signing, and database execution."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_ee6022b5fd6e0494074d82f1",
+              "type": "MCQ",
+              "prompt": "Why add id after created_at in the order?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "pagination-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "To encrypt the timestamp",
+                  "To eliminate every concurrent change",
+                  "To resolve ties deterministically",
+                  "To authorize the next page"
+                ],
+                "answer": "To resolve ties deterministically",
+                "explanation": "A unique tie breaker makes each ordering position unambiguous even when several activities share the same creation timestamp."
+              }
+            },
+            {
+              "id": "sf_a11fdc7549ed077f7235c385",
+              "type": "MCQ",
+              "prompt": "Which claim about cursors is correct?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "pagination-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "They automatically freeze every table",
+                  "They replace authorization checks",
+                  "They resume a defined ordering position",
+                  "They permit unlimited page sizes safely"
+                ],
+                "answer": "They resume a defined ordering position",
+                "explanation": "Cursor semantics depend on the order; stability and access require additional decisions."
+              }
+            },
+            {
+              "id": "sf_cb8ad612ef99094d9838c4e3",
+              "type": "MCQ",
+              "prompt": "In the fixed-ID lab, should the cursor comparison be inclusive?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "pagination-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "No; use greater than to avoid repeating the boundary ID",
+                  "Yes; equality creates the next page",
+                  "Either comparison always returns the same page",
+                  "Use less than because IDs are sorted ascending"
+                ],
+                "answer": "No; use greater than to avoid repeating the boundary ID",
+                "explanation": "An exclusive boundary resumes after the final item of the prior page."
+              }
+            },
+            {
+              "id": "sf_2e95024d50a272a9a58d2d26",
+              "type": "CODE",
+              "prompt": "Implement solve({rows,after,limit}). rows contains unique positive integer id values in arbitrary order; after is null or an integer and limit is an integer from 1 to 10. Return ascending IDs strictly greater than after (all IDs when null), capped at limit, without mutating rows. This models a stable ID cursor for a fixed snapshot only; it omits authorization, concurrent changes, cursor signing, and database execution.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "pagination-contracts"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({rows,after,limit}) { return rows.filter(row => after === null || row.id > after).map(row=>row.id).sort((a,b)=>a-b).slice(0,limit); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "first page",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "id": 3
+                          },
+                          {
+                            "id": 1
+                          },
+                          {
+                            "id": 2
+                          }
+                        ],
+                        "after": null,
+                        "limit": 2
+                      }
+                    ],
+                    "expected": [
+                      1,
+                      2
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "exclusive cursor",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "id": 1
+                          },
+                          {
+                            "id": 2
+                          },
+                          {
+                            "id": 3
+                          }
+                        ],
+                        "after": 2,
+                        "limit": 5
+                      }
+                    ],
+                    "expected": [
+                      3
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "rows": [],
+                        "after": null,
+                        "limit": 3
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "past end",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "id": 4
+                          }
+                        ],
+                        "after": 9,
+                        "limit": 1
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "gaps",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "id": 10
+                          },
+                          {
+                            "id": 2
+                          },
+                          {
+                            "id": 7
+                          }
+                        ],
+                        "after": 2,
+                        "limit": 1
+                      }
+                    ],
+                    "expected": [
+                      7
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "numeric ordering",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "id": 20
+                          },
+                          {
+                            "id": 3
+                          },
+                          {
+                            "id": 11
+                          }
+                        ],
+                        "after": null,
+                        "limit": 3
+                      }
+                    ],
+                    "expected": [
+                      3,
+                      11,
+                      20
+                    ],
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Filter with a strict comparison before taking the limit.",
+                  "Sort a new array numerically."
+                ],
+                "walkthrough": "Apply the cursor predicate, project IDs into a new array, sort numerically, and take the first limit entries. Sorting after slicing would select an arbitrary page; using >= would repeat the boundary item.",
+                "language": "javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_ec1f2d7650aa0d47fbdfed5e",
+      "title": "Reliability and contract evolution",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_fa1adadcbeb08a759b798a5e",
+          "title": "Freshness and conditional requests",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Caching answers two separate questions: may a stored representation be reused without contacting its origin, and if contact is needed, has the representation changed? Freshness policy addresses the first. Validators such as entity tags address the second. Separating them explains why a stale response can still avoid transferring its entire body.\n\nImagine a public product description returned with an ETag. After its freshness lifetime ends, a client sends If-None-Match with the stored tag. If the selected representation still matches under the conditional request rules, a GET response can be 304, allowing the client to reuse its stored body with updated metadata. If the representation changed, the server sends the new representation. An ETag is an opaque validator; clients should not assume it is a content hash or parse business meaning from its shape.\n\nCache policy is part of correctness, especially for personalized content. A response selected by a user credential cannot casually be reused for another person. Decide whether a cache is private to one user or shared across users, and define which request fields influence the selected representation. A cache key that omits a language or tenant dimension can return an internally valid response to the wrong context.\n\nTreat caching as a contract you can test. Ask whether the first request stores a response, whether the next request may reuse it, and whether a conditional request returns a body. Avoid diagnosing all old data as “the cache”; name the cache layer, key, freshness decision, and validator involved. [RFC conditional requests](https://www.rfc-editor.org/rfc/rfc9110.html#section-13) defines validator handling."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "GET /catalog/7 -> 200, ETag: \"edition-4\", body A\nLater: GET /catalog/7, If-None-Match: \"edition-4\"\nUnchanged representation -> 304, no replacement body\nChanged representation -> 200, new ETag, body B"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A validator is not a freshness duration, and a 304 does not contain a replacement representation body."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Sketch two requests for an unchanged public manual and two for a changed manual. Then explain why a cache keyed only by URL is dangerous for an endpoint whose result depends on the signed-in user."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_6f2c1f62fa3ea547b93c403a",
+              "type": "MCQ",
+              "prompt": "What does If-None-Match carry?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "cache-freshness-validation"
+              ],
+              "payload": {
+                "choices": [
+                  "A validator for a previously selected representation",
+                  "The maximum number of database rows",
+                  "A user permission grant",
+                  "A guaranteed content hash algorithm"
+                ],
+                "answer": "A validator for a previously selected representation",
+                "explanation": "The validator value is opaque to clients and supports conditional request evaluation without promising a particular hashing algorithm."
+              }
+            },
+            {
+              "id": "sf_f5a2c261ba40e07bbd731dfa",
+              "type": "MCQ",
+              "prompt": "What does a successful 304 flow reuse?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "cache-freshness-validation"
+              ],
+              "payload": {
+                "choices": [
+                  "An arbitrary different user’s body",
+                  "The cached representation body",
+                  "A new complete body from the 304",
+                  "The request body as response data"
+                ],
+                "answer": "The cached representation body",
+                "explanation": "The client already has the representation body identified by the validator, so the 304 response need not resend it."
+              }
+            },
+            {
+              "id": "sf_80e3be56d9cc185761a2c89f",
+              "type": "MCQ",
+              "prompt": "Why consider user identity in caching design?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "cache-freshness-validation"
+              ],
+              "payload": {
+                "choices": [
+                  "Personalized responses must not cross user boundaries",
+                  "Every cache is automatically private",
+                  "ETags authenticate users",
+                  "A URL can never return personalized content"
+                ],
+                "answer": "Personalized responses must not cross user boundaries",
+                "explanation": "Correctness depends on which context selects the representation and which clients can reuse it."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_4fbf2c9d71713d189c7ae966",
+          "title": "Allocate one end-to-end deadline",
+          "order": 2,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A timeout bounds a wait at one boundary. A deadline bounds how long an entire operation may remain useful. If an operation performs three sequential calls and each receives the original timeout, its total duration can greatly exceed the caller’s budget. Carrying the remaining budget across stages makes the end-to-end expectation explicit.\n\nSuppose an endpoint has a 100-unit budget. Parsing and policy consume 10 units, a catalog lookup consumes 40, and reserving stock needs 60. The final stage has only 50 units left. Assigning it another 100-unit timeout does not restore the caller’s patience. A system can stop starting work that can no longer finish usefully, while still distinguishing a local decision to stop waiting from actual cancellation downstream.\n\nCancellation is cooperative. A client disconnect or aborted wait does not prove that a database transaction rolled back or that another service stopped processing. Cleanup must follow the APIs and transaction boundaries actually involved. This is particularly important when a timeout leaves a write outcome uncertain. Callers need a way to recover or inspect that outcome rather than assuming failure equals absence of effects.\n\nFor deterministic reasoning, the lab uses supplied durations and a remaining counter. It deliberately omits clocks, scheduling overhead, transport buffering, and cancellation propagation. The arithmetic teaches budgeting, not a production timeout implementation. In real code, use the platform’s appropriate deadline and cancellation facilities, and record which stage exhausted the budget so operations can distinguish slow dependencies from excessive local work."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "initial budget: 100\nparse + policy: 10 -> remaining 90\ncatalog lookup: 40 -> remaining 50\nreservation needs 60 -> cannot complete within budget\nA fresh timeout of 100 would violate the original total budget."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Stopping the wait does not establish that the underlying write never happened."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Allocate a 250 ms conceptual budget across authentication, data loading, and response construction. State what evidence is missing after a write times out. Explain why restarting the full timeout at each stage changes the public latency contract."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({budget,phases}) with nonnegative integer budget and phase durations. Process phases in order. A phase completes when its duration is at most the remaining budget. On the first phase that cannot complete, return {completed,remaining,timedOut:true}; otherwise return the same fields with timedOut:false. A zero-duration phase can finish with zero remaining. This arithmetic model does not schedule work or cancel real I/O."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_47a04eade05ec7265c3081fa",
+              "type": "MCQ",
+              "prompt": "Three sequential operations each use a 100 ms timeout. Is the total bounded to 100 ms?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "timeouts-and-deadlines"
+              ],
+              "payload": {
+                "choices": [
+                  "Yes; timeouts are automatically shared",
+                  "Yes; only the last timeout counts",
+                  "No; timeouts never limit any waiting",
+                  "No; separate waits can accumulate"
+                ],
+                "answer": "No; separate waits can accumulate",
+                "explanation": "Separate per-stage bounds can accumulate across sequential waits, so they do not impose the original total operation deadline."
+              }
+            },
+            {
+              "id": "sf_39d863913706e68bb285b33f",
+              "type": "MCQ",
+              "prompt": "After a caller stops waiting for a write, what can be concluded?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "timeouts-and-deadlines"
+              ],
+              "payload": {
+                "choices": [
+                  "The write was definitely rolled back",
+                  "The caller lacks a confirmed outcome",
+                  "The write definitely committed",
+                  "The server has no remaining work"
+                ],
+                "answer": "The caller lacks a confirmed outcome",
+                "explanation": "A timeout or cancellation observation describes the caller?s wait and does not establish whether the remote write committed."
+              }
+            },
+            {
+              "id": "sf_e355f61df7823e3d8c285859",
+              "type": "MCQ",
+              "prompt": "Why does the lab accept durations as data?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "timeouts-and-deadlines"
+              ],
+              "payload": {
+                "choices": [
+                  "To reproduce the operating system scheduler exactly",
+                  "To cancel actual sockets",
+                  "To benchmark real latency",
+                  "To make budgeting behavior deterministic"
+                ],
+                "answer": "To make budgeting behavior deterministic",
+                "explanation": "Supplied durations isolate the budget arithmetic and make exact boundary cases repeatable without dependence on real scheduling."
+              }
+            },
+            {
+              "id": "sf_5c299811c9a0094844713da6",
+              "type": "CODE",
+              "prompt": "Implement solve({budget,phases}) with nonnegative integer budget and phase durations. Process phases in order. A phase completes when its duration is at most the remaining budget. On the first phase that cannot complete, return {completed,remaining,timedOut:true}; otherwise return the same fields with timedOut:false. A zero-duration phase can finish with zero remaining. This arithmetic model does not schedule work or cancel real I/O.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "timeouts-and-deadlines"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({budget,phases}) { let remaining=budget, completed=0; for (const duration of phases) { if (duration > remaining) return {completed,remaining,timedOut:true}; remaining -= duration; completed++; } return {completed,remaining,timedOut:false}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "fits",
+                    "args": [
+                      {
+                        "budget": 10,
+                        "phases": [
+                          2,
+                          3
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "completed": 2,
+                      "remaining": 5,
+                      "timedOut": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "exact boundary",
+                    "args": [
+                      {
+                        "budget": 5,
+                        "phases": [
+                          2,
+                          3
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "completed": 2,
+                      "remaining": 0,
+                      "timedOut": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "later overrun",
+                    "args": [
+                      {
+                        "budget": 5,
+                        "phases": [
+                          2,
+                          4
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "completed": 1,
+                      "remaining": 3,
+                      "timedOut": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "nothing to do",
+                    "args": [
+                      {
+                        "budget": 0,
+                        "phases": []
+                      }
+                    ],
+                    "expected": {
+                      "completed": 0,
+                      "remaining": 0,
+                      "timedOut": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "zero phase",
+                    "args": [
+                      {
+                        "budget": 0,
+                        "phases": [
+                          0,
+                          1
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "completed": 1,
+                      "remaining": 0,
+                      "timedOut": true
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "first overrun",
+                    "args": [
+                      {
+                        "budget": 1,
+                        "phases": [
+                          2
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "completed": 0,
+                      "remaining": 1,
+                      "timedOut": true
+                    },
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Use one shared remaining budget.",
+                  "A failed phase does not increment completed or consume its duration in this model."
+                ],
+                "walkthrough": "Carry one remaining value across every phase. Compare before subtracting so an unfinished phase does not appear completed. The model reports the point of failure rather than pretending a per-phase timeout is a total deadline.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_5ef287a8634585df8ee4c0e2",
+          "title": "Retry only with an explicit contract",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A retry is a second attempt at an operation whose first outcome may be unknown. It can improve availability, but it can also repeat a charge, create duplicate records, or increase load during an outage. Start by asking which failures are retryable and which operation effects are safe to repeat. “The request failed” is too broad: rejected validation and a connection disappearing after a commit require different responses.\n\nFor an order-creation endpoint, a client-generated operation key can identify one logical submission. A documented server contract might bind that key to the caller, endpoint, and normalized request content, then return the recorded result for repeats. Reusing the key with a different order should produce a conflict. Generating a fresh key for each retry defeats the purpose because the server sees new logical operations.\n\nThis guarantee must be enforced where the effect and key record are coordinated. An in-memory set checked before an asynchronous insert is not sufficient: concurrent requests can both pass the check, and process restarts erase the set. Durable uniqueness and transaction design belong to the storage boundary. The API contract also needs a retention window so callers know how long deduplication remains available.\n\nBound retry attempts and the total waiting budget. Delay and jitter can reduce synchronized retries, but they do not make a non-repeatable operation safe. Preserve the original failure context, and avoid retrying an operation that requires the caller to change its input. The key lesson is to connect retries to a known effect contract instead of treating them as a universal error handler."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "submit key=order-81, body=A -> operation committed; response lost\nretry  key=order-81, body=A -> return recorded result\nretry  key=order-81, body=B -> conflict: key used for different command\nsubmit key=order-82, body=A -> distinct logical operation"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A random key only prevents duplication if its scope, persistence, payload binding, and concurrent enforcement are defined."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design a repeat-submission contract for an expense report. Specify who chooses the key, whether a changed amount may reuse it, and how the client recovers after losing the response. Identify a validation error that retries cannot repair."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_a2afe30a8e9a61b3bf563224",
+              "type": "MCQ",
+              "prompt": "Which retry preserves one logical order submission?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "retries-and-idempotency-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "A fresh key on every attempt",
+                  "The same operation key and same bound request",
+                  "The same key with an unrelated body",
+                  "No key and unlimited attempts"
+                ],
+                "answer": "The same operation key and same bound request",
+                "explanation": "The key identifies a logical operation, while payload binding prevents ambiguous reuse."
+              }
+            },
+            {
+              "id": "sf_3315c1a536425ae72d8d7fdc",
+              "type": "MCQ",
+              "prompt": "Why is an in-memory check-then-insert insufficient?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "retries-and-idempotency-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "Memory lookups are always slower than disks",
+                  "Strings cannot be used as keys",
+                  "Concurrent requests and restarts can defeat it",
+                  "HTTP forbids deduplication"
+                ],
+                "answer": "Concurrent requests and restarts can defeat it",
+                "explanation": "Correct deduplication must survive concurrent callers and process restarts, which an uncoordinated in-memory preflight check cannot guarantee."
+              }
+            },
+            {
+              "id": "sf_d427fdab9c17aeee42dbafab",
+              "type": "MCQ",
+              "prompt": "What does retry jitter improve?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "retries-and-idempotency-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "It makes any write idempotent",
+                  "It validates the request body",
+                  "It guarantees the dependency will recover",
+                  "It spreads retry timing across clients"
+                ],
+                "answer": "It spreads retry timing across clients",
+                "explanation": "Timing controls can reduce synchronized load but do not change operation semantics."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_942e17ef1997235a3cbc895a",
+          "title": "Evolve contracts without surprising callers",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An API contract includes more than field names. Callers rely on types, required fields, nullability, ordering, errors, defaults, and documented meanings. A change can preserve the JSON shape while breaking behavior. For example, changing a total from minor currency units to major currency units keeps the value numeric but makes every existing calculation wrong.\n\nDistinguish producers and consumers. A server adding an optional response field may be compatible with consumers that ignore unknown fields, but a strict consumer can still reject it. A server adding a required request field breaks old clients that do not send it. Renaming an enum value can break exhaustive switches even when the new name seems clearer. Compatibility depends on actual consumption rules, not just an intuition that additions are always safe.\n\nUse explicit contracts and representative client tests to assess changes. Consider a staged migration: accept both old and new request forms for a documented transition, emit the established response until consumers are ready, and measure remaining old usage without collecting unnecessary personal data. Resolve ambiguity if both forms are present rather than letting object property order decide.\n\nVersioning can make incompatible behavior explicit, but a version label does not perform a migration. Someone must define support periods, validate both contracts, and remove obsolete behavior deliberately. For ordinary internal applications, a small compatibility checklist often catches more errors than elaborate version schemes. Review one realistic old request and one realistic old response parser before declaring a change harmless."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "v1 amount: 1250 means 1,250 minor units\nUnsafe silent change: amount: 12.50 means major units\nExplicit new field: amountMinor: 1250, currency: \"USD\"\nMigration rule: reject contradictory old/new amounts; do not guess."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: “We only added a field” is not a compatibility proof; required request fields and strict consumers can make additions breaking."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Review a change from status=\"pending\" to status=\"queued\". List request, response, and client control-flow assumptions that must be checked. Write a transition rule for callers sending both the old and new amount fields."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_3d5c93c3cd5f5fbdd9b8b19c",
+              "type": "MCQ",
+              "prompt": "Which change is clearly risky for old request producers?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "compatible-api-evolution"
+              ],
+              "payload": {
+                "choices": [
+                  "Documenting an existing optional field",
+                  "Fixing a spelling error in internal comments",
+                  "Adding a server-side metric",
+                  "Adding a newly required request field"
+                ],
+                "answer": "Adding a newly required request field",
+                "explanation": "Old clients cannot supply a requirement that did not exist when they were built."
+              }
+            },
+            {
+              "id": "sf_a1fe1a21e10f1bf08f07db6e",
+              "type": "MCQ",
+              "prompt": "A numeric amount changes units without changing its type. Is it compatible?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "compatible-api-evolution"
+              ],
+              "payload": {
+                "choices": [
+                  "No; meaning is part of the contract",
+                  "Yes; JSON numbers are interchangeable",
+                  "Yes; types are the entire contract",
+                  "Only the URL matters"
+                ],
+                "answer": "No; meaning is part of the contract",
+                "explanation": "Consumers calculate using semantic units, so changing minor units to major units breaks meaning even though both are JSON numbers."
+              }
+            },
+            {
+              "id": "sf_6ed58b08d96513c7898a0ef6",
+              "type": "MCQ",
+              "prompt": "What should happen when old and new fields contradict each other?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "compatible-api-evolution"
+              ],
+              "payload": {
+                "choices": [
+                  "Trust whichever object property appears first",
+                  "Apply an explicit documented conflict rule",
+                  "Choose randomly to spread load",
+                  "Silently concatenate them"
+                ],
+                "answer": "Apply an explicit documented conflict rule",
+                "explanation": "An explicit deterministic conflict rule prevents ambiguous commands and makes contradictory migration input diagnosable instead of dependent on property order."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_c8e4714e5bc3584332313bed",
+          "title": "Observe boundaries without leaking payloads",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Observability should help answer a concrete operational question: which boundary failed, how often, and for whom in an appropriately protected context? Logs describe individual events, metrics summarize repeated measurements, and traces connect work across components. None replaces a clear definition of success. A request returning 200 after swallowing a failed write can look healthy while violating the product’s promise.\n\nFor a report endpoint, measure requests accepted, reports successfully produced, validation failures, and dependency failures separately. Record duration at useful boundaries rather than only one total. If total latency grows while database duration stays stable, the additional evidence directs investigation toward another stage. Use stable error categories rather than raw exception text as metric dimensions; unbounded values can make monitoring expensive and difficult to interpret.\n\nChoose log fields intentionally. A request identifier, route template, result category, and bounded duration often explain more than a full body dump. Route templates such as /orders/:id avoid creating one metric series for every order. Passwords, session cookies, tokens, and sensitive user content should not become incidental debugging output. Redaction needs tests because new error paths can bypass normal logging helpers.\n\nFinally, connect observations to action. An alert should identify a meaningful failure condition and a place to begin investigation. A high request count is not automatically bad, and an average duration can hide a slow minority. Write a small incident exercise: start with one failed request, locate its trace, identify the responsible boundary, and confirm the explanation using a second independent observation."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "event=request_finished route=/reports/:id result=dependency_timeout requestId=r9\nmetric=http_requests_total{route=\"/reports/:id\",result=\"dependency_timeout\"} += 1\ntrace=r9 spans=[policy:4, query:83, render:2]\nAvoid: token=<credential>, rawBody=<private report filters>"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: More logged data does not automatically mean better diagnosis; sensitive and unbounded fields can create new problems."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Choose four fields for diagnosing failed invoice downloads. Explain why invoice IDs belong in protected event context rather than an unbounded metric label. Design one redaction test for an exception path."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_e1858450ac1f5bab37ad4ef4",
+              "type": "MCQ",
+              "prompt": "Which metric label is usually better bounded?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "boundary-observability"
+              ],
+              "payload": {
+                "choices": [
+                  "The route template /orders/:id",
+                  "The complete URL with every order ID",
+                  "The raw request body",
+                  "The session token"
+                ],
+                "answer": "The route template /orders/:id",
+                "explanation": "A route template groups the same operation without a unique series per record."
+              }
+            },
+            {
+              "id": "sf_4a10f14c2ed135e0b289e462",
+              "type": "MCQ",
+              "prompt": "Why separate successful writes from HTTP 200 counts?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "boundary-observability"
+              ],
+              "payload": {
+                "choices": [
+                  "Metrics cannot contain integers",
+                  "A write cannot be observed",
+                  "All 200 responses are necessarily wrong",
+                  "The status alone may hide an incorrectly swallowed business failure"
+                ],
+                "answer": "The status alone may hide an incorrectly swallowed business failure",
+                "explanation": "Operational success should reflect the promised business effect, so a swallowed write failure must not be counted as a successful write."
+              }
+            },
+            {
+              "id": "sf_11c0c800c714a7fcaa3788a7",
+              "type": "MCQ",
+              "prompt": "What makes a useful incident explanation stronger?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "http",
+                "api-design",
+                "network-boundaries",
+                "reliability",
+                "boundary-observability"
+              ],
+              "payload": {
+                "choices": [
+                  "Adding every secret to logs",
+                  "Using only the average latency",
+                  "Corroborating the suspected boundary with independent evidence",
+                  "Renaming the error without investigating"
+                ],
+                "answer": "Corroborating the suspected boundary with independent evidence",
+                "explanation": "Independent observations at adjacent boundaries help distinguish a plausible failure story from a diagnosis actually supported by evidence."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

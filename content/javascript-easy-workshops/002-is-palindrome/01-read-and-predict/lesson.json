@@ -1,0 +1,115 @@
+{
+  "id": "sf_b1c4839d9fd689bc7a90e092",
+  "title": "Palindrome Check: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace isPalindrome without running it and distinguish the contract from an implementation.\n\n**The contract.** A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function isPalindrome(text) {\n    return text === [...text].reverse().join(\"\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"racecar\"]` to the function's parameters. The required result is `true`.\n\nExample: isPalindrome(\"racecar\") produces true. The result must follow this precise rule: A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “rejects a non-palindrome”: input [\"forge\"] produces false. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the rejects a non-palindrome case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “rejects a non-palindrome”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"===\"` with `\"!==\"`. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Palindrome Check in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_560420d6d276d68954868c16",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of isPalindrome(\"racecar\").",
+      "conceptTags": [
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "true",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The accepts a palindrome case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: isPalindrome(\"racecar\") produces true. The result must follow this precise rule: A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_6b6b394fa705c74b0289c5b5",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of isPalindrome(\"forge\").",
+      "conceptTags": [
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "false",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The rejects a non-palindrome case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: isPalindrome(\"racecar\") produces true. The result must follow this precise rule: A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_10e62a81cbedb273819e4b1e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of isPalindrome(\"a\").",
+      "conceptTags": [
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "true",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The treats a single character as a palindrome case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: isPalindrome(\"racecar\") produces true. The result must follow this precise rule: A puzzle app checks simple lowercase word challenges. Write a function that returns true when the lowercase string reads the same forwards and backwards, otherwise false. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_bd83fa847a0cf622cd238a83",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"===\"` to `\"!==\"`. For arguments `[\"racecar\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "\"false\"",
+          "null",
+          "false"
+        ],
+        "explanation": "The edited code returns false, while the contract requires true. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    }
+  ]
+}

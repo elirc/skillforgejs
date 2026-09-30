@@ -1,0 +1,123 @@
+{
+  "id": "sf_4b50cef157600344055b6c60",
+  "title": "Pair Sums to Target: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace pairSum without running it and distinguish the contract from an implementation.\n\n**The contract.** A checkout system wants to know whether two distinct coupons can exactly match a target discount. Write a function that returns true if any two different array positions add up to the target, otherwise false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function pairSum(numbers, target) {\n    const seen = new Set();\n    for (const value of numbers) {\n        if (seen.has(target - value))\n            return true;\n        seen.add(value);\n    }\n    return false;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[2,7,11],9]` to the function's parameters. The required result is `true`.\n\nExample: pairSum([2,7,11], 9) produces true. As you visit a value, search for target minus that value among earlier values. Store earlier values so one position is never used twice.\n\nCompare “reports no pair”: input [[1,2,3],7] produces false. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** As you visit a value, search for target minus that value among earlier values. Store earlier values so one position is never used twice.\n\nTempting mistake: Checking after inserting the current item can accidentally pair an item with itself.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. A hash lookup approach has expected O(n) time and O(n) space; checking all pairs costs O(n²).\n\nRegression check: preserve the contract illustrated by “reports no pair”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"-\"` with `\"+\"`. Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Pair Sums to Target in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_a0b36d195c91b7c2a8d3f7d4",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of pairSum([2,7,11], 9).",
+      "conceptTags": [
+        "arrays",
+        "search",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "\"true\"",
+          "null",
+          "true"
+        ],
+        "explanation": "The finds a matching pair case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: pairSum([2,7,11], 9) produces true. As you visit a value, search for target minus that value among earlier values. Store earlier values so one position is never used twice."
+      }
+    },
+    {
+      "id": "sf_1eb7f814ea946f97ae50a895",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of pairSum([1,2,3], 7).",
+      "conceptTags": [
+        "arrays",
+        "search",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "\"false\"",
+          "null",
+          "false"
+        ],
+        "explanation": "The reports no pair case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: pairSum([2,7,11], 9) produces true. As you visit a value, search for target minus that value among earlier values. Store earlier values so one position is never used twice."
+      }
+    },
+    {
+      "id": "sf_59333289998e687f6905dad8",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of pairSum([3,3], 6).",
+      "conceptTags": [
+        "arrays",
+        "search",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "true",
+          "false",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The needs two separate positions case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: pairSum([2,7,11], 9) produces true. As you visit a value, search for target minus that value among earlier values. Store earlier values so one position is never used twice."
+      }
+    },
+    {
+      "id": "sf_9a2adbcfb2057532e7c30bbd",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"-\"` to `\"+\"`. For arguments `[[2,7,11],9]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "search",
+        "sets",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "false",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The edited code returns false, while the contract requires true. Subtraction preserves direction: a difference or numeric comparator can be negative, zero, or positive. Addition changes that relationship; symmetric-looking examples can hide the defect."
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "sf_97ae95666c623780cea2f537",
+  "title": "Count Vowels: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_ca52e5f91f970b11b7cc86cc"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A pronunciation helper wants to know how many vowel sounds are in a word or phrase. Write a function that counts a, e, i, o, and u in the string, ignoring case."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function countVowels(text) {\n    let count = 1;\n    for (const char of text.toLowerCase()) {\n        if (\"aeiou\".includes(char))\n            count += 1;\n    }\n    return count;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"education\"]`, the implementation returns `6`. The contract requires `5`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Normalize case if required, then let each character contribute one when it is a vowel. Repeated vowels contribute repeatedly.\n\nTempting mistake: Counting distinct vowel types with a Set answers a different question from counting occurrences.\n\nThe reference uses includes. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost. A scan takes O(n) time with constant-sized vowel membership storage.\n\nRegression check: preserve the contract illustrated by “ignores consonants”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair countVowels to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_e69bf4663196cb960ba66e52",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"education\"]; expected: 5",
+        "choices": [
+          "args: [\"education\"]; expected: 6",
+          "No cases; the implementation compiles",
+          "args: [\"education\"]; expected: 5"
+        ],
+        "explanation": "For these arguments the original bug returns 6, so expecting 5 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_1995ddff222c72ddaa68daba",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in countVowels?",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"0\" to \"1\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"0\" to \"1\" changes the required constant boundary",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_491b66cea8bbb6df4f9e3d47",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair countVowels to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "loops",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [\"education\"] with expected 5 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"0\" in place of \"1\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [\"education\"] must produce 5; the original returned 6. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

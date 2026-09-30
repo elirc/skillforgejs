@@ -1,0 +1,98 @@
+{
+  "id": "sf_7880f19353833de561cbaf80",
+  "title": "Billing Submit Label: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_f009c29eaf16006386a34145"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React billing form changes its submit button text while saving. Write a helper that returns \"Saving...\" when saving is true and \"Save\" otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function billingSubmitLabel(saving) {\n    return saving ? \"Save\" : \"Saving...\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[true]`, the implementation returns `\"Save\"`. The contract requires `\"Saving...\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “shows default text”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair billingSubmitLabel to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_18396e6d9a4bd2e0a68aebac",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "forms",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [true]; expected: \"Saving...\"",
+        "choices": [
+          "args: [true]; expected: \"Save\"",
+          "args: [true]; expected: \"Saving...\"",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns \"Save\", so expecting \"Saving...\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_ad36beecb1d425170265b1cb",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in billingSubmitLabel?",
+      "conceptTags": [
+        "react",
+        "forms",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"saving ? \\\"Saving...\\\" : \\\"Save\\\"\" to \"saving ? \\\"Save\\\" : \\\"Saving...\\\"\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"saving ? \\\"Saving...\\\" : \\\"Save\\\"\" to \"saving ? \\\"Save\\\" : \\\"Saving...\\\"\" changes the required branch results"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_98b103e69e10e15ebc5c1062",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair billingSubmitLabel to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "forms",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [true] with expected \"Saving...\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"saving ? \\\"Saving...\\\" : \\\"Save\\\"\" in place of \"saving ? \\\"Save\\\" : \\\"Saving...\\\"\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [true] must produce \"Saving...\"; the original returned \"Save\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

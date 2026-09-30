@@ -1,0 +1,119 @@
+{
+  "id": "sf_f8a1ae9488754e01628e3fdd",
+  "title": "Project Fallback Name: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace projectFallbackName without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript card may receive a custom display name for projects. Write a function that returns displayName when it is present, otherwise returns the fallback name."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type ProjectCard = { displayName?: string; fallbackName: string };\n\nexport function projectFallbackName(card: ProjectCard): string {\n  return card.displayName ?? card.fallbackName;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"displayName\":\"Custom\",\"fallbackName\":\"Fallback\"}]` to the function's parameters. The required result is `\"Custom\"`.\n\nExample: projectFallbackName({\"displayName\":\"Custom\",\"fallbackName\":\"Fallback\"}) produces \"Custom\". Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nCompare “uses fallback name”: input [{\"fallbackName\":\"Fallback\"}] produces \"Fallback\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nTempting mistake: A truthiness check also replaces 0, false, and an empty string. Nullish absence and falsiness are different rules.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “uses fallback name”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"??\"` with `\"||\"`. Nullish coalescing falls back only for null or undefined. Logical OR also replaces zero, false, and an empty string; these can be valid domain values."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Project Fallback Name in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_5e1dbc2aa7b45e7a0a47894b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of projectFallbackName({\"displayName\":\"Custom\",\"fallbackName\":\"Fallback\"}).",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Custom\"",
+        "choices": [
+          "\"Custom\"",
+          "\"CUSTOM\"",
+          "\"custom\"",
+          "\"Custom \""
+        ],
+        "explanation": "The uses display name case returns \"Custom\". Follow the implementation with these arguments, preserving types and collection order. Example: projectFallbackName({\"displayName\":\"Custom\",\"fallbackName\":\"Fallback\"}) produces \"Custom\". Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_ea9bbe2e3dc76c7392471545",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of projectFallbackName({\"fallbackName\":\"Fallback\"}).",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Fallback\"",
+        "choices": [
+          "\"Fallback\"",
+          "\"FALLBACK\"",
+          "\"fallback\"",
+          "\"Fallback \""
+        ],
+        "explanation": "The uses fallback name case returns \"Fallback\". Follow the implementation with these arguments, preserving types and collection order. Example: projectFallbackName({\"displayName\":\"Custom\",\"fallbackName\":\"Fallback\"}) produces \"Custom\". Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_82630aaac3724339a347ed96",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of projectFallbackName({\"displayName\":\"\",\"fallbackName\":\"Fallback\"}).",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"Custom\"",
+          "\"\""
+        ],
+        "explanation": "The keeps empty display names case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: projectFallbackName({\"displayName\":\"Custom\",\"fallbackName\":\"Fallback\"}) produces \"Custom\". Identify exactly which values mean absent under the contract, then select the fallback only for those values."
+      }
+    },
+    {
+      "id": "sf_66f735d2c13daa52c902a91e",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"??\"` to `\"||\"`. For arguments `[{\"displayName\":\"\",\"fallbackName\":\"Fallback\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "optional-properties",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Fallback\"",
+        "choices": [
+          "\"\"",
+          "\"FALLBACK\"",
+          "\"Fallback\"",
+          "\"fallback\""
+        ],
+        "explanation": "The edited code returns \"Fallback\", while the contract requires \"\". Nullish coalescing falls back only for null or undefined. Logical OR also replaces zero, false, and an empty string; these can be valid domain values."
+      }
+    }
+  ]
+}

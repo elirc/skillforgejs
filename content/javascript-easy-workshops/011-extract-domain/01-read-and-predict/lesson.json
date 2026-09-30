@@ -1,0 +1,119 @@
+{
+  "id": "sf_1e1a756e5e11469e49239ae3",
+  "title": "Extract Domain: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace extractDomain without running it and distinguish the contract from an implementation.\n\n**The contract.** An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function extractDomain(url) {\n    let withoutProtocol = url;\n    if (withoutProtocol.startsWith(\"https://\"))\n        withoutProtocol = withoutProtocol.slice(8);\n    if (withoutProtocol.startsWith(\"http://\"))\n        withoutProtocol = withoutProtocol.slice(7);\n    return withoutProtocol.split(\"/\")[0];\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[\"https://example.com/posts/1\"]` to the function's parameters. The required result is `\"example.com\"`.\n\nExample: extractDomain(\"https://example.com/posts/1\") produces \"example.com\". The result must follow this precise rule: An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “extracts http domains”: input [\"http://localhost:3000/path\"] produces \"localhost:3000\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the extracts http domains case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses slice, split. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “extracts http domains”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"8\"` with `\"9\"`. The constant 8 fixes an initial value, index, or boundary in this implementation. Changing it to 9 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Extract Domain in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0953f7bc52bbe8e43684e99b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of extractDomain(\"https://example.com/posts/1\").",
+      "conceptTags": [
+        "strings",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"example.com\"",
+        "choices": [
+          "\"EXAMPLE.COM\"",
+          "\"example.com\"",
+          "\"example.com \"",
+          "null"
+        ],
+        "explanation": "The extracts https domains case returns \"example.com\". Follow the implementation with these arguments, preserving types and collection order. Example: extractDomain(\"https://example.com/posts/1\") produces \"example.com\". The result must follow this precise rule: An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_183bfb6d95559600943c84f5",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of extractDomain(\"http://localhost:3000/path\").",
+      "conceptTags": [
+        "strings",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"localhost:3000\"",
+        "choices": [
+          "\"LOCALHOST:3000\"",
+          "\"localhost:3000\"",
+          "\"localhost:3000 \"",
+          "null"
+        ],
+        "explanation": "The extracts http domains case returns \"localhost:3000\". Follow the implementation with these arguments, preserving types and collection order. Example: extractDomain(\"https://example.com/posts/1\") produces \"example.com\". The result must follow this precise rule: An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_2b84c4cb88603acaa8f30d35",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of extractDomain(\"docs.example.com/start\").",
+      "conceptTags": [
+        "strings",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"docs.example.com\"",
+        "choices": [
+          "\"docs.example.com\"",
+          "\"DOCS.EXAMPLE.COM\"",
+          "\"docs.example.com \"",
+          "null"
+        ],
+        "explanation": "The handles URLs without protocol case returns \"docs.example.com\". Follow the implementation with these arguments, preserving types and collection order. Example: extractDomain(\"https://example.com/posts/1\") produces \"example.com\". The result must follow this precise rule: An analytics report stores full URLs but wants only the domain. Write a function that removes an optional http:// or https:// prefix and returns everything before the first slash. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_84fccc5d94de94e9e2b5f0dd",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"8\"` to `\"9\"`. For arguments `[\"https://example.com/posts/1\"]`, what would the edited implementation return?",
+      "conceptTags": [
+        "strings",
+        "urls",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"xample.com\"",
+        "choices": [
+          "\"example.com\"",
+          "\"XAMPLE.COM\"",
+          "\"xample.com \"",
+          "\"xample.com\""
+        ],
+        "explanation": "The edited code returns \"xample.com\", while the contract requires \"example.com\". The constant 8 fixes an initial value, index, or boundary in this implementation. Changing it to 9 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

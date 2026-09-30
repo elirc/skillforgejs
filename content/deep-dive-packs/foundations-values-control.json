@@ -1,0 +1,1377 @@
+{
+  "slug": "foundations-values-control",
+  "title": "Programming Foundations: Values and Control Flow",
+  "description": "Build a precise execution model for values, expressions, decisions, loops, and boundary conditions.",
+  "language": "javascript",
+  "difficulty": "BEGINNER",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "values",
+    "control-flow",
+    "javascript",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Trace expressions using explicit types and intermediate values.",
+    "Translate requirements into complete, nonoverlapping decisions.",
+    "Design terminating loops with clear invariants and boundaries."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 100,
+  "modules": [
+    {
+      "id": "sf_b809814aa2614e1297065ce6",
+      "title": "Values, expressions, and decisions",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_8cae561b825dfbb412377427",
+          "title": "Values, bindings, and assignment",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A program manipulates values, and a binding gives a value a name. In JavaScript, a number such as 12 and a string such as \"12\" are different values with different types. The name does not turn one into the other. A declaration introduces a binding; an assignment changes which value a writable binding currently holds. Reading a name asks for its current value, not the history of expressions that produced it.\n\nTrace the example one statement at a time. Initially, tickets holds 3. The declaration of snapshot reads that value and stores 3 in a separate binding. Adding two to tickets produces a new number and assigns 5 to tickets. It does not revisit the earlier declaration, so snapshot remains 3. This is particularly useful when capturing a previous primitive value before an update.\n\nUse const when you do not intend to reassign a binding and let when reassignment is part of the algorithm. These declarations communicate the intended lifetime of a name. They do not decide whether a value is a number, string, or object. Avoid describing assignment as mathematical equality: x = x + 1 is an instruction to read, calculate, and replace. An equality comparison instead asks a question and produces a boolean. Keeping those roles separate makes even a long execution trace manageable."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "let tickets = 3;\nconst snapshot = tickets;\ntickets = tickets + 2;\nconst unchanged = snapshot === 3; // true\n// tickets: 5, snapshot: 3"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "const prevents reassignment of the binding. It does not make every object reachable through that binding immutable; object mutation is a separate operation."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: trace a = 4, b = a, a = 9 using a two-column table. Explain why b does not become 9. Then describe one useful reason to keep a snapshot of a primitive before changing a running total."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_73107fdff7a80e987cb9864e",
+              "type": "MCQ",
+              "prompt": "After let x = 2; const y = x; x = 7; what does y hold?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "values-and-bindings"
+              ],
+              "payload": {
+                "choices": [
+                  "7",
+                  "2",
+                  "undefined",
+                  "A live link to x"
+                ],
+                "answer": "2",
+                "explanation": "The declaration reads the primitive value 2 once. Later reassignment of x does not re-evaluate it."
+              }
+            },
+            {
+              "id": "sf_2d0cdf6c7fec641e5b9afd90",
+              "type": "MCQ",
+              "prompt": "Which statement best describes x = x + 1?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "values-and-bindings"
+              ],
+              "payload": {
+                "choices": [
+                  "Read x, compute a new value, then assign that value to x.",
+                  "Assert that two mathematical expressions are equal.",
+                  "Create a second binding also named x.",
+                  "Change every previous copy of x."
+                ],
+                "answer": "Read x, compute a new value, then assign that value to x.",
+                "explanation": "Assignment is an ordered operation; its right side is evaluated before the left binding is updated."
+              }
+            },
+            {
+              "id": "sf_308758e2099371d8094148e4",
+              "type": "MCQ",
+              "prompt": "A count must change during a loop. Which declaration expresses that intent?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "values-and-bindings"
+              ],
+              "payload": {
+                "choices": [
+                  "const count = 0;",
+                  "const count === 0;",
+                  "count === 0;",
+                  "let count = 0;"
+                ],
+                "answer": "let count = 0;",
+                "explanation": "let permits reassignment. const does not, and comparison neither declares nor updates a binding."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_c33fd27c409c4f32ae7d6ce4",
+          "title": "Types and deliberate conversion",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Data entering a program often arrives as text. A quantity from a form may look numeric while still being a string. JavaScript operators act on the actual values they receive. Addition is especially important: when one operand is a string, the + operator can concatenate text instead of adding quantities. The expression \"8\" + 2 produces \"82\", whereas Number(\"8\") + 2 produces 10. Guessing from how a value looks is an unreliable execution model.\n\nConversion should happen at a deliberate boundary. First decide which input forms the application accepts, then convert, then validate the result. Number converts an entire string; Number(\"8x\") produces NaN. NaN is a numeric value representing an invalid numeric result, and Number.isNaN is a direct way to recognize it. Number.isFinite additionally rejects positive and negative Infinity. A successful conversion alone may still violate a domain rule such as requiring a nonnegative integer.\n\nThe worked example separates text handling from arithmetic. Trimming detects a blank entry before Number turns it into zero. That order matters because an empty field and an explicit zero can mean different things. Do not scatter conversion through every arithmetic expression. A single normalization step gives the core computation a simpler contract and gives error reporting a clear location. Type checking and domain validation answer related but distinct questions."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function readQuantity(text) {\n  if (text.trim() === '') return { ok: false };\n  const value = Number(text);\n  if (!Number.isInteger(value) || value < 0) return { ok: false };\n  return { ok: true, value };\n}\n// readQuantity(' 8 ') -> { ok: true, value: 8 }\n// readQuantity('8x')  -> { ok: false }"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Truthy does not mean numerically valid. The string \"0\" is truthy, NaN is not a valid quantity, and Number(\"\") is zero even when a blank field should be rejected."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: specify whether your application accepts whitespace, decimals, and negative quantities before writing conversion code. Explain why converting first would lose the distinction between a blank string and the text \"0\"."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_e53611dec5dd1d5baafbff5f",
+              "type": "MCQ",
+              "prompt": "What is the value of \"6\" + 4?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "types-and-conversion"
+              ],
+              "payload": {
+                "choices": [
+                  "10",
+                  "NaN",
+                  "\"64\"",
+                  "A TypeError"
+                ],
+                "answer": "\"64\"",
+                "explanation": "The string operand makes + concatenate. Convert deliberately before performing numeric addition."
+              }
+            },
+            {
+              "id": "sf_ecd46d108caba1fd6ac504bf",
+              "type": "MCQ",
+              "prompt": "Why check for blank text before calling Number?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "types-and-conversion"
+              ],
+              "payload": {
+                "choices": [
+                  "Number turns an empty or whitespace-only string into zero.",
+                  "Number always throws for whitespace.",
+                  "Trimming converts the text to an integer.",
+                  "Blank text is already the number zero."
+                ],
+                "answer": "Number turns an empty or whitespace-only string into zero.",
+                "explanation": "The conversion merges two input cases that the domain may need to distinguish."
+              }
+            },
+            {
+              "id": "sf_9a698f07e05eeb5f4c159d15",
+              "type": "MCQ",
+              "prompt": "A conversion yields 2.5, but the contract requires whole units. Which additional check fits?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "types-and-conversion"
+              ],
+              "payload": {
+                "choices": [
+                  "Boolean(value)",
+                  "typeof value === \"string\"",
+                  "value !== null",
+                  "Number.isInteger(value)"
+                ],
+                "answer": "Number.isInteger(value)",
+                "explanation": "Being numeric does not establish that a value is an integer. Domain constraints require their own checks."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_6fd558d59fd09148c632320c",
+          "title": "Expressions and evaluation order",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An expression computes a value from smaller expressions. To understand one, identify the operators, group operands according to precedence, and compute intermediate results. Multiplication binds more tightly than addition, so 4 + 3 * 2 is 10. Parentheses change that grouping: (4 + 3) * 2 is 14. Parentheses can also document a business rule even when the language would group the expression the same way without them.\n\nGrouping and evaluation are different ideas. Precedence determines which operands belong to an operator; it does not authorize rearranging operations with side effects. A reliable beginner strategy is to name intermediate values. The example turns a pricing sentence into subtotal, discounted subtotal, and final total. Each name records a decision about what is included at that stage. The shipping fee is added after the discount, because the rule says to discount merchandise only.\n\nUnits are part of reasoning even though JavaScript does not enforce them. A discount fraction of 0.2 is not the integer 20; a price in cents is not a price in dollars. Write down the expected unit of each intermediate value and check whether the next operation preserves it. For this lesson, use whole-number examples that avoid rounding policy. Real payment calculations require an explicit representation and rounding rule, which is a separate contract decision."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const unitPrice = 20;\nconst quantity = 3;\nconst discountFraction = 0.1;\nconst shipping = 5;\nconst subtotal = unitPrice * quantity;       // 60\nconst discounted = subtotal * (1 - discountFraction); // 54\nconst total = discounted + shipping;         // 59"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A compact expression is not automatically a clearer expression. Names can expose whether a discount applies before shipping and whether a value is a percentage or a fraction."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: calculate both (100 + 10) * 0.8 and 100 * 0.8 + 10. Describe the different pricing rule each expression implements. Rewrite a formula you know using named intermediate values and units."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_80b462a43a303c2ff93cd53b",
+              "type": "MCQ",
+              "prompt": "What is 2 + 5 * 3?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "expressions-precedence"
+              ],
+              "payload": {
+                "choices": [
+                  "21",
+                  "13",
+                  "30",
+                  "17"
+                ],
+                "answer": "17",
+                "explanation": "Multiplication groups first, giving 2 + 15. Parentheses would be needed for (2 + 5) * 3."
+              }
+            },
+            {
+              "id": "sf_0b9f6c023ef4a453218353b2",
+              "type": "MCQ",
+              "prompt": "Which expression discounts merchandise by 20% and then adds shipping?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "expressions-precedence"
+              ],
+              "payload": {
+                "choices": [
+                  "subtotal * 0.8 + shipping",
+                  "(subtotal + shipping) * 0.8",
+                  "subtotal * 20 + shipping",
+                  "subtotal - 0.8 + shipping"
+                ],
+                "answer": "subtotal * 0.8 + shipping",
+                "explanation": "Multiplying by 0.8 retains 80% of merchandise value. Adding shipping afterward excludes it from the discount."
+              }
+            },
+            {
+              "id": "sf_fd412d550b09bf1ce3b79f1a",
+              "type": "MCQ",
+              "prompt": "Why name intermediate values in a formula?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "expressions-precedence"
+              ],
+              "payload": {
+                "choices": [
+                  "To change operator precedence automatically.",
+                  "To guarantee exact decimal arithmetic.",
+                  "To make the intended stages and units easier to inspect.",
+                  "To make all operations execute simultaneously."
+                ],
+                "answer": "To make the intended stages and units easier to inspect.",
+                "explanation": "Names communicate reasoning. They do not alter number representation or execution semantics."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_246605db91b6f5264f9ecacf",
+          "title": "Boolean logic as a requirements language",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A boolean expression answers a yes-or-no question. Comparisons such as age >= 18 produce booleans; logical operators combine conditions. Read && as requiring both conditions and || as requiring at least one condition. The word “or” in ordinary conversation can sometimes mean exactly one, but JavaScript || also accepts the case where both conditions are true. If a requirement means exactly one, that distinction needs to be expressed explicitly.\n\nTranslate requirements by naming the smaller claims first. In the example, a request is allowed when the account is active and either payment or a trial entitlement exists. The parentheses preserve the relationship between the two alternatives. Without them, operator precedence could attach the activity requirement only to payment and let an inactive trial through. A four-row or eight-row truth table is often more convincing than reading a complicated condition repeatedly.\n\nNegation reverses a boolean result. De Morgan's laws help when expressing rejection: not (A and B) is the same as (not A) or (not B). These transformations are useful for checking whether an error condition really is the complement of an acceptance condition. Keep the terms boolean during initial reasoning. JavaScript logical operators can return operands rather than literal booleans, so a condition used to select a value deserves separate attention from a pure truth-table exercise."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const active = true;\nconst paid = false;\nconst trial = true;\nconst allowed = active && (paid || trial); // true\nconst denied = !active || (!paid && !trial); // false"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "The condition active && paid || trial means (active && paid) || trial. A true trial can therefore bypass active. Parentheses should reflect the requirement, not just visual preference."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: enumerate all combinations of active, paid, and trial. Mark the accepted rows before evaluating the expression. Then explain aloud why denial uses OR between inactivity and the absence of both entitlements."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an object {active, paid, trial} containing booleans. Return a boolean indicating whether the account is active and has paid access or a trial."
+            },
+            {
+              "type": "prose",
+              "body": "Further reference: [MDN logical AND reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND). Use the reference to check language or assertion behavior, then explain the worked example in your own words before attempting the lab."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1ecdf1836b169f92d022908c",
+              "type": "MCQ",
+              "prompt": "Which condition requires an active account and at least one entitlement?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "boolean-logic"
+              ],
+              "payload": {
+                "choices": [
+                  "active || (paid && trial)",
+                  "active && (paid || trial)",
+                  "(active && paid) || trial",
+                  "active && paid && trial"
+                ],
+                "answer": "active && (paid || trial)",
+                "explanation": "The active requirement applies to the entire entitlement alternative, so that alternative must be grouped."
+              }
+            },
+            {
+              "id": "sf_98a5db6aff9e406cee33465d",
+              "type": "MCQ",
+              "prompt": "If A and B are booleans, what is equivalent to !(A && B)?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "boolean-logic"
+              ],
+              "payload": {
+                "choices": [
+                  "!A && !B",
+                  "!A || !B",
+                  "A || B",
+                  "!A === !B"
+                ],
+                "answer": "!A || !B",
+                "explanation": "A conjunction fails when either part fails, including when both fail, so the negated parts are joined with OR."
+              }
+            },
+            {
+              "id": "sf_8de232fb40763b5a72a5842d",
+              "type": "MCQ",
+              "prompt": "When does boolean A || B evaluate to true?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "boolean-logic"
+              ],
+              "payload": {
+                "choices": [
+                  "Only when exactly one is true.",
+                  "When at least one of A and B is true.",
+                  "Only when both are true.",
+                  "Whenever A and B are equal."
+                ],
+                "answer": "When at least one of A and B is true.",
+                "explanation": "Inclusive OR includes the both-true case as well as either one-true case; exclusive OR would reject the both-true case."
+              }
+            },
+            {
+              "id": "sf_4a5dd8232e674e4dc3de2765",
+              "type": "CODE",
+              "prompt": "Input is an object {active, paid, trial} containing booleans. Return a boolean indicating whether the account is active and has paid access or a trial.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "boolean-logic"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { return input.paid || input.trial; }",
+                "referenceSolution": "function solve(input) { return input.active && (input.paid || input.trial); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "paid active",
+                    "args": [
+                      {
+                        "active": true,
+                        "paid": true,
+                        "trial": false
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "trial active",
+                    "args": [
+                      {
+                        "active": true,
+                        "paid": false,
+                        "trial": true
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "no entitlement",
+                    "args": [
+                      {
+                        "active": true,
+                        "paid": false,
+                        "trial": false
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": false
+                  },
+                  {
+                    "name": "inactive paid",
+                    "args": [
+                      {
+                        "active": false,
+                        "paid": true,
+                        "trial": false
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": true
+                  },
+                  {
+                    "name": "inactive trial",
+                    "args": [
+                      {
+                        "active": false,
+                        "paid": false,
+                        "trial": true
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": true
+                  },
+                  {
+                    "name": "both entitlements",
+                    "args": [
+                      {
+                        "active": true,
+                        "paid": true,
+                        "trial": true
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Name the two requirements: activity and entitlement.",
+                  "Group the two alternatives before combining them with activity."
+                ],
+                "walkthrough": "Compute whether either entitlement exists. Combine that boolean with active using &&. Testing inactive accounts with each entitlement catches the missing activity guard.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_d5898077afcb0bb8817caa24",
+          "title": "Partitioning a decision into complete cases",
+          "order": 5,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A decision tree should assign every permitted input to exactly the intended outcome. Begin with the domain, then identify boundaries, then choose an order for the conditions. For example, a numeric temperature can be below zero, from zero through twenty, or above twenty. These ranges cover the entire stated domain without overlapping when written carefully. Boundary values are where natural-language phrases such as “at least” and “more than” become actual operators.\n\nAn if / else if chain evaluates conditions in order and executes the first matching branch. A broad early condition can hide a narrower later condition. If a score of 95 qualifies for both score >= 60 and score >= 90, placing the pass branch first prevents the distinction from being reached. Ordering from the highest threshold downward is one sound approach. Another is to write explicit disjoint ranges, though that may repeat conditions unnecessarily.\n\nThe example classifies a validated score between zero and one hundred. Because earlier branches have already excluded higher scores, the final else can represent the remaining low range. This is useful implicit knowledge: at the second branch, you know score is below 90. Write that knowledge in a trace rather than treating each condition as isolated. Validation of an out-of-domain input is a separate concern; the branch tree here assumes its contract has already been satisfied."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function classify(score) {\n  if (score >= 90) return 'excellent';\n  if (score >= 60) return 'pass';\n  return 'retry';\n}\n// 90 -> excellent; 60 -> pass; 59 -> retry"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Two independent if statements can both execute. An else-if chain or early-return chain chooses the first matching outcome. Select the structure that matches whether categories overlap."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: list the exact ranges assigned to each return. Predict the result at 59, 60, 89, and 90. Then explain what breaks if the pass condition appears before the excellent condition."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an integer score from 0 through 100. Return \"excellent\" for 90–100, \"pass\" for 60–89, and \"retry\" for 0–59."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1b712755f16da6a166de3ec0",
+              "type": "MCQ",
+              "prompt": "Why test score >= 90 before score >= 60 in a first-match classifier?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "decision-partitions"
+              ],
+              "payload": {
+                "choices": [
+                  "Every score at least 90 also satisfies score >= 60.",
+                  "JavaScript requires larger constants first.",
+                  "The second condition runs faster.",
+                  "Scores below 60 would otherwise throw."
+                ],
+                "answer": "Every score at least 90 also satisfies score >= 60.",
+                "explanation": "The predicates overlap. The more specific high-score case must be selected before the broader passing case."
+              }
+            },
+            {
+              "id": "sf_9b1590e90fcf53f6c4407940",
+              "type": "MCQ",
+              "prompt": "What does reaching the final return imply in the example?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "decision-partitions"
+              ],
+              "payload": {
+                "choices": [
+                  "The score is exactly 60.",
+                  "The score is undefined.",
+                  "The score is below 60.",
+                  "Both earlier conditions were true."
+                ],
+                "answer": "The score is below 60.",
+                "explanation": "Both earlier returns were skipped, including score >= 60, so the validated score lies below that threshold."
+              }
+            },
+            {
+              "id": "sf_63b4f10d58780d6e6bceb767",
+              "type": "MCQ",
+              "prompt": "Which fixture is most directly about the pass boundary?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "decision-partitions"
+              ],
+              "payload": {
+                "choices": [
+                  "A score of 75.",
+                  "A score of 100.",
+                  "A score of 20.",
+                  "A score of exactly 60."
+                ],
+                "answer": "A score of exactly 60.",
+                "explanation": "Exact thresholds distinguish >= from >. Interior examples do not isolate that difference."
+              }
+            },
+            {
+              "id": "sf_b5af0fe7cc407017bf8f0901",
+              "type": "CODE",
+              "prompt": "Input is an integer score from 0 through 100. Return \"excellent\" for 90–100, \"pass\" for 60–89, and \"retry\" for 0–59.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "decision-partitions"
+              ],
+              "payload": {
+                "starterCode": "function solve(score) { if (score >= 60) return 'pass'; return 'retry'; }",
+                "referenceSolution": "function solve(score) { if (score >= 90) return 'excellent'; if (score >= 60) return 'pass'; return 'retry'; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "minimum",
+                    "args": [
+                      0
+                    ],
+                    "expected": "retry",
+                    "hidden": false
+                  },
+                  {
+                    "name": "below pass",
+                    "args": [
+                      59
+                    ],
+                    "expected": "retry",
+                    "hidden": false
+                  },
+                  {
+                    "name": "pass boundary",
+                    "args": [
+                      60
+                    ],
+                    "expected": "pass",
+                    "hidden": false
+                  },
+                  {
+                    "name": "below excellent",
+                    "args": [
+                      89
+                    ],
+                    "expected": "pass",
+                    "hidden": true
+                  },
+                  {
+                    "name": "excellent boundary",
+                    "args": [
+                      90
+                    ],
+                    "expected": "excellent",
+                    "hidden": true
+                  },
+                  {
+                    "name": "maximum",
+                    "args": [
+                      100
+                    ],
+                    "expected": "excellent",
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Write the three intervals before writing conditions.",
+                  "Test the highest overlapping threshold first."
+                ],
+                "walkthrough": "The first condition consumes 90 through 100. The second consumes the remaining values at least 60. Everything left is below 60. Each threshold has a fixture on both sides.",
+                "language": "javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_6060652289d3adf343a3c90d",
+      "title": "Iteration, termination, and boundaries",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_da51c5680938358905a6e7cb",
+          "title": "Short-circuit evaluation and safe guards",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Logical operators evaluate only as much as needed to determine their result. With &&, a falsy left operand makes the entire expression falsy, so the right operand is skipped. With ||, a truthy left operand already determines the result, so the right operand is skipped. This is called short-circuit evaluation. It affects which expressions run, making order important when the second expression requires a precondition.\n\nThe example checks that a value is an array before reading its length as an array-specific condition. If the first check fails, the second expression is unnecessary. A guard clause makes this reasoning even more explicit by returning early for an invalid case. Both forms are useful, but a long chain of guarded side effects can obscure which operations actually occur. Prefer statements when each action deserves its own explanation.\n\nJavaScript && and || return selected operand values, not necessarily true or false. The expression count || 10 substitutes 10 when count is zero because zero is falsy. Nullish coalescing, ??, substitutes only for null or undefined, so it preserves zero and an empty string. Choose the operator from the data contract: an absent value and a present value that happens to be falsy are different cases. Boolean expressions in an if condition are interpreted for truthiness, but the original returned value still matters if you store it."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function hasItems(value) {\n  return Array.isArray(value) && value.length > 0;\n}\nconst requestedCount = 0;\nconst wrongDefault = requestedCount || 10; // 10\nconst preserved = requestedCount ?? 10;   // 0"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A default with || replaces every falsy value, including 0, false, and \"\". Use ?? when only null and undefined mean missing, and still validate the resulting value if required."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: predict the values of 0 || 5, 0 ?? 5, null ?? 5, and \"\" || \"fallback\". Explain which operand is skipped in false && expensiveCheck() and why the function is not called."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_f4743b6af9c468a065dae4ad",
+              "type": "MCQ",
+              "prompt": "What does 0 ?? 10 return?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "short-circuit-guards"
+              ],
+              "payload": {
+                "choices": [
+                  "0",
+                  "10",
+                  "true",
+                  "null"
+                ],
+                "answer": "0",
+                "explanation": "Zero is present and is not null or undefined, so nullish coalescing preserves it."
+              }
+            },
+            {
+              "id": "sf_413197156f8bd51dbe1d377a",
+              "type": "MCQ",
+              "prompt": "In false && run(), what happens to run?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "short-circuit-guards"
+              ],
+              "payload": {
+                "choices": [
+                  "It is not called.",
+                  "It is called and must return false.",
+                  "It runs after the expression completes.",
+                  "It always throws."
+                ],
+                "answer": "It is not called.",
+                "explanation": "The falsy left side already determines &&, so evaluation skips the right side."
+              }
+            },
+            {
+              "id": "sf_18d4da91ba8be00ac48e8d2f",
+              "type": "MCQ",
+              "prompt": "Why place Array.isArray(value) before value.length > 0 in a guard?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "short-circuit-guards"
+              ],
+              "payload": {
+                "choices": [
+                  "The ordering sorts the array.",
+                  "The second condition is evaluated only after the array precondition succeeds.",
+                  "The length property converts any value to an array.",
+                  "&& evaluates the right side first."
+                ],
+                "answer": "The second condition is evaluated only after the array precondition succeeds.",
+                "explanation": "Short-circuiting lets a preceding check establish the conditions needed by a later expression."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_ad0e8871437877487cc60946",
+          "title": "Loops as repeated state transitions",
+          "order": 2,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A loop repeats a state transition until a stopping condition fails. To reason about it, list the state before an iteration, check the condition, execute the body, and record the resulting state. A for loop packages initialization, condition, and update, but the underlying sequence is still precise. Initialization runs once. The condition runs before every attempted iteration. The update runs after each completed body unless control exits the loop.\n\nThe running-total example has two changing quantities: index and total. Before iteration index, total contains the sum of the earlier elements. The body adds the element at the current index; the update advances the index. After processing the final element, index equals the array length, so the strict less-than condition fails. The loop never reads the position at length because valid indexes stop one position earlier.\n\nA trace is a reasoning tool, not merely a debugging ritual. It shows whether the body uses the old or new state and reveals accidentally skipped elements. Choose a tiny input whose values differ; an array of identical values can conceal an indexing mistake. Include an empty input in your mental model: the initial condition is already false, so the body never runs and total stays at its identity value, zero. That result follows naturally from the algorithm rather than requiring a special case."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const values = [4, -1, 3];\nlet total = 0;\nfor (let index = 0; index < values.length; index += 1) {\n  total += values[index];\n}\n// before body: (index,total) = (0,0), (1,4), (2,3)\n// after loop: (index is out of scope, total = 6)"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "A loop condition is checked before the body. For an empty array, index < values.length is false immediately; there is no first element to process."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: trace [2, 7] with columns for index, element, and total after the body. Predict the result for [] without adding a special branch. Explain why <= length would attempt one extra read."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is an array of integers. Return their numeric sum. The empty array sums to 0. Do not mutate the input."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_de3dccccbc2a751aee07b0dc",
+              "type": "MCQ",
+              "prompt": "How many times does the body run for an array of length 3 with index starting at 0 and index < length?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "loop-state-traces"
+              ],
+              "payload": {
+                "choices": [
+                  "2",
+                  "3",
+                  "4",
+                  "It depends on the element values."
+                ],
+                "answer": "3",
+                "explanation": "The body runs for indexes 0, 1, and 2. At 3, the condition fails."
+              }
+            },
+            {
+              "id": "sf_1b3d374c50f075feaa9663af",
+              "type": "MCQ",
+              "prompt": "What is the initial total for summing an empty array?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "loop-state-traces"
+              ],
+              "payload": {
+                "choices": [
+                  "1",
+                  "undefined",
+                  "0",
+                  "The first element"
+                ],
+                "answer": "0",
+                "explanation": "Zero is the additive identity and the untouched accumulator when there are no iterations."
+              }
+            },
+            {
+              "id": "sf_eecb301713754533d87248bd",
+              "type": "MCQ",
+              "prompt": "In a standard for loop, when does the update expression run?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "loop-state-traces"
+              ],
+              "payload": {
+                "choices": [
+                  "Before initialization.",
+                  "After the body, before the next condition check.",
+                  "Only after the condition becomes false.",
+                  "Before the first condition check."
+                ],
+                "answer": "After the body, before the next condition check.",
+                "explanation": "After initialization, the repeating cycle is condition, body, update, and then the next condition check."
+              }
+            },
+            {
+              "id": "sf_805e7fae473e9ebd9a55df0d",
+              "type": "CODE",
+              "prompt": "Input is an array of integers. Return their numeric sum. The empty array sums to 0. Do not mutate the input.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "loop-state-traces"
+              ],
+              "payload": {
+                "starterCode": "function solve(values) { return values.length; }",
+                "referenceSolution": "function solve(values) { let total = 0; for (let i = 0; i < values.length; i += 1) total += values[i]; return total; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      []
+                    ],
+                    "expected": 0,
+                    "hidden": false
+                  },
+                  {
+                    "name": "single",
+                    "args": [
+                      [
+                        7
+                      ]
+                    ],
+                    "expected": 7,
+                    "hidden": false
+                  },
+                  {
+                    "name": "mixed",
+                    "args": [
+                      [
+                        4,
+                        -1,
+                        3
+                      ]
+                    ],
+                    "expected": 6,
+                    "hidden": false
+                  },
+                  {
+                    "name": "all negative",
+                    "args": [
+                      [
+                        -2,
+                        -5
+                      ]
+                    ],
+                    "expected": -7,
+                    "hidden": true
+                  },
+                  {
+                    "name": "zero values",
+                    "args": [
+                      [
+                        0,
+                        0,
+                        0
+                      ]
+                    ],
+                    "expected": 0,
+                    "hidden": true
+                  },
+                  {
+                    "name": "cancellation",
+                    "args": [
+                      [
+                        10,
+                        -10,
+                        5
+                      ]
+                    ],
+                    "expected": 5,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Initialize the accumulator with the additive identity.",
+                  "Read indexes starting at zero and stopping before length."
+                ],
+                "walkthrough": "The accumulator begins at zero. Each iteration adds one element exactly once, preserving the sum of the processed prefix. The empty prefix already has the correct sum.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_c94f1f08c0da74da4c3ac517",
+          "title": "Half-open ranges and off-by-one errors",
+          "order": 3,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A half-open range includes its start and excludes its end. The notation [start, end) describes this convention. It is useful because the number of integer positions is end - start when end is at least start. Adjacent ranges meet without overlap: [0, 3) and [3, 5) cover [0, 5). An empty range has equal endpoints, so there is no need to invent a special last position.\n\nArray traversal naturally uses [0, length). An array with four elements has indexes zero through three, and the stopping boundary is four. Confusing the last valid index with the stopping boundary produces many off-by-one errors. The worked example visits positions two, three, and four; it does not visit five. Writing the expected positions first can be easier than deciding immediately whether a condition needs < or <=.\n\nWhen translating inclusive requirements, convert them deliberately. The integers from two through five inclusive can be represented as [2, 6). That conversion adds one to the upper endpoint, so it should only be used where the domain permits that operation. For the small integer ranges in this course, the conversion is straightforward. A good range contract also says what happens when start exceeds end. This lesson chooses an empty result rather than silently counting downward; a descending range would be a separate behavior with a different progress rule."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function positions(start, end) {\n  const result = [];\n  for (let i = start; i < end; i += 1) result.push(i);\n  return result;\n}\n// positions(2, 5) -> [2, 3, 4]\n// positions(3, 3) -> []"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "“Last valid index” and “exclusive end” differ by one for a nonempty array. For an empty array there is no valid last index, which is another reason to reason with boundaries."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: write all integers in [-2, 2). Split that range at zero and verify that no number is duplicated. Explain why the equal-endpoint case executes zero loop iterations."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Input is {start, end}, both integers between -100 and 100. Return the integers in the half-open range [start, end) in ascending order. If start >= end, return []."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_76892577fd31cee14ad9c53e",
+              "type": "MCQ",
+              "prompt": "Which values belong to [2, 5)?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "half-open-ranges"
+              ],
+              "payload": {
+                "choices": [
+                  "2, 3, 4, 5",
+                  "3, 4, 5",
+                  "2, 3, 4",
+                  "3, 4"
+                ],
+                "answer": "2, 3, 4",
+                "explanation": "A half-open range includes the start, two, and excludes the end, five, leaving exactly these three integers."
+              }
+            },
+            {
+              "id": "sf_66e5ad5bd3fa9e2d77fc230e",
+              "type": "MCQ",
+              "prompt": "How many positions are in [4, 9)?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "half-open-ranges"
+              ],
+              "payload": {
+                "choices": [
+                  "5",
+                  "4",
+                  "6",
+                  "9"
+                ],
+                "answer": "5",
+                "explanation": "For an ordered integer range, the count is end - start, or 9 - 4."
+              }
+            },
+            {
+              "id": "sf_bd60f23d714fdb97f0ca0c24",
+              "type": "MCQ",
+              "prompt": "Which loop visits every valid index of an array exactly once?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "half-open-ranges"
+              ],
+              "payload": {
+                "choices": [
+                  "Start at 1 and continue while i <= array.length.",
+                  "Start at 0 and continue while i <= array.length.",
+                  "Start at 0 and continue while i < array.length.",
+                  "Start at 1 and continue while i < array.length."
+                ],
+                "answer": "Start at 0 and continue while i < array.length.",
+                "explanation": "Valid indexes form [0, length). The alternatives skip index zero, include an invalid endpoint, or both."
+              }
+            },
+            {
+              "id": "sf_24631ee894a94e1d1274ad0e",
+              "type": "CODE",
+              "prompt": "Input is {start, end}, both integers between -100 and 100. Return the integers in the half-open range [start, end) in ascending order. If start >= end, return [].",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "half-open-ranges"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) { return [input.start, input.end]; }",
+                "referenceSolution": "function solve(input) { const result = []; for (let n = input.start; n < input.end; n += 1) result.push(n); return result; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "ordinary",
+                    "args": [
+                      {
+                        "start": 2,
+                        "end": 5
+                      }
+                    ],
+                    "expected": [
+                      2,
+                      3,
+                      4
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "equal",
+                    "args": [
+                      {
+                        "start": 3,
+                        "end": 3
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "reversed",
+                    "args": [
+                      {
+                        "start": 5,
+                        "end": 2
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "cross zero",
+                    "args": [
+                      {
+                        "start": -2,
+                        "end": 2
+                      }
+                    ],
+                    "expected": [
+                      -2,
+                      -1,
+                      0,
+                      1
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "single",
+                    "args": [
+                      {
+                        "start": 7,
+                        "end": 8
+                      }
+                    ],
+                    "expected": [
+                      7
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "negative",
+                    "args": [
+                      {
+                        "start": -4,
+                        "end": -2
+                      }
+                    ],
+                    "expected": [
+                      -4,
+                      -3
+                    ],
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "The exclusive end never belongs in the output.",
+                  "The same loop condition can handle equal and reversed endpoints."
+                ],
+                "walkthrough": "Start at the inclusive boundary and append each current integer while it is below the end. Increasing by one makes progress. Equal or reversed boundaries fail the condition before any append.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_15f83821f8cf62db96b7f447",
+          "title": "Proving that a loop makes progress",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A loop needs more than a condition that looks reasonable: it needs a reason that repeated execution eventually makes the condition false. Identify a progress measure that moves toward a bound. In a countdown, remaining work is a nonnegative integer and decreases each iteration. In an index traversal, the distance from index to length decreases. This reasoning is a small termination argument.\n\nThe example repeatedly removes up to three tasks. Because remaining starts as a nonnegative integer and each iteration reduces it by at least one whenever it is positive, the loop terminates. Math.max keeps the model from becoming negative. The number of batches is a separate piece of state that increases exactly once per removal. A trace with seven tasks gives remaining values seven, four, one, zero and a final batch count of three.\n\nLook for branches that bypass the update. A continue statement returns control to the next iteration; in a while loop, it can skip a manual decrement and create an infinite loop for one input class. Also inspect updates that move in the wrong direction or leave the condition unchanged. A condition such as value !== 0 is only safe when the update is guaranteed to reach exactly zero. If it jumps from one to negative one, the condition can remain true indefinitely. State the permitted inputs before attempting a termination proof."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function countBatches(taskCount) {\n  let remaining = taskCount;\n  let batches = 0;\n  while (remaining > 0) {\n    remaining = Math.max(0, remaining - 3);\n    batches += 1;\n  }\n  return batches;\n}\n// 7 -> remaining 7, 4, 1, 0 -> 3 batches"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "An update somewhere in the loop is insufficient. Every path that continues looping must make progress, or a particular branch can repeat forever."
+            },
+            {
+              "type": "prose",
+              "body": "Transfer practice: explain why subtracting two under while (n !== 0) fails for a positive odd n. Repair the condition for a rule that should stop at or below zero, and identify the decreasing progress measure."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_0c5a2d382e789721e4485ae2",
+              "type": "MCQ",
+              "prompt": "Which progress measure supports the batch loop termination argument?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "termination-progress"
+              ],
+              "payload": {
+                "choices": [
+                  "The source code contains a while keyword.",
+                  "The nonnegative remaining task count decreases whenever the loop runs.",
+                  "The batches variable starts at zero.",
+                  "Math.max always returns a boolean."
+                ],
+                "answer": "The nonnegative remaining task count decreases whenever the loop runs.",
+                "explanation": "A nonnegative integer measure that strictly decreases on every iteration must eventually reach zero, preventing indefinite repetition."
+              }
+            },
+            {
+              "id": "sf_00089c145a69b107bdd50028",
+              "type": "MCQ",
+              "prompt": "Why can while (n !== 0) with n -= 2 fail for n = 3?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "termination-progress"
+              ],
+              "payload": {
+                "choices": [
+                  "The sequence passes zero without ever equaling it.",
+                  "The first subtraction throws.",
+                  "Odd numbers cannot be loop conditions.",
+                  "!== changes n automatically."
+                ],
+                "answer": "The sequence passes zero without ever equaling it.",
+                "explanation": "The values become 3, 1, -1, -3, and so on. Exact equality is never reached."
+              }
+            },
+            {
+              "id": "sf_f84a865f41d92ae52fa32bf7",
+              "type": "MCQ",
+              "prompt": "What risk does continue create in a while loop with a decrement at the bottom?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "termination-progress"
+              ],
+              "payload": {
+                "choices": [
+                  "It always terminates the loop.",
+                  "It resets all bindings.",
+                  "It can skip the decrement and repeat the same state.",
+                  "It runs the decrement twice."
+                ],
+                "answer": "It can skip the decrement and repeat the same state.",
+                "explanation": "continue skips the rest of the current body. A manual progress step below it will not execute."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_9662450e19ca03dc02b19d03",
+          "title": "From a requirement to an executable contract",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Before choosing a loop or a branch, write down what the function promises. An input contract describes the values callers may supply. An output contract describes the result for every allowed case. A side-effect contract says whether the function changes outside state. These statements turn vague words such as “find the first match” into decisions about order, equality, missing results, and mutation.\n\nThe example finds the first strictly positive number in an array of numbers. First means the smallest index, positive means greater than zero, and absence is represented by null. The loop returns immediately when the condition succeeds. A return exits the entire function, while break would only leave the loop and require a later return. Because zero is not positive, it does not satisfy the condition. Negative numbers are skipped without changing the array.\n\nOnce the contract is explicit, derive cases before implementation: empty input, no match, a match at the beginning, a match at the end, and multiple matches. These cases test separate obligations. Several middle-of-the-array examples do not replace a missing empty case. Tracing the contract also helps avoid accidental requirements: if sorting is unnecessary and would change which match is first, do not sort. The simplest implementation often appears after the meaning is precise. A short function can still have a rich contract, and knowing that contract is what makes reuse safe."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "function firstPositive(values) {\n  for (const value of values) {\n    if (value > 0) return value;\n  }\n  return null;\n}\n// [-3, 0, 5, 2] -> 5\n// [-3, 0] -> null"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Returning zero for “not found” would be ambiguous if zero were a valid result in a different search. Choose an absence representation that is outside the successful result domain."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval practice: change the requirement from first positive value to first positive index. State how the output and missing-result contract should change. Explain why sorting before searching would violate the original meaning of first."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_faf72d57b61977310d06ea96",
+              "type": "MCQ",
+              "prompt": "For [-2, 0, 4, 1], what is the first strictly positive value?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "control-flow-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "4",
+                  "0",
+                  "1",
+                  "-2"
+                ],
+                "answer": "4",
+                "explanation": "Strict positivity excludes zero. First refers to original traversal order, not smallest magnitude."
+              }
+            },
+            {
+              "id": "sf_8e3396c38442403f08199988",
+              "type": "MCQ",
+              "prompt": "What does return inside a loop do?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "control-flow-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "It only skips the current iteration.",
+                  "It exits the containing function with a result.",
+                  "It only exits the loop.",
+                  "It restarts the function."
+                ],
+                "answer": "It exits the containing function with a result.",
+                "explanation": "return exits the function. continue skips an iteration, and break exits the loop."
+              }
+            },
+            {
+              "id": "sf_b031cfe7caf444ae41390e47",
+              "type": "MCQ",
+              "prompt": "Which case specifically checks the absence contract?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "values",
+                "control-flow",
+                "javascript",
+                "control-flow-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "An array with one positive at the front.",
+                  "An array containing only negative numbers and zero.",
+                  "An array with two positives.",
+                  "An array with a positive at the end."
+                ],
+                "answer": "An array containing only negative numbers and zero.",
+                "explanation": "A no-match input checks whether the function produces the specified absence representation."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

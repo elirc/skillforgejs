@@ -1,0 +1,24 @@
+{
+  "slug": "csharp-easy-workshops",
+  "title": "Service Logic Workshops: Essentials",
+  "version": "1",
+  "language": "javascript",
+  "description": "15 three-part workshops (45 lessons). Predict concrete outputs, repair behavioral defects, then write regression cases that catch the original bug. Practice service rules in JavaScript; native C# courses remain available separately.",
+  "difficulty": "BEGINNER",
+  "order": 33,
+  "prerequisites": [
+    "web-http-fundamentals"
+  ],
+  "topicTags": [
+    "workshops",
+    "code-reading",
+    "debugging",
+    "regression",
+    "service-logic"
+  ],
+  "outcomes": [
+    "Trace input values through real implementations",
+    "Isolate a defect with a concrete counterexample",
+    "Repair behavior and prove the regression catches the bug"
+  ]
+}

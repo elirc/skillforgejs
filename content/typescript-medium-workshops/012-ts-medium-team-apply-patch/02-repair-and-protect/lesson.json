@@ -1,0 +1,99 @@
+{
+  "id": "sf_99705ad89e1744c1f868414f",
+  "title": "Team Apply Patch: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_d1651dd27807087a0e22048f"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript edit form updates teams with partial patches. Write a function that returns a new object with patch values applied over the original."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Team = { id: string; label: string; active: boolean };\n\nexport function teamApplyPatch(item: Team, patch: Partial<Team>): Team {\n  return {...patch, ...item};\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}]`, the implementation returns `{\"label\":\"Old\",\"id\":\"1\",\"active\":true}`. The contract requires `{\"id\":\"1\",\"label\":\"New\",\"active\":true}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nSpread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nTempting mistake: Mutating the previous state can corrupt undo and comparisons. Copying only the outer collection still shares nested objects.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps false patch values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair teamApplyPatch to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_c50b362034a5c17895a64ade",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}]; expected: {\"id\":\"1\",\"label\":\"New\",\"active\":true}",
+        "choices": [
+          "args: [{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}]; expected: {\"label\":\"Old\",\"id\":\"1\",\"active\":true}",
+          "args: [{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}]; expected: {\"id\":\"1\",\"label\":\"New\",\"active\":true}",
+          "args: [{\"id\":\"1\",\"label\":\"Name\",\"active\":true},{}]; expected: {\"id\":\"1\",\"label\":\"Name\",\"active\":true}",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns {\"label\":\"Old\",\"id\":\"1\",\"active\":true}, so expecting {\"id\":\"1\",\"label\":\"New\",\"active\":true} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_40837121f9ad649b30e3c2bd",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in teamApplyPatch?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"{ ...item, ...patch }\" to \"{...patch, ...item}\" changes the required spread order",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"{ ...item, ...patch }\" to \"{...patch, ...item}\" changes the required spread order"
+        ],
+        "explanation": "Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    },
+    {
+      "id": "sf_b3f559dd39b4c9938d8d357d",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair teamApplyPatch to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs.",
+        "Use args [{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}] with expected {\"id\":\"1\",\"label\":\"New\",\"active\":true} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"{ ...item, ...patch }\" in place of \"{...patch, ...item}\". Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs.\n\nThe fixture [{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}] must produce {\"id\":\"1\",\"label\":\"New\",\"active\":true}; the original returned {\"label\":\"Old\",\"id\":\"1\",\"active\":true}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

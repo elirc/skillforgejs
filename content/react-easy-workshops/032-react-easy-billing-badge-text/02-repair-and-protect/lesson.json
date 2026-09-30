@@ -1,0 +1,99 @@
+{
+  "id": "sf_baa0e5c0a8348d9b67190502",
+  "title": "Billing Badge Text: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_84c0a89ed22809c2d9cbf850"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React billing badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function billingBadgeText(count) {\n    if (count < 0)\n        return \"\";\n    if (count > 9)\n        return \"9+\";\n    return String(count);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[0]`, the implementation returns `\"0\"`. The contract requires `\"\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nAn inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A React billing badge displays a count. Write a helper that returns an empty string for 0, the count as text for 1 through 9, and \"9+\" for larger counts. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the shows small counts case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “shows small counts”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair billingBadgeText to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_6d814e0d76e38e48fe0e057f",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [0]; expected: \"\"",
+        "choices": [
+          "args: [0]; expected: \"0\"",
+          "args: [5]; expected: \"5\"",
+          "No cases; the implementation compiles",
+          "args: [0]; expected: \"\""
+        ],
+        "explanation": "For these arguments the original bug returns \"0\", so expecting \"\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_13448964ec58ce5dc70c188c",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in billingBadgeText?",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"<=\" to \"<\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"<=\" to \"<\" changes the required operator semantics",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "An inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential."
+      }
+    },
+    {
+      "id": "sf_9100fd7981bae31e275f0f94",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair billingBadgeText to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "rendering",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "An inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential.",
+        "Use args [0] with expected \"\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"<=\" in place of \"<\". An inclusive upper bound includes the endpoint. A strict comparison silently removes it, so an exact-boundary fixture is essential.\n\nThe fixture [0] must produce \"\"; the original returned \"0\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "sf_7eae2ac88b6f3e7a7c9d1de0",
+  "title": "Event Merge Counts: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_df2f44902cb3e7fb40e106d2"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A event report receives count objects from two sources. Write a function that returns one object with counts from matching keys added together."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function eventMergeCounts(left, right) {\n    const merged = { ...left };\n    for (const [key, value] of Object.entries(right)) {\n        merged[key] = (merged[key] ?? 1) + value;\n    }\n    return merged;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}]`, the implementation returns `{\"open\":5,\"done\":1,\"blocked\":5}`. The contract requires `{\"open\":5,\"done\":1,\"blocked\":4}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Copy the first collection of counts, then add each contribution from the next collection under the same key.\n\nTempting mistake: Replacing a count loses the earlier contribution; treating an absent count as undefined can produce NaN.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles empty left objects”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair eventMergeCounts to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_494a26d8f8e4756cf492c7cb",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}]; expected: {\"open\":5,\"done\":1,\"blocked\":4}",
+        "choices": [
+          "args: [{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}]; expected: {\"open\":5,\"done\":1,\"blocked\":4}",
+          "args: [{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}]; expected: {\"open\":5,\"done\":1,\"blocked\":5}",
+          "args: [{\"a\":2},{}]; expected: {\"a\":2}",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns {\"open\":5,\"done\":1,\"blocked\":5}, so expecting {\"open\":5,\"done\":1,\"blocked\":4} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_df54bbab5aea1a5b924dfa6e",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in eventMergeCounts?",
+      "conceptTags": [
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"0\" to \"1\" changes the required constant boundary",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"0\" to \"1\" changes the required constant boundary",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    },
+    {
+      "id": "sf_2c22d04f216bca2d099f2ec6",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair eventMergeCounts to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.",
+        "Use args [{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}] with expected {\"open\":5,\"done\":1,\"blocked\":4} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"0\" in place of \"1\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value.\n\nThe fixture [{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}] must produce {\"open\":5,\"done\":1,\"blocked\":4}; the original returned {\"open\":5,\"done\":1,\"blocked\":5}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

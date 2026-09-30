@@ -1,0 +1,99 @@
+{
+  "id": "sf_f5bb6d076fd9ba92ac4870e3",
+  "title": "Double Numbers: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_11fbefb174f8ac1266bcafd2"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A score preview wants to show what each value would look like after a bonus multiplier. Write a function that returns a new array where every number from the input is doubled."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function doubleNumbers(numbers) {\n    return numbers.map((number) => number + 2);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[1,2,3]]`, the implementation returns `[3,4,5]`. The contract requires `[2,4,6]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nMultiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles an empty list”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair doubleNumbers to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_60e6613145b38ee8050fbb5b",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[1,2,3]]; expected: [2,4,6]",
+        "choices": [
+          "args: [[1,2,3]]; expected: [3,4,5]",
+          "args: [[1,2,3]]; expected: [2,4,6]",
+          "args: [[]]; expected: []",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [3,4,5], so expecting [2,4,6] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_65665beef144b9c3044e83ce",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in doubleNumbers?",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"*\" to \"+\" changes the required operator semantics",
+        "choices": [
+          "The change from \"*\" to \"+\" changes the required operator semantics",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    },
+    {
+      "id": "sf_b03fe2ac85722dcb4230e147",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair doubleNumbers to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.",
+        "Use args [[1,2,3]] with expected [2,4,6] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"*\" in place of \"+\". Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.\n\nThe fixture [[1,2,3]] must produce [2,4,6]; the original returned [3,4,5]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

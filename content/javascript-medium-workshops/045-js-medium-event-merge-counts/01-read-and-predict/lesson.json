@@ -1,0 +1,119 @@
+{
+  "id": "sf_df2f44902cb3e7fb40e106d2",
+  "title": "Event Merge Counts: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace eventMergeCounts without running it and distinguish the contract from an implementation.\n\n**The contract.** A event report receives count objects from two sources. Write a function that returns one object with counts from matching keys added together."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function eventMergeCounts(left, right) {\n    const merged = { ...left };\n    for (const [key, value] of Object.entries(right)) {\n        merged[key] = (merged[key] ?? 0) + value;\n    }\n    return merged;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}]` to the function's parameters. The required result is `{\"open\":5,\"done\":1,\"blocked\":4}`.\n\nExample: eventMergeCounts({\"open\":2,\"done\":1}, {\"open\":3,\"blocked\":4}) produces {\"open\":5,\"done\":1,\"blocked\":4}. Copy the first collection of counts, then add each contribution from the next collection under the same key.\n\nCompare “handles empty left objects”: input [{},{\"a\":1}] produces {\"a\":1}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Copy the first collection of counts, then add each contribution from the next collection under the same key.\n\nTempting mistake: Replacing a count loses the earlier contribution; treating an absent count as undefined can produce NaN.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles empty left objects”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Event Merge Counts in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_300825ae24ae0993cb5f3aae",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of eventMergeCounts({\"open\":2,\"done\":1}, {\"open\":3,\"blocked\":4}).",
+      "conceptTags": [
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"open\":5,\"done\":1,\"blocked\":4}",
+        "choices": [
+          "{\"done\":1,\"blocked\":4}",
+          "[5,1,4]",
+          "{\"open\":5,\"done\":1,\"blocked\":4}",
+          "null"
+        ],
+        "explanation": "The adds overlapping keys case returns {\"open\":5,\"done\":1,\"blocked\":4}. Follow the implementation with these arguments, preserving types and collection order. Example: eventMergeCounts({\"open\":2,\"done\":1}, {\"open\":3,\"blocked\":4}) produces {\"open\":5,\"done\":1,\"blocked\":4}. Copy the first collection of counts, then add each contribution from the next collection under the same key."
+      }
+    },
+    {
+      "id": "sf_8f3ef4c9731cfbd38dc1d153",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of eventMergeCounts({}, {\"a\":1}).",
+      "conceptTags": [
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"a\":1}",
+        "choices": [
+          "{}",
+          "[1]",
+          "null",
+          "{\"a\":1}"
+        ],
+        "explanation": "The handles empty left objects case returns {\"a\":1}. Follow the implementation with these arguments, preserving types and collection order. Example: eventMergeCounts({\"open\":2,\"done\":1}, {\"open\":3,\"blocked\":4}) produces {\"open\":5,\"done\":1,\"blocked\":4}. Copy the first collection of counts, then add each contribution from the next collection under the same key."
+      }
+    },
+    {
+      "id": "sf_b006b5c763595cf058f37d0e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of eventMergeCounts({\"a\":2}, {}).",
+      "conceptTags": [
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"a\":2}",
+        "choices": [
+          "{}",
+          "[2]",
+          "{\"a\":2}",
+          "null"
+        ],
+        "explanation": "The handles empty right objects case returns {\"a\":2}. Follow the implementation with these arguments, preserving types and collection order. Example: eventMergeCounts({\"open\":2,\"done\":1}, {\"open\":3,\"blocked\":4}) produces {\"open\":5,\"done\":1,\"blocked\":4}. Copy the first collection of counts, then add each contribution from the next collection under the same key."
+      }
+    },
+    {
+      "id": "sf_868907b567f5d275e223805f",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[{\"open\":2,\"done\":1},{\"open\":3,\"blocked\":4}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "objects",
+        "counting",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"open\":5,\"done\":1,\"blocked\":5}",
+        "choices": [
+          "{\"open\":5,\"done\":1,\"blocked\":5}",
+          "{\"open\":5,\"done\":1,\"blocked\":4}",
+          "{\"done\":1,\"blocked\":5}",
+          "[5,1,5]"
+        ],
+        "explanation": "The edited code returns {\"open\":5,\"done\":1,\"blocked\":5}, while the contract requires {\"open\":5,\"done\":1,\"blocked\":4}. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

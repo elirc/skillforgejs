@@ -1,0 +1,99 @@
+{
+  "id": "sf_41b275cf8b90fb8b3afc62fb",
+  "title": "Rolling Average: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_091b98be2c63fb88ef3db7bd"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A chart smooths noisy values with a rolling average. Write a function that returns the average of every contiguous window of the given size. If the window is larger than the array, return an empty array."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function rollingAverage(values, windowSize) {\n    if (windowSize >= values.length)\n        return [];\n    const averages = [];\n    let sum = 0;\n    for (let index = 0; index < values.length; index += 1) {\n        sum += values[index];\n        if (index >= windowSize)\n            sum -= values[index - windowSize];\n        if (index >= windowSize - 1)\n            averages.push(sum / windowSize);\n    }\n    return averages;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[1,2,3],3]`, the implementation returns `[]`. The contract requires `[2]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nStrict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Maintain the sum of the current window. When it moves, add the entering value and subtract the leaving value, then divide by the window width.\n\nTempting mistake: Recomputing every window from scratch repeats work; dividing by the full array length gives the wrong average.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. A rolling-sum implementation takes O(n) time plus output space; slicing and reducing every window takes O(nk).\n\nRegression check: preserve the contract illustrated by “handles exact window size”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair rollingAverage to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_55fb6d66d6e3fb5a5ed7f452",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[1,2,3],3]; expected: [2]",
+        "choices": [
+          "args: [[1,2,3],3]; expected: []",
+          "args: [[1,2,3],3]; expected: [2]",
+          "args: [[2,4,6,8],2]; expected: [3,5,7]",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [], so expecting [2] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_06c8f247f6456b05b5d3ab94",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in rollingAverage?",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \">\" to \">=\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \">\" to \">=\" changes the required operator semantics"
+        ],
+        "explanation": "Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+      }
+    },
+    {
+      "id": "sf_2d5d247ed1c83f946e62ccb8",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair rollingAverage to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable.",
+        "Use args [[1,2,3],3] with expected [2] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \">\" in place of \">=\". Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable.\n\nThe fixture [[1,2,3],3] must produce [2]; the original returned []. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

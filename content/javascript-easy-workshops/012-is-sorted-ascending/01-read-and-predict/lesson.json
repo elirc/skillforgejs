@@ -1,0 +1,119 @@
+{
+  "id": "sf_6ac96fc4d35df74829c3a1a5",
+  "title": "Is Sorted Ascending: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace isSortedAscending without running it and distinguish the contract from an implementation.\n\n**The contract.** A data import step needs to confirm values are already sorted. Write a function that returns true when the numbers are in non-decreasing order."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function isSortedAscending(numbers) {\n    for (let index = 1; index < numbers.length; index += 1) {\n        if (numbers[index] < numbers[index - 1])\n            return false;\n    }\n    return true;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,2,4]]` to the function's parameters. The required result is `true`.\n\nExample: isSortedAscending([1,2,2,4]) produces true. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nCompare “rejects unsorted arrays”: input [[1,3,2]] produces false. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nTempting mistake: A boolean comparator is not a valid three-way numeric comparator. Equal keys also need a predictable tie policy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “rejects unsorted arrays”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"1\"` with `\"2\"`. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Is Sorted Ascending in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0db5290f09e1a374827c3fad",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of isSortedAscending([1,2,2,4]).",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "true",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The accepts sorted arrays case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: isSortedAscending([1,2,2,4]) produces true. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_3a8f64d50550037345dc88c2",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of isSortedAscending([1,3,2]).",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "false",
+        "choices": [
+          "true",
+          "false",
+          "\"false\"",
+          "null"
+        ],
+        "explanation": "The rejects unsorted arrays case returns false. Follow the implementation with these arguments, preserving types and collection order. Example: isSortedAscending([1,2,2,4]) produces true. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_21a59c3a4160c08678cf74ed",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of isSortedAscending([]).",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "\"true\"",
+          "null",
+          "true"
+        ],
+        "explanation": "The accepts empty arrays case returns true. Follow the implementation with these arguments, preserving types and collection order. Example: isSortedAscending([1,2,2,4]) produces true. State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it."
+      }
+    },
+    {
+      "id": "sf_9b4390e8278971fdd49a1878",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"1\"` to `\"2\"`. For arguments `[[1,3,2]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "loops",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "true",
+        "choices": [
+          "false",
+          "true",
+          "\"true\"",
+          "null"
+        ],
+        "explanation": "The edited code returns true, while the contract requires false. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

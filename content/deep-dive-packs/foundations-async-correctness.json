@@ -1,0 +1,1488 @@
+{
+  "slug": "foundations-async-correctness",
+  "title": "Async Work, State, and Correctness",
+  "description": "Reason about suspension, promise outcomes, state transitions, stale writes, bounded work, cancellation, and deterministic tests.",
+  "language": "javascript",
+  "difficulty": "INTERMEDIATE",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "async",
+    "concurrency",
+    "state-machines",
+    "testing",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Locate interleaving boundaries and stale assumptions.",
+    "Model state transitions and optimistic conflict detection.",
+    "Design bounded work, cleanup, and invariant-based tests."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 106,
+  "modules": [
+    {
+      "id": "sf_ef0b93b9166d52102e6c5683",
+      "title": "Execution, state, and stale writes",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_4ddd7c9977119c12f0a6f5ea",
+          "title": "Locate the points where work can interleave",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "JavaScript code within one job runs to completion before another job on that agent runs. Asynchronous operations allow a function to suspend and resume later, so reasoning about shared state requires identifying those suspension boundaries. “Single threaded” does not mean a multi-step asynchronous operation is isolated from every other request.\n\nConsider a handler that reads a cart version, awaits a price lookup, and then saves the cart. Another handler can update the cart while the first is waiting. When the first resumes, its local version is still the old number. No two JavaScript statements needed to execute simultaneously for this stale decision to occur. The interleaving happens between parts of the larger operation.\n\nMark every await in code that reads and later changes shared state. For each one, ask which assumptions must still hold when execution resumes. A local immutable value remains the same value, but the external fact it describes may have changed. Refreshing the value, checking a version, or moving the check and update into an atomic storage operation can address different forms of that problem.\n\nThis lesson uses a conceptual timeline rather than timer experiments, because wall-clock timing is a poor correctness test. The [MDN execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model) describes jobs and run-to-completion. Runtime scheduling details differ across browser and server hosts, but the transferable habit is the same: distinguish one uninterrupted code segment from the complete business operation spanning several resumptions."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "A: read cart version 4\nA: await price lookup -- suspension boundary\nB: update cart, commit version 5\nA: resume with local version 4\nA: must verify its assumption before replacing version 5"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Single-threaded execution does not make an entire async function an indivisible transaction."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Mark the stale assumption in a “read remaining seats, await fraud check, reserve seat” workflow. Explain which local variable stays unchanged and which external fact can change during the wait."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1d102b0a03e4e12ef2ff7b63",
+              "type": "MCQ",
+              "prompt": "When can another request alter shared storage in this timeline?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "execution-and-suspension"
+              ],
+              "payload": {
+                "choices": [
+                  "While the first handler is suspended at await",
+                  "Only when two JavaScript statements run at precisely the same instant",
+                  "Never if the handler is written in JavaScript",
+                  "Only after the first handler returns success"
+                ],
+                "answer": "While the first handler is suspended at await",
+                "explanation": "Suspension separates uninterrupted code segments, allowing another operation to change the external state before resumption."
+              }
+            },
+            {
+              "id": "sf_3f88b626d3027c5d5aa424b8",
+              "type": "MCQ",
+              "prompt": "What remains unchanged after an await?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "execution-and-suspension"
+              ],
+              "payload": {
+                "choices": [
+                  "An unchanged local primitive value, not necessarily the external fact it once described",
+                  "Every database row read before the await",
+                  "All other requests in the system",
+                  "The current cart revision globally"
+                ],
+                "answer": "An unchanged local primitive value, not necessarily the external fact it once described",
+                "explanation": "A local snapshot can stay identical while the source state evolves independently."
+              }
+            },
+            {
+              "id": "sf_f3d345b4573ef491ee203484",
+              "type": "MCQ",
+              "prompt": "Why use a supplied timeline to test this bug?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "execution-and-suspension"
+              ],
+              "payload": {
+                "choices": [
+                  "It exactly benchmarks production latency",
+                  "It prevents all future races automatically",
+                  "It makes the relevant interleaving explicit and repeatable",
+                  "It proves the network always responds in order"
+                ],
+                "answer": "It makes the relevant interleaving explicit and repeatable",
+                "explanation": "A controlled ordering isolates correctness from nondeterministic timer and machine scheduling behavior."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_2638fdc0fbbf4f53a7af8ba5",
+          "title": "Understand promise aggregation outcomes",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A promise represents the eventual fulfillment or rejection of an operation. Combining promises is a choice about how a caller observes outcomes, not a transaction mechanism for the underlying effects. Promise.all is useful when every result is required: it fulfills with results in input order when all fulfill, or rejects when a rejection is observed. That rejection does not automatically cancel the other operations.\n\nImagine loading a profile and a preference record to render one page. Starting both independent reads and awaiting them together can avoid unnecessary sequential waiting. If preferences fail, the combined promise rejects, but the profile request may still finish. If the product can render a partial view, a different policy is needed: collect individual outcomes, use an explicit fallback, and communicate incomplete data honestly.\n\nOrder is another common confusion. Promise.all returns values corresponding to input positions, even if the second operation completes before the first. Completion order and result order are separate concepts. This distinction prevents accidental association of a user’s name with another request’s result.\n\nDo not use aggregation to pretend independent writes are atomic. If three writes start together and one rejects, the other two may already have committed. The application needs an actual storage transaction where appropriate or an explicit recovery design. The [Promise.all reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all) describes the aggregation behavior. Before choosing a combinator, write the product policy for partial success, rejection, cancellation, and how each output maps back to its input."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "async function loadPage(loadProfile, loadPreferences) {\n  const [profile, preferences] = await Promise.all([\n    loadProfile(), loadPreferences()\n  ]);\n  return { profile, preferences };\n}\n// A rejection here does not roll back or cancel the other operation."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Promise.all rejection is neither cancellation of siblings nor rollback of their effects."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Compare a dashboard with optional widgets to a page that requires both profile and policy data. Decide whether partial success is acceptable in each. Trace one rejection after another operation has already completed a write."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_08472e658dad889c065a903a",
+              "type": "MCQ",
+              "prompt": "A second input promise fulfills first. Where is its result in Promise.all’s fulfilled array?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "promises-and-outcome-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "Always at index zero",
+                  "Sorted by its string value",
+                  "It is discarded",
+                  "At the second input position"
+                ],
+                "answer": "At the second input position",
+                "explanation": "Successful aggregation preserves input ordering rather than ordering results by completion time."
+              }
+            },
+            {
+              "id": "sf_655e90d4c4ef6881630ba313",
+              "type": "MCQ",
+              "prompt": "One operation rejects while siblings are running. What does Promise.all guarantee about siblings?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "promises-and-outcome-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "They all roll back",
+                  "They cannot complete after rejection",
+                  "It does not itself cancel them",
+                  "Their network connections are necessarily closed"
+                ],
+                "answer": "It does not itself cancel them",
+                "explanation": "Promise aggregation changes the observed combined outcome; cancellation requires separate supported mechanisms."
+              }
+            },
+            {
+              "id": "sf_87b31c16bb57b2ca42da8949",
+              "type": "MCQ",
+              "prompt": "Why is Promise.all unsuitable as a database transaction substitute?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "promises-and-outcome-contracts"
+              ],
+              "payload": {
+                "choices": [
+                  "It cannot hold more than two promises",
+                  "It serializes all storage operations automatically",
+                  "Other writes can succeed even if one rejects",
+                  "It validates every business invariant"
+                ],
+                "answer": "Other writes can succeed even if one rejects",
+                "explanation": "The combinator does not provide atomic commit or rollback across the effects being started."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_12f83e0c653d774de9a46936",
+          "title": "Make workflow transitions explicit",
+          "order": 3,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A state machine names the valid states of a workflow and the events allowed to move between them. It is useful when a collection of booleans begins to permit contradictory combinations. An expense report that is simultaneously draft, approved, and rejected is not a complicated state; it is evidence that the representation allows impossible combinations.\n\nRepresent the report with one state such as draft, submitted, approved, or rejected. Then define transitions: submission moves draft to submitted; approval and rejection apply only to submitted; revision moves rejected back to draft. The transition table becomes a compact statement of product rules. Unknown events and invalid pairs should produce an explicit rejection or unchanged result, not silently choose a plausible next state.\n\nKeep the transition decision separate from authorization and persistence. A submitted report can be eligible for approval while the current caller lacks permission to approve it. Similarly, an allowed transition can fail to persist because another request changed the report first. These are separate checks that belong in the full command-handling boundary. A pure transition function makes one piece easy to test without claiming to solve every concern.\n\nTest both permitted edges and forbidden shortcuts. Happy-path tests from draft through approval do not catch direct draft-to-approved changes, repeated approval, or unknown event names. When requirements change, update the table and review which previously forbidden edges become possible. The lab returns the original state for invalid pairs so callers can distinguish “nothing changed” from an accepted transition; a production API may choose a structured error with the same underlying rule."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "draft --submit--> submitted\nsubmitted --approve--> approved\nsubmitted --reject--> rejected\nrejected --revise--> draft\ndraft --approve--> forbidden\napproved --submit--> forbidden"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A valid workflow transition does not prove the caller is authorized or that storage has committed it."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design a return-request workflow with requested, accepted, received, and refunded states. Name two forbidden shortcuts and one policy check that is independent of the transition table."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({state,event}) for states draft, submitted, approved, rejected. Allowed transitions are draft+submit -> submitted, submitted+approve -> approved, submitted+reject -> rejected, rejected+revise -> draft. Return {state:<next>,changed:true} for these pairs; otherwise return {state:<original>,changed:false}. Inputs are strings. This finite-state model omits authorization, persistence, and concurrent commands."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_fed95d0dd21c3e3932ca663e",
+              "type": "MCQ",
+              "prompt": "Why use one state instead of unrelated approved/rejected/draft booleans?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "state-machines-and-transitions"
+              ],
+              "payload": {
+                "choices": [
+                  "To eliminate all authorization logic",
+                  "To prevent contradictory combinations from being representable",
+                  "To make persistence failures impossible",
+                  "To guarantee events arrive in order"
+                ],
+                "answer": "To prevent contradictory combinations from being representable",
+                "explanation": "A finite state vocabulary reduces impossible combinations while leaving other boundary responsibilities explicit."
+              }
+            },
+            {
+              "id": "sf_07005788016026974c18d6c9",
+              "type": "MCQ",
+              "prompt": "What should an unknown state/event pair do in the lab?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "state-machines-and-transitions"
+              ],
+              "payload": {
+                "choices": [
+                  "Assume approval",
+                  "Preserve the original state with changed:false",
+                  "Reset every state to draft",
+                  "Increment a hidden version"
+                ],
+                "answer": "Preserve the original state with changed:false",
+                "explanation": "The contract is closed: only listed transitions are accepted, and unknown pairs have no effect."
+              }
+            },
+            {
+              "id": "sf_7c04905cc3e6073dfce7d185",
+              "type": "MCQ",
+              "prompt": "Which test adds value beyond the happy path?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "state-machines-and-transitions"
+              ],
+              "payload": {
+                "choices": [
+                  "Repeating the same successful submit test with a new variable name",
+                  "Checking that strings can be printed",
+                  "Testing only a fully approved record",
+                  "Trying to approve a draft directly"
+                ],
+                "answer": "Trying to approve a draft directly",
+                "explanation": "A forbidden shortcut verifies that the state machine enforces the workflow rather than merely supports success."
+              }
+            },
+            {
+              "id": "sf_e7624addb10e7be23a87f868",
+              "type": "CODE",
+              "prompt": "Implement solve({state,event}) for states draft, submitted, approved, rejected. Allowed transitions are draft+submit -> submitted, submitted+approve -> approved, submitted+reject -> rejected, rejected+revise -> draft. Return {state:<next>,changed:true} for these pairs; otherwise return {state:<original>,changed:false}. Inputs are strings. This finite-state model omits authorization, persistence, and concurrent commands.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "state-machines-and-transitions"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({state,event}) { const rules={draft:{submit:\"submitted\"},submitted:{approve:\"approved\",reject:\"rejected\"},rejected:{revise:\"draft\"}}; const row=Object.prototype.hasOwnProperty.call(rules,state)?rules[state]:null; const next=row && Object.prototype.hasOwnProperty.call(row,event)?row[event]:undefined; return next===undefined?{state,changed:false}:{state:next,changed:true}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "submit",
+                    "args": [
+                      {
+                        "state": "draft",
+                        "event": "submit"
+                      }
+                    ],
+                    "expected": {
+                      "state": "submitted",
+                      "changed": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "approve",
+                    "args": [
+                      {
+                        "state": "submitted",
+                        "event": "approve"
+                      }
+                    ],
+                    "expected": {
+                      "state": "approved",
+                      "changed": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "reject",
+                    "args": [
+                      {
+                        "state": "submitted",
+                        "event": "reject"
+                      }
+                    ],
+                    "expected": {
+                      "state": "rejected",
+                      "changed": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "revise",
+                    "args": [
+                      {
+                        "state": "rejected",
+                        "event": "revise"
+                      }
+                    ],
+                    "expected": {
+                      "state": "draft",
+                      "changed": true
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "skip review",
+                    "args": [
+                      {
+                        "state": "draft",
+                        "event": "approve"
+                      }
+                    ],
+                    "expected": {
+                      "state": "draft",
+                      "changed": false
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "terminal",
+                    "args": [
+                      {
+                        "state": "approved",
+                        "event": "submit"
+                      }
+                    ],
+                    "expected": {
+                      "state": "approved",
+                      "changed": false
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "unknown",
+                    "args": [
+                      {
+                        "state": "unknown",
+                        "event": "submit"
+                      }
+                    ],
+                    "expected": {
+                      "state": "unknown",
+                      "changed": false
+                    },
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Represent permitted pairs explicitly.",
+                  "Unknown pairs must preserve state rather than choosing a guessed transition."
+                ],
+                "walkthrough": "Look up the state and then the event using own-property checks. A listed transition produces a new state; any missing pair preserves the original. This makes the accepted workflow visible and avoids scattered conditionals granting unintended paths.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_88d473b89ae863b1bb2952fe",
+          "title": "Reject stale writes with versions",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Optimistic concurrency control lets a caller work from a snapshot and checks at write time whether that snapshot is still current. A version number makes the assumption explicit. The caller submits both the desired change and the version it read; the storage operation accepts the change only if the current version matches, then advances the version.\n\nTwo editors can both read document version 8. Editor A saves first with expectedVersion 8, producing version 9. Editor B’s attempt still expects 8 and must be rejected or routed to a merge workflow. Silently overwriting version 9 would discard A’s work. The rejection is not a mysterious server failure; it is a meaningful conflict that the user interface should handle by refreshing or reconciling changes.\n\nThe comparison and update must be atomic at the shared storage boundary. Reading the version, checking it in JavaScript, awaiting something, and then writing unconditionally reintroduces the race. A guarded SQL UPDATE with a version predicate and an increment can perform the decision in one operation. The application checks whether the intended row was updated.\n\nVersions detect conflicts; they do not resolve them. Automatically retrying a stale full-document replacement with the new version can still erase another editor’s changes. Reevaluate the command’s meaning before retrying. Appending a comment, changing a title, and replacing an entire document need different conflict policies. The lab processes supplied commands sequentially to illustrate acceptance and rejection, while clearly leaving real atomic enforcement to storage."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "UPDATE document\nSET title = $1, version = version + 1\nWHERE id = $2 AND version = $3\nRETURNING version;\n-- No returned row requires distinguishing missing record from stale version."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A version field is useful only when comparison and mutation are enforced together; a separate preflight check still races."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Two users edit different fields from version 8. Explain why rejecting one write detects conflict but does not decide whether merging is safe. Contrast a title replacement with an append-only comment command."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({current,commands}). current contains safe integer version and string value. Each command contains expectedVersion and value. Process in array order: accept only when expectedVersion equals the current version, then replace value and increment version. Return {version,value,accepted:<boolean array>}. Inputs keep increments in safe range. Do not mutate input. This sequential compare-and-set simulation illustrates conflict detection; it does not create atomicity across real concurrent workers."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_f427682fc8cca1bf5b4a2b1c",
+              "type": "MCQ",
+              "prompt": "Two commands expect version 4. The first succeeds. What happens to the second under this contract?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "optimistic-versions"
+              ],
+              "payload": {
+                "choices": [
+                  "It also succeeds without a new comparison",
+                  "It resets the version to 4",
+                  "It necessarily deletes the record",
+                  "It is rejected as stale"
+                ],
+                "answer": "It is rejected as stale",
+                "explanation": "The accepted write advances the version, so the second command no longer matches current state."
+              }
+            },
+            {
+              "id": "sf_626904843037d348de263347",
+              "type": "MCQ",
+              "prompt": "Where must version comparison and update occur together?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "optimistic-versions"
+              ],
+              "payload": {
+                "choices": [
+                  "Only in a disabled browser button",
+                  "Only in a log message",
+                  "In an unrelated background report",
+                  "At the shared storage boundary"
+                ],
+                "answer": "At the shared storage boundary",
+                "explanation": "Atomic enforcement must protect all competing writers, not merely one caller’s local observation."
+              }
+            },
+            {
+              "id": "sf_9a2a92399826fea52a841321",
+              "type": "MCQ",
+              "prompt": "Why not blindly refresh the version and retry a whole-document replacement?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "optimistic-versions"
+              ],
+              "payload": {
+                "choices": [
+                  "Version numbers cannot ever increase twice",
+                  "A conflict always means the document is missing",
+                  "The client cannot read any new data",
+                  "It may overwrite changes without reconciling their meaning"
+                ],
+                "answer": "It may overwrite changes without reconciling their meaning",
+                "explanation": "Conflict detection is not conflict resolution; the command must be reconsidered against the updated content."
+              }
+            },
+            {
+              "id": "sf_edb479ff45042840aada4428",
+              "type": "CODE",
+              "prompt": "Implement solve({current,commands}). current contains safe integer version and string value. Each command contains expectedVersion and value. Process in array order: accept only when expectedVersion equals the current version, then replace value and increment version. Return {version,value,accepted:<boolean array>}. Inputs keep increments in safe range. Do not mutate input. This sequential compare-and-set simulation illustrates conflict detection; it does not create atomicity across real concurrent workers.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "optimistic-versions"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({current,commands}) { let version=current.version, value=current.value; const accepted=[]; for(const command of commands){ const ok=command.expectedVersion===version; accepted.push(ok); if(ok){value=command.value;version++;} } return {version,value,accepted}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "none",
+                    "args": [
+                      {
+                        "current": {
+                          "version": 0,
+                          "value": "a"
+                        },
+                        "commands": []
+                      }
+                    ],
+                    "expected": {
+                      "version": 0,
+                      "value": "a",
+                      "accepted": []
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "matching",
+                    "args": [
+                      {
+                        "current": {
+                          "version": 2,
+                          "value": "a"
+                        },
+                        "commands": [
+                          {
+                            "expectedVersion": 2,
+                            "value": "b"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "version": 3,
+                      "value": "b",
+                      "accepted": [
+                        true
+                      ]
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "stale",
+                    "args": [
+                      {
+                        "current": {
+                          "version": 2,
+                          "value": "a"
+                        },
+                        "commands": [
+                          {
+                            "expectedVersion": 1,
+                            "value": "b"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "version": 2,
+                      "value": "a",
+                      "accepted": [
+                        false
+                      ]
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "competing",
+                    "args": [
+                      {
+                        "current": {
+                          "version": 0,
+                          "value": "a"
+                        },
+                        "commands": [
+                          {
+                            "expectedVersion": 0,
+                            "value": "b"
+                          },
+                          {
+                            "expectedVersion": 0,
+                            "value": "c"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "version": 1,
+                      "value": "b",
+                      "accepted": [
+                        true,
+                        false
+                      ]
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "successive",
+                    "args": [
+                      {
+                        "current": {
+                          "version": 0,
+                          "value": "a"
+                        },
+                        "commands": [
+                          {
+                            "expectedVersion": 0,
+                            "value": "b"
+                          },
+                          {
+                            "expectedVersion": 1,
+                            "value": "c"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "version": 2,
+                      "value": "c",
+                      "accepted": [
+                        true,
+                        true
+                      ]
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "future rejected",
+                    "args": [
+                      {
+                        "current": {
+                          "version": 0,
+                          "value": "a"
+                        },
+                        "commands": [
+                          {
+                            "expectedVersion": 3,
+                            "value": "z"
+                          },
+                          {
+                            "expectedVersion": 0,
+                            "value": "b"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "version": 1,
+                      "value": "b",
+                      "accepted": [
+                        false,
+                        true
+                      ]
+                    },
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Compare before changing either value or version.",
+                  "A rejected command must not advance the version."
+                ],
+                "walkthrough": "Maintain local state initialized from current. For each command append the comparison result. Only accepted commands replace the value and increment the version, so a second writer based on the same original revision is rejected.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_6982672bcd9a23fce6c9195a",
+          "title": "Separate commands from mutable working state",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A command describes an intended operation, while state describes what currently exists. Keeping those roles separate helps prevent accidental mutation from changing the meaning of a request while it is still being processed. A command such as {itemId, quantity} should not double as a mutable inventory record or an output object assembled during execution.\n\nConsider a validation helper that subtracts quantity directly from the inventory object and then discovers that the user lacks permission. Even if it returns an error, the shared in-memory object has already changed. A caller holding the same reference may observe the partial mutation. A pure decision function instead reads the command and current state, validates all relevant preconditions, and returns a proposed next state or a rejection.\n\nCopies also have limits. Spreading an object copies only its top level; nested objects can remain shared references. If a proposed state changes nested line items, copy the affected path or use an appropriate immutable representation. Do not assume that { ...state } isolates the entire object graph. Tests should compare the original input before and after both success and rejection paths.\n\nPurity does not replace persistence or concurrency protection. A perfectly pure function can compute from stale data, and two processes can propose conflicting next states. Its benefit is a smaller, deterministic unit whose assumptions are visible. Keep effects at explicit boundaries, then combine the pure decision with the transaction or version check needed to commit it. This structure makes failure handling easier because reasoning about what should happen is separated from observing whether the effect actually completed."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "const original = { lines: [{ quantity: 2 }] };\nconst shallow = { ...original };\n// shallow.lines === original.lines is true.\nconst next = { ...original, lines: original.lines.map(\n  (line, index) => index === 0 ? { ...line, quantity: 3 } : line\n) };\n// The changed path is copied; original.lines[0].quantity stays 2."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A top-level object spread does not deep-copy nested objects, and purity does not make stale external observations current."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Find every shared reference in a cart containing nested line items. Design a rejected-command test that proves the original cart remains unchanged. Then identify the storage check needed before committing a proposed cart revision."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1806cc2749175e3c47bbbb6d",
+              "type": "MCQ",
+              "prompt": "What does {...state} guarantee about nested objects?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "immutability-and-command-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Every nested object is deeply cloned",
+                  "They may still be shared references",
+                  "All nested objects become frozen",
+                  "Concurrent writers are blocked"
+                ],
+                "answer": "They may still be shared references",
+                "explanation": "Object spread copies the top level, so referenced nested values remain shared unless separately copied."
+              }
+            },
+            {
+              "id": "sf_21ba0329179bb411ddcfbebd",
+              "type": "MCQ",
+              "prompt": "Why test input preservation after a rejected command?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "immutability-and-command-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "Only successful commands can mutate objects",
+                  "Tests cannot observe references",
+                  "A rejection must not hide a partial mutation",
+                  "Rejected commands should always delete their input"
+                ],
+                "answer": "A rejection must not hide a partial mutation",
+                "explanation": "The error result alone does not prove shared state was left intact during failed validation."
+              }
+            },
+            {
+              "id": "sf_78f72b211b9a0d28d1fffa29",
+              "type": "MCQ",
+              "prompt": "What does a pure decision function still need before committing a stale-sensitive change?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "immutability-and-command-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "An appropriate current-state or version check at storage",
+                  "A random delay",
+                  "An extra console.log",
+                  "A second copy with no comparison"
+                ],
+                "answer": "An appropriate current-state or version check at storage",
+                "explanation": "Deterministic computation does not establish that its source snapshot remains current when the effect is committed."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_447e9fb38e384bab5979c4a8",
+      "title": "Admission, recovery, and correctness evidence",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_24fb1ddb27954436eab2f6f2",
+          "title": "Limit admitted work, not just queued promises",
+          "order": 1,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Concurrency is the number of operations in progress at once; throughput is the amount completed over time. Starting more work can improve utilization until a limiting resource saturates, after which it can increase waiting, memory use, and failures. A bounded concurrency policy controls how much work is admitted to an expensive boundary at once.\n\nSuppose a report needs data for 500 accounts and the database pool has limited capacity. Creating all 500 active operations immediately can flood the queue even if the caller later awaits them in small groups. The limit must govern when work starts, not merely how completed promises are collected. A worker pool can start a new task when one finishes, maintaining a cap without waiting for every task in a batch.\n\nBatching is a simpler but different policy. If a batch contains one slow task, the next batch waits even when other slots are free. That barrier may be acceptable for a teaching example or a product with explicit batch semantics. It should not be described as an optimal scheduler. The lab only groups IDs into consecutive bounded batches; it performs no I/O and makes no timing claims.\n\nChoose the cap using the capacity of the protected dependency and observed workload, not the number of CPU cores alone. Database connections, remote quotas, and memory can matter more than JavaScript execution. Also define failure behavior: stop admitting new work, finish already started work, collect per-item outcomes, or cancel cooperatively where supported. A concurrency limit without a failure policy leaves callers unsure which items actually completed."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "jobs: A B C D E, cap: 2\ncoarse batches: [A B] [C D] [E]\nworker pool idea: when A finishes, start C even if B is pending\nWrong admission: start A..E immediately, then await two at a time"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Awaiting already-started promises in small groups does not limit how many operations were admitted."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: A pool allows four database operations, while a task list contains forty items. Explain the difference between four workers and ten sequential batches of four. Specify what happens to unstarted work after one item fails."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({jobs,limit}) where jobs is an array of string IDs and limit is a positive integer. Return an array of consecutive batches, each containing at most limit IDs in original order; empty input yields []. Do not mutate jobs. This pure grouping helper models a coarse admission cap with full batch barriers; it does not run promises, simulate completion times, or provide a work-conserving production scheduler."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_bffd44f5009e75bbb1218dbd",
+              "type": "MCQ",
+              "prompt": "Where must the concurrency cap apply?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "bounded-concurrency"
+              ],
+              "payload": {
+                "choices": [
+                  "Only when formatting the final result",
+                  "Only after every promise has been created and started",
+                  "Before starting each expensive operation",
+                  "Only in the UI progress label"
+                ],
+                "answer": "Before starting each expensive operation",
+                "explanation": "Admission control must prevent excess work from starting rather than merely group its later observation."
+              }
+            },
+            {
+              "id": "sf_07b2b073240b948c61b1290f",
+              "type": "MCQ",
+              "prompt": "What inefficiency can a batch barrier introduce?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "bounded-concurrency"
+              ],
+              "payload": {
+                "choices": [
+                  "Free capacity waits for the slowest item in the batch",
+                  "Every item necessarily runs twice",
+                  "Results can never preserve input order",
+                  "The cap is always exceeded"
+                ],
+                "answer": "Free capacity waits for the slowest item in the batch",
+                "explanation": "A worker pool can refill a free slot, while a full batch barrier waits for all batch members."
+              }
+            },
+            {
+              "id": "sf_1d1852539958edd3fcee0299",
+              "type": "MCQ",
+              "prompt": "What does the lab actually implement?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "bounded-concurrency"
+              ],
+              "payload": {
+                "choices": [
+                  "A production asynchronous worker pool",
+                  "Database connection cancellation",
+                  "A benchmark of network latency",
+                  "Deterministic grouping into bounded batches"
+                ],
+                "answer": "Deterministic grouping into bounded batches",
+                "explanation": "The helper models group size and ordering only, with no execution or scheduling behavior."
+              }
+            },
+            {
+              "id": "sf_ddce031a7d8a3716e9ef2124",
+              "type": "CODE",
+              "prompt": "Implement solve({jobs,limit}) where jobs is an array of string IDs and limit is a positive integer. Return an array of consecutive batches, each containing at most limit IDs in original order; empty input yields []. Do not mutate jobs. This pure grouping helper models a coarse admission cap with full batch barriers; it does not run promises, simulate completion times, or provide a work-conserving production scheduler.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "bounded-concurrency"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({jobs,limit}) { const batches=[]; for(let i=0;i<jobs.length;i+=limit) batches.push(jobs.slice(i,i+limit)); return batches; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "jobs": [],
+                        "limit": 2
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "one",
+                    "args": [
+                      {
+                        "jobs": [
+                          "a"
+                        ],
+                        "limit": 3
+                      }
+                    ],
+                    "expected": [
+                      [
+                        "a"
+                      ]
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "exact",
+                    "args": [
+                      {
+                        "jobs": [
+                          "a",
+                          "b",
+                          "c",
+                          "d"
+                        ],
+                        "limit": 2
+                      }
+                    ],
+                    "expected": [
+                      [
+                        "a",
+                        "b"
+                      ],
+                      [
+                        "c",
+                        "d"
+                      ]
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "remainder",
+                    "args": [
+                      {
+                        "jobs": [
+                          "a",
+                          "b",
+                          "c"
+                        ],
+                        "limit": 2
+                      }
+                    ],
+                    "expected": [
+                      [
+                        "a",
+                        "b"
+                      ],
+                      [
+                        "c"
+                      ]
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "serial",
+                    "args": [
+                      {
+                        "jobs": [
+                          "a",
+                          "b",
+                          "c"
+                        ],
+                        "limit": 1
+                      }
+                    ],
+                    "expected": [
+                      [
+                        "a"
+                      ],
+                      [
+                        "b"
+                      ],
+                      [
+                        "c"
+                      ]
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "cap exceeds work",
+                    "args": [
+                      {
+                        "jobs": [
+                          "a",
+                          "b"
+                        ],
+                        "limit": 9
+                      }
+                    ],
+                    "expected": [
+                      [
+                        "a",
+                        "b"
+                      ]
+                    ],
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Advance by limit, not by one.",
+                  "slice returns a new batch without mutating the source list."
+                ],
+                "walkthrough": "Walk the job array in increments equal to the admission cap, taking a bounded slice each time. A final short batch is valid. Actual schedulers can start the next job as soon as one finishes; this helper deliberately waits at conceptual batch barriers.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_a80dc2d60425ca8b35f975f6",
+          "title": "Treat cancellation as a cooperative protocol",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Cancellation communicates that an operation is no longer wanted. It does not erase time or automatically reverse completed effects. Different APIs support cancellation at different stages, so a caller must distinguish requesting cancellation, observing a cancellation result, and knowing whether a business effect occurred.\n\nImagine a search panel where each keystroke starts a lookup. When the query changes, the old request becomes irrelevant. Aborting the old request can reduce wasted work where the transport and server cooperate. The UI should still guard against a late old result replacing the newest result. A generation number or request identity lets the renderer accept only the current request’s outcome, even when cancellation arrives too late.\n\nCleanup belongs to every completion path. A resource acquired before an await may need release after fulfillment, rejection, or cancellation. A finally block can express that local lifecycle, but the cleanup itself can fail and should not obscure the primary error without deliberate handling. Avoid assuming that garbage collection promptly releases external resources such as database connections.\n\nFor write operations, cancellation is especially subtle. A server might commit before the client aborts its wait. The user interface should not display “nothing happened” unless the application has evidence for that statement. Use the operation’s recovery contract to inspect or reconcile an uncertain result. This lesson keeps cancellation distinct from rollback and stale-result suppression: all three may be needed in one workflow, but each solves a different problem at a different boundary."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "generation 1: query=\"ca\", request A starts\ngeneration 2: query=\"cat\", request B starts; cancel A requested\nB completes -> render only if generation is still 2\nA completes late -> discard because generation 1 is stale\nCancellation request and stale-result guard serve different purposes."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Requesting cancellation does not prove remote work stopped, and stopping work does not undo effects already committed."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace a user navigating away during a save. Separate resource cleanup, display suppression, and determining the save outcome. Explain why a late response guard remains useful even when an abort API is available."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_23d3c666e4da08b1710e08e5",
+              "type": "MCQ",
+              "prompt": "Why guard a search response with a generation number?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "cancellation-and-cleanup"
+              ],
+              "payload": {
+                "choices": [
+                  "It encrypts the search query",
+                  "It rolls back server storage",
+                  "An obsolete request can complete despite a cancellation attempt",
+                  "It ensures every request finishes in order"
+                ],
+                "answer": "An obsolete request can complete despite a cancellation attempt",
+                "explanation": "The guard prevents stale results from being displayed independently of whether cancellation succeeded."
+              }
+            },
+            {
+              "id": "sf_f58ab820c75c43a5b1feb70c",
+              "type": "MCQ",
+              "prompt": "Which path needs resource cleanup?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "cancellation-and-cleanup"
+              ],
+              "payload": {
+                "choices": [
+                  "Only successful completion",
+                  "Only validation failures",
+                  "Only requests lasting more than a second",
+                  "Success, rejection, and cancellation paths"
+                ],
+                "answer": "Success, rejection, and cancellation paths",
+                "explanation": "Acquired resources require lifecycle handling after fulfillment, rejection, and cancellation because every completion path can otherwise retain them."
+              }
+            },
+            {
+              "id": "sf_9282b3b92adc6100636f90fd",
+              "type": "MCQ",
+              "prompt": "A save commits just before the client aborts. What is true?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "cancellation-and-cleanup"
+              ],
+              "payload": {
+                "choices": [
+                  "The commit is automatically undone",
+                  "The effect may exist even though the client stopped waiting",
+                  "The record must be absent",
+                  "Cancellation changes the saved value to null"
+                ],
+                "answer": "The effect may exist even though the client stopped waiting",
+                "explanation": "Client-side cancellation cannot retroactively establish rollback of an already completed server effect."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_12b018d42562c694056a878d",
+          "title": "Catch errors where recovery is meaningful",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An error boundary is a place where code can turn a failed operation into a meaningful next action. Catching every error as close as possible is not always helpful. A low-level helper that converts a database failure into an empty list can make an unavailable system look like a customer with no records, causing incorrect business decisions.\n\nDistinguish expected domain outcomes from unexpected failures. “No matching invoice” may be an ordinary result. “The database connection failed” means the system could not determine whether an invoice exists. Both might otherwise produce an empty value, but they have different implications for a user and for operations. Use result types, documented error categories, or a consistent exception convention to keep the distinction visible.\n\nCatch at a layer that can add context, clean up, retry safely, or translate into a public response. If a layer cannot do any of those, swallowing the error loses evidence. Preserve the causal relationship when wrapping errors so investigators can find the original failure. Do not leak that internal chain directly to clients; the public boundary can map it to a stable safe error contract.\n\nRecovery also needs a budget. Repeatedly retrying an invalid command cannot help, and retrying a uncertain write without an idempotency contract can duplicate effects. A fallback should be semantically acceptable, such as showing explicitly stale noncritical data, rather than silently inventing success. Test failure paths as product behavior: what does the caller see, what state changed, and what diagnostic evidence remains?"
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Bad: storage error -> [] -> “You have no invoices”\nBetter: storage error -> unavailable result -> “Invoices cannot be loaded”\nExpected absence: successful query -> [] -> “You have no invoices”\nThe identical display value [] must not erase how it was obtained."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Returning a default value after every exception can convert “unknown because unavailable” into a false business fact."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Choose error boundaries for loading account balances. Identify which layer can retry a read, which can map the error to a response, and why a fallback balance of zero would be misleading."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_6391b8aee2b129bc53059021",
+              "type": "MCQ",
+              "prompt": "Why is returning [] after a storage outage dangerous?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "errors-and-recovery-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "An empty array cannot be serialized",
+                  "It confuses failure to observe with confirmed absence",
+                  "All database queries must return at least one row",
+                  "Exceptions should always terminate the whole process"
+                ],
+                "answer": "It confuses failure to observe with confirmed absence",
+                "explanation": "The caller may make a business decision from a fabricated absence instead of an explicit unavailable outcome."
+              }
+            },
+            {
+              "id": "sf_5897ac6b88eb936f1c08e2d6",
+              "type": "MCQ",
+              "prompt": "Which catch block has a clear purpose?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "errors-and-recovery-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "One that performs safe cleanup and maps a known failure to a documented outcome",
+                  "One that silently discards every exception",
+                  "One that retries validation errors forever",
+                  "One that replaces every balance with zero"
+                ],
+                "answer": "One that performs safe cleanup and maps a known failure to a documented outcome",
+                "explanation": "A useful boundary preserves meaning while taking an action its layer is qualified to perform."
+              }
+            },
+            {
+              "id": "sf_2de31fb03da4baa0f3f8b2fa",
+              "type": "MCQ",
+              "prompt": "What should a fallback preserve?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "errors-and-recovery-boundaries"
+              ],
+              "payload": {
+                "choices": [
+                  "The appearance of success at any cost",
+                  "An assumption that no effects occurred",
+                  "The exact stack trace in every user message",
+                  "An honest account of uncertainty and acceptable product behavior"
+                ],
+                "answer": "An honest account of uncertainty and acceptable product behavior",
+                "explanation": "Fallbacks must remain semantically truthful rather than concealing missing evidence or partial failures."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_356b5d774296874b9d6d5f12",
+          "title": "Test interleavings without timing guesses",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A concurrency test should control the ordering that creates the bug. Sleeping for an arbitrary number of milliseconds and hoping another task reaches a line is fragile: a faster laptop, a busy test runner, or a different scheduler can change the result. The important variable is usually a causal event, such as “both readers observed version 2 before either write,” rather than elapsed time.\n\nBuild a small controllable boundary in the test. A fake dependency can signal when a read occurs and wait until the test explicitly releases it. The test then starts two operations, waits for both reads, releases one write, and observes what the other does. This turns an accidental race into a reproducible sequence. It also documents the behavior the implementation must protect.\n\nPure simulations are useful for smaller policies. A supplied list of commands can model competing expected versions without launching any asynchronous work. Such a model is easier to exhaustively test, but it does not prove that production storage enforces the same atomic comparison. Pair model tests with integration tests at the boundary where concurrency is actually coordinated.\n\nAssert invariants and observable outcomes, not implementation trivia. For two attempts at a single remaining seat, an appropriate assertion may be exactly one success, no negative inventory, and a clear conflict for the other attempt. Avoid asserting which caller wins unless the contract specifies fairness or ordering. Repeating a flaky test many times can reveal trouble, but controlling the decisive interleaving gives much stronger evidence about the fix."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "test barrier 1: A and B both finish reading version 2\nrelease A -> guarded write succeeds, version becomes 3\nrelease B -> expected version 2 is rejected\nassert: exactly one success; version 3; no silent overwrite\nDo not assert: A always wins in an uncontrolled real scheduler."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A test that passes after a random sleep does not prove the critical interleaving was exercised."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Write a timeline for two seat reservations and place barriers immediately before the decisive storage operation. Specify an invariant that is independent of which caller wins and an integration test needed beyond a pure model."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1b2c4709f1b58cfc40d68b38",
+              "type": "MCQ",
+              "prompt": "What should a deterministic race test control?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "deterministic-concurrency-tests"
+              ],
+              "payload": {
+                "choices": [
+                  "The exact operating system thread ID",
+                  "A guessed sleep duration only",
+                  "The causal ordering of relevant reads and writes",
+                  "The color of the progress indicator"
+                ],
+                "answer": "The causal ordering of relevant reads and writes",
+                "explanation": "The bug depends on observations and updates occurring in a particular order, not an arbitrary wall-clock delay."
+              }
+            },
+            {
+              "id": "sf_79540d1ec00dd268a594f024",
+              "type": "MCQ",
+              "prompt": "Which assertion avoids assuming an unspecified winner?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "deterministic-concurrency-tests"
+              ],
+              "payload": {
+                "choices": [
+                  "Caller A always succeeds on every machine",
+                  "The first console message determines ownership",
+                  "Both callers must fail",
+                  "Exactly one reservation succeeds and inventory never goes negative"
+                ],
+                "answer": "Exactly one reservation succeeds and inventory never goes negative",
+                "explanation": "An invariant-based assertion checks the required outcome without inventing a scheduling guarantee."
+              }
+            },
+            {
+              "id": "sf_ee7f4aa1398dbf1ccfeb9ef3",
+              "type": "MCQ",
+              "prompt": "What does a pure version simulation fail to prove?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "deterministic-concurrency-tests"
+              ],
+              "payload": {
+                "choices": [
+                  "That a stale version can be represented",
+                  "That real storage performs comparison and mutation atomically",
+                  "That accepted commands increment the model version",
+                  "That expected results can be deterministic"
+                ],
+                "answer": "That real storage performs comparison and mutation atomically",
+                "explanation": "A model verifies its policy; integration evidence must establish that the production boundary enforces that policy."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_b580f08b06f0114ad5a7937a",
+          "title": "Turn correctness claims into reusable properties",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An example test checks one input and expected output. A property states a rule that should hold across a class of inputs. Both are useful: carefully chosen examples explain boundaries, while properties expose gaps between individual cases. The starting point is a clear contract, not a desire to generate a large volume of random data.\n\nFor a transfer model, an accepted operation preserves the total balance and leaves every balance nonnegative. A rejected operation preserves the entire prior state. These properties reveal defects even when the exact final numbers vary. For a pagination helper, output IDs should be ordered, unique under the input contract, beyond the cursor, and no longer than the limit. Each property corresponds to a user-visible promise.\n\nProperties also have preconditions. A total-preservation check assumes finite safe integer arithmetic in the teaching model. If input permits unbounded numbers or floating-point currency, the property may fail for reasons the contract never addressed. State those limits explicitly. Likewise, a sort property alone would accept an empty result for every page, so combine it with completeness expectations for representative examples.\n\nUse small adversarial cases: empty collections, exact boundaries, repeated commands, stale revisions, zero values, and rejected transitions. Metamorphic checks can compare related inputs, such as reordering a fixed set of rows without changing a sorted page. Do not let the implementation generate its own expected answers; independently reasoned fixtures are what make a test capable of catching the same mistake in the code. This habit scales from pure helpers to transaction-level integration tests."
+            },
+            {
+              "type": "code-example",
+              "language": "javascript",
+              "code": "// Properties for an accepted transfer result:\n// sum(result.balances) === sum(input.balances)\n// every balance is a nonnegative safe integer\n// unrelated accounts are unchanged\n// input itself is unchanged\n// Rejection adds a stronger property: every output balance equals its input."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A broad property can be necessary without being sufficient; returning an empty page always satisfies a length cap but violates useful pagination."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Choose three properties for the state-transition lab and three for pagination. For each set, invent a broken implementation that satisfies one property but fails the full contract. Add a hand-computed fixture that exposes it."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_6e3dec6ad127b83a9b930c44",
+              "type": "MCQ",
+              "prompt": "Why combine properties with concrete expected fixtures?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "invariants-and-property-thinking"
+              ],
+              "payload": {
+                "choices": [
+                  "Examples and properties cannot coexist",
+                  "Properties automatically specify every requirement",
+                  "A weak property can accept useless but technically compliant-looking output",
+                  "Expected fixtures should be copied from the implementation"
+                ],
+                "answer": "A weak property can accept useless but technically compliant-looking output",
+                "explanation": "Independent examples cover specific semantic obligations that a broad invariant may leave underconstrained."
+              }
+            },
+            {
+              "id": "sf_67a10c9e2fac8d65502d1cfa",
+              "type": "MCQ",
+              "prompt": "What should a rejected transfer preserve?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "invariants-and-property-thinking"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the sender’s name",
+                  "Only the number of accounts",
+                  "The complete prior balance state",
+                  "Only the combined total while moving funds anyway"
+                ],
+                "answer": "The complete prior balance state",
+                "explanation": "Rejection means no accepted state transition, so preserving merely the total would still allow unauthorized changes."
+              }
+            },
+            {
+              "id": "sf_9c083248db6f2e922cfdf99d",
+              "type": "MCQ",
+              "prompt": "Which is a useful metamorphic pagination check?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "async",
+                "concurrency",
+                "state-machines",
+                "testing",
+                "invariants-and-property-thinking"
+              ],
+              "payload": {
+                "choices": [
+                  "Changing the cursor must never change output",
+                  "Increasing every ID leaves the exact IDs unchanged",
+                  "Deleting all rows preserves every page",
+                  "Reordering the same input rows does not change the sorted page"
+                ],
+                "answer": "Reordering the same input rows does not change the sorted page",
+                "explanation": "The helper’s contract sorts by ID, so source iteration order should not affect its result."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "sf_0010b1892fe6b7f9699a8b29",
+  "title": "Team Validation Errors: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_151768a24261236984b79cba"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A TypeScript form for teams requires a non-empty name and at least one selected tag. Write a function that returns validation error messages for missing fields."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type FormInput = { name: string; tags: string[] };\n\nexport function teamValidationErrors(input: FormInput): string[] {\n  const errors: string[] = [];\n  if (input.name.trim().length === 0) errors.push(\"Name is required\");\n  if (input.tags.length === 0) errors.push(\"Choose at least one tag\");\n  return errors;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"===\"` into `\"!==\"`. With arguments `[{\"name\":\"Alpha\",\"tags\":[\"one\"]}]`, the correct implementation returns `[]`, while the defect returns `[\"Name is required\"]`. That difference is evidence that this input distinguishes the behaviors.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [{\"name\":\"Alpha\",\"tags\":[\"one\"]}]; expected: [\"Name is required\"] records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[{\"name\":\"Alpha\",\"tags\":[\"one\"]}]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied teamValidationErrors implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_8da854c0c0276b36ff4de0e7",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [{\\\"name\\\":\\\"Alpha\\\",\\\"tags\\\":[\\\"one\\\"]}]; expected: [\\\"Name is required\\\"]\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It records the original defect and disagrees with the documented contract",
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires [], not [\"Name is required\"]. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_4e9035d79239661b1ca83a1c",
+      "type": "MCQ",
+      "prompt": "Your tests for teamValidationErrors pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [{\"name\":\"Alpha\",\"tags\":[\"one\"]}] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_3b3844d011f93cc0e4ab2663",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "typescript",
+      "prompt": "Keep the supplied teamValidationErrors implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [{\"name\":\"Alpha\",\"tags\":[\"one\"]}]; expected: []."
+      ],
+      "walkthrough": "The args list [{\"name\":\"Alpha\",\"tags\":[\"one\"]}] with expected [] passes the trusted implementation and fails the original, which returns [\"Name is required\"]. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function teamValidationErrors(input) {\n    const errors = [];\n    if (input.name.trim().length === 0)\n        errors.push(\"Name is required\");\n    if (input.tags.length === 0)\n        errors.push(\"Choose at least one tag\");\n    return errors;\n}\n",
+        "mutants": [
+          "function teamValidationErrors(input) {\n    const errors = [];\n    if (input.name.trim().length !== 0)\n        errors.push(\"Name is required\");\n    if (input.tags.length === 0)\n        errors.push(\"Choose at least one tag\");\n    return errors;\n}\n"
+        ]
+      }
+    }
+  ]
+}

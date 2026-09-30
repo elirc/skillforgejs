@@ -1,0 +1,123 @@
+{
+  "id": "sf_202731fa3f6252c666c2bbb3",
+  "title": "Customer Page Count: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace customerPageCount without running it and distinguish the contract from an implementation.\n\n**The contract.** A C# API paginates customers. Write a function that returns the number of pages needed for a total item count and page size."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function customerPageCount(totalItems, pageSize) {\n    return Math.ceil(totalItems / pageSize);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[21,10]` to the function's parameters. The required result is `3`.\n\nExample: customerPageCount(21, 10) produces 3. Divide the item count by page size and round upward so a partial final page still counts.\n\nCompare “handles exact pages”: input [20,10] produces 2. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Divide the item count by page size and round upward so a partial final page still counts.\n\nTempting mistake: Truncation or ordinary rounding loses a partially filled page; zero items and exact multiples are useful boundaries.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles exact pages”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"ceil\"` with `\"floor\"`. The methods ceil and floor encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Customer Page Count in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_e9d3e26e944a69d43bcb8a81",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of customerPageCount(21, 10).",
+      "conceptTags": [
+        "csharp",
+        "pagination",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "3",
+          "4",
+          "2",
+          "\"3\""
+        ],
+        "explanation": "The rounds up partial pages case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: customerPageCount(21, 10) produces 3. Divide the item count by page size and round upward so a partial final page still counts."
+      }
+    },
+    {
+      "id": "sf_4d3384736328bf71d57301e6",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of customerPageCount(20, 10).",
+      "conceptTags": [
+        "csharp",
+        "pagination",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "2",
+        "choices": [
+          "2",
+          "3",
+          "1",
+          "\"2\""
+        ],
+        "explanation": "The handles exact pages case returns 2. Follow the implementation with these arguments, preserving types and collection order. Example: customerPageCount(21, 10) produces 3. Divide the item count by page size and round upward so a partial final page still counts."
+      }
+    },
+    {
+      "id": "sf_8fd1358c4da4fc9f24339aeb",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of customerPageCount(0, 10).",
+      "conceptTags": [
+        "csharp",
+        "pagination",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "0",
+          "1",
+          "-1",
+          "\"0\""
+        ],
+        "explanation": "The handles zero items case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: customerPageCount(21, 10) produces 3. Divide the item count by page size and round upward so a partial final page still counts."
+      }
+    },
+    {
+      "id": "sf_db12318d86cfddcc54ad546d",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"ceil\"` to `\"floor\"`. For arguments `[21,10]`, what would the edited implementation return?",
+      "conceptTags": [
+        "csharp",
+        "pagination",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "2",
+        "choices": [
+          "3",
+          "1",
+          "\"2\"",
+          "2"
+        ],
+        "explanation": "The edited code returns 2, while the contract requires 3. The methods ceil and floor encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    }
+  ]
+}

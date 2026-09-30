@@ -1,0 +1,108 @@
+{
+  "id": "sf_f7c25093f4b5b74218c59251",
+  "title": "Anagram Check: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_d961c59b828f8ca947e9ec92"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A word puzzle needs to know whether two words use the same letters. Write a function that returns true when the two lowercase strings are anagrams of each other, otherwise false."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function anagramCheck(a, b) {\n    if (a.length !== b.length)\n        return false;\n    return [...a].sort().join(\"\") === [...b].sort().join(\"\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"!==\"` into `\"===\"`. With arguments `[\"listen\",\"silent\"]`, the correct implementation returns `true`, while the defect returns `false`. That difference is evidence that this input distinguishes the behaviors.\n\nAn inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"listen\",\"silent\"]; expected: false records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"listen\",\"silent\"]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied anagramCheck implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_1cf9f0c6604205433cb3b098",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"listen\\\",\\\"silent\\\"]; expected: false\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "strings",
+        "sorting",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name",
+          "It records the original defect and disagrees with the documented contract"
+        ],
+        "explanation": "The contract requires true, not false. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_2df633aaa60ed16f2fc738e4",
+      "type": "MCQ",
+      "prompt": "Your tests for anagramCheck pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "strings",
+        "sorting",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"listen\",\"silent\"] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_ee706be71323fb01e9f5d9ca",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied anagramCheck implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "strings",
+        "sorting",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"listen\",\"silent\"]; expected: true."
+      ],
+      "walkthrough": "The args list [\"listen\",\"silent\"] with expected true passes the trusted implementation and fails the original, which returns false. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function anagramCheck(a, b) {\n    if (a.length !== b.length)\n        return false;\n    return [...a].sort().join(\"\") === [...b].sort().join(\"\");\n}\n",
+        "mutants": [
+          "function anagramCheck(a, b) {\n    if (a.length === b.length)\n        return false;\n    return [...a].sort().join(\"\") === [...b].sort().join(\"\");\n}\n"
+        ]
+      }
+    }
+  ]
+}

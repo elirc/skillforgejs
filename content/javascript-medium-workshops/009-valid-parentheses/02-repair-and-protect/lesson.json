@@ -1,0 +1,99 @@
+{
+  "id": "sf_88c43018d60fd63b233fe020",
+  "title": "Valid Parentheses: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_cd8dafea7331d75f3dbad2ce"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A code editor wants to warn about unmatched brackets. Write a function that returns true when every opening bracket is closed by the correct type of bracket in the correct order. Brackets may be (), [], or {}."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function validParentheses(input) {\n    const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n    const openings = new Set(Object.values(pairs));\n    const stack = [];\n    for (const char of input) {\n        if (openings.has(char)) {\n            stack.push(char);\n        }\n        else if (char in pairs) {\n            if (stack.pop() === pairs[char])\n                return false;\n        }\n    }\n    return stack.length === 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"({[]})\"]`, the implementation returns `false`. The contract requires `true`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nAn inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Push opening delimiters onto a stack. A closing delimiter must match the most recent unmatched opener, then remove it. The stack must be empty at the end.\n\nTempting mistake: Equal numbers of opening and closing symbols do not prove correct nesting: ([)] has balanced counts and wrong order.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. One scan costs O(n) time and up to O(n) stack space.\n\nRegression check: preserve the contract illustrated by “rejects mismatched pairs”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair validParentheses to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_4cb85099ebaf499d849eed00",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "stacks",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"({[]})\"]; expected: true",
+        "choices": [
+          "args: [\"({[]})\"]; expected: false",
+          "args: [\"(()\"]; expected: false",
+          "No cases; the implementation compiles",
+          "args: [\"({[]})\"]; expected: true"
+        ],
+        "explanation": "For these arguments the original bug returns false, so expecting true catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_72655dc04ad2916464cb7747",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in validParentheses?",
+      "conceptTags": [
+        "strings",
+        "stacks",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"!==\" to \"===\" changes the required operator semantics",
+        "choices": [
+          "The change from \"!==\" to \"===\" changes the required operator semantics",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop."
+      }
+    },
+    {
+      "id": "sf_b6947358f2f8790df213a896",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair validParentheses to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "stacks",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop.",
+        "Use args [\"({[]})\"] with expected true to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"!==\" in place of \"===\". An inequality guard protects the path where two values differ. Reversing it can reject valid input or admit the very input the guard was meant to stop.\n\nThe fixture [\"({[]})\"] must produce true; the original returned false. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

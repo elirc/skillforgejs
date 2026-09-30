@@ -1,0 +1,102 @@
+{
+  "id": "sf_3c1cb371de9158e8556c183f",
+  "title": "Disable Submit: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_7c1f3849538a0d6fcdd4d203"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function disableSubmit(form, saving) {\n    return saving || form.email.length === 0 && form.password.length === 0;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"email\":\"a@b.com\",\"password\":\"\"},false]`, the implementation returns `false`. The contract requires `true`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nOR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A React login form disables submit while saving or while required fields are empty. Write a helper that returns true if saving is true, email is empty, or password is empty. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the disables while saving case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “disables while saving”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair disableSubmit to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_46fc3b6b4f2474aaba1e10d6",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "forms",
+        "derived-state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"email\":\"a@b.com\",\"password\":\"\"},false]; expected: true",
+        "choices": [
+          "args: [{\"email\":\"a@b.com\",\"password\":\"\"},false]; expected: false",
+          "args: [{\"email\":\"a@b.com\",\"password\":\"\"},false]; expected: true",
+          "args: [{\"email\":\"a@b.com\",\"password\":\"secret\"},false]; expected: false",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns false, so expecting true catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_087bc5ed98337ef66e51789f",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in disableSubmit?",
+      "conceptTags": [
+        "react",
+        "forms",
+        "derived-state",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"||\" to \"&&\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"||\" to \"&&\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness."
+      }
+    },
+    {
+      "id": "sf_dbf00184f83a053490b1ef61",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair disableSubmit to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "forms",
+        "derived-state",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness.",
+        "Use args [{\"email\":\"a@b.com\",\"password\":\"\"},false] with expected true to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"||\" in place of \"&&\". OR and AND encode different combinations of conditions. In JavaScript they also return operand values, so trace the result's value as well as its truthiness.\n\nThe fixture [{\"email\":\"a@b.com\",\"password\":\"\"},false] must produce true; the original returned false. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

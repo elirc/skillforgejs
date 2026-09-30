@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { filterCourses, pageNumber, progressStatus, type CatalogCourse } from "../../../../src/features/catalog/catalog-model";
+import { aggregateConcepts, groupMasteryByCourse, masteryBand } from "../../../../src/lib/mastery";
+import { buildContentIndex, itemKeyString, lessonKeyString, parseBackup, planImport, progressBackupSchema } from "../../../../src/lib/backup";
+import { readDraft, saveDraft } from "../../../../src/lib/drafts";
+let checks = 0;
+const check = (name: string, actual: unknown, expected: unknown) => { assert.deepEqual(actual, expected, name); checks++; };
+const course = (id: string, language: string, tags: string[], title: string): CatalogCourse => ({ id, slug: id, title, description: "", language, topicTags: tags, difficulty: "BEGINNER", outcomes: [], total: 2, done: 0, minutes: 20, status: "not-started", matches: [] });
+const courses = [course("a", "csharp", ["workshops"], "Transaction"), course("b", "sql", [], "Queries"), course("c", "csharp", ["practice-variants", "workshops"], "Transaction practice")];
+check("lesson matches supplement text", filterCourses(courses, { query: "transaction" }, new Set(["b"])).map(c => c.id), ["a", "b", "c"]);
+check("language remains conjunctive", filterCourses(courses, { query: "transaction", language: "csharp" }, new Set(["b"])).map(c => c.id), ["a", "c"]);
+check("practice precedence excludes workshops", filterCourses(courses, { query: "transaction", language: "csharp", collection: "workshops" }, new Set(["b"])).map(c => c.id), ["a"]);
+for (const [input, expected] of [["-3", 1], ["2.9", 2], ["wrong", 1], ["99", 3]] as const) check(`page ${input}`, pageNumber(input, 3), expected);
+check("empty course status", progressStatus(0, 0), "not-started");
+const now = new Date("2026-01-15T12:00:00Z");
+const context = { slug: "alpha", title: "Alpha", order: 1 };
+const samples = [{ tags: ["transactions", "concurrency", "transactions"], course: context, state: { dueAt: now, stability: 4, reps: 1 } }, { tags: ["new-topic"], course: context, state: { dueAt: now, stability: 0, reps: 0 } }];
+const summaries = aggregateConcepts(samples, { now });
+check("duplicate tags do not multiply samples", summaries.find(s => s.tag === "transactions")?.samples, 1);
+check("due seed remains new", summaries.find(s => s.tag === "new-topic"), { tag: "new-topic", course: context, strength: null, samples: 0, due: 1 });
+check("course counts cards rather than memberships", groupMasteryByCourse(summaries, samples, now)[0].dueCount, 2);
+check("mastery boundaries", [masteryBand(null), masteryBand(40), masteryBand(65), masteryBand(85)], ["new", "shaky", "solid", "strong"]);
+const index = buildContentIndex({ lessons: [{ id: "L900", contentKey: "alpha", order: 1, module: { order: 1, course: { slug: "course" } } }], items: [{ id: "K901", contentKey: "beta", order: 0, lessonId: "L900" }], problems: [], achievements: [] });
+check("stable lesson mapping", index.lessonIdByKey.get(lessonKeyString({ stableId: "alpha", course: "old", module: 8, lesson: 9 })), "L900");
+check("stable item mapping", index.itemIdByKey.get(itemKeyString({ itemStableId: "beta", course: "old", module: 8, lesson: 9, item: 6 })), "K901");
+const date = now.toISOString();
+const backup = progressBackupSchema.parse({ format: "skillforge-progress", version: 1, exportedAt: date, profile: { name: "Fixture", email: null, goal: "crud-dev", experience: "beginner", focusTags: [], onboardedAt: null }, progress: { xp: 75, level: 99, streakCurrent: 7, streakLongest: 3, lastActiveDate: null, streakFreezes: 2, dailyXpGoal: 60 }, lessonCompletions: [{ lesson: { stableId: "alpha", course: "old", module: 8, lesson: 9 }, createdAt: date, assisted: false }, { lesson: { stableId: "alpha", course: "old", module: 8, lesson: 9 }, createdAt: date, assisted: true }, { lesson: { stableId: "missing", course: "old", module: 8, lesson: 10 }, createdAt: date }], reviewStates: [], attempts: [], problemSubmissions: [], achievements: [], xpEvents: [], quests: [] });
+const before = structuredClone(backup);
+const plan = planImport(backup, index);
+check("last unique completion survives", plan.lessonCompletions.map(c => [c.lessonId, c.assisted]), [["L900", true]]);
+check("missing rows counted separately", [plan.skipped.lessonCompletions, plan.skippedTotal], [1, 1]);
+check("selected progress consistency normalized", [plan.progress.level, plan.progress.streakLongest], [2, 7]);
+check("planning preserves input", backup, before);
+check("unsupported version rejected", parseBackup({ ...backup, version: 2 }).ok, false);
+const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+try {
+  let stored: string | null = "{broken";
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => stored, setItem: () => { throw new Error("fixture storage unavailable"); } } });
+  check("malformed draft returns null", readDraft("owned-fixture"), null);
+  stored = JSON.stringify({ code: "work", version: "v1", assisted: "malformed" });
+  check("draft runtime check only requires code/version", readDraft("owned-fixture")?.code, "work");
+  check("failed storage write reported", saveDraft("owned-fixture", { code: "work", version: "v1", assisted: false, savedAt: date }), false);
+} finally {
+  if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+  else delete (globalThis as unknown as { localStorage?: unknown }).localStorage;
+}
+console.log(`PASS: ${checks} catalog, mastery, portable identity, import-plan and draft-boundary assertions; no database/browser.`);

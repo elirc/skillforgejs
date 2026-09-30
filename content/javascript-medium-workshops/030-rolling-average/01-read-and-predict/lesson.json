@@ -1,0 +1,119 @@
+{
+  "id": "sf_091b98be2c63fb88ef3db7bd",
+  "title": "Rolling Average: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace rollingAverage without running it and distinguish the contract from an implementation.\n\n**The contract.** A chart smooths noisy values with a rolling average. Write a function that returns the average of every contiguous window of the given size. If the window is larger than the array, return an empty array."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function rollingAverage(values, windowSize) {\n    if (windowSize > values.length)\n        return [];\n    const averages = [];\n    let sum = 0;\n    for (let index = 0; index < values.length; index += 1) {\n        sum += values[index];\n        if (index >= windowSize)\n            sum -= values[index - windowSize];\n        if (index >= windowSize - 1)\n            averages.push(sum / windowSize);\n    }\n    return averages;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[2,4,6,8],2]` to the function's parameters. The required result is `[3,5,7]`.\n\nExample: rollingAverage([2,4,6,8], 2) produces [3,5,7]. Maintain the sum of the current window. When it moves, add the entering value and subtract the leaving value, then divide by the window width.\n\nCompare “handles exact window size”: input [[1,2,3],3] produces [2]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Maintain the sum of the current window. When it moves, add the entering value and subtract the leaving value, then divide by the window width.\n\nTempting mistake: Recomputing every window from scratch repeats work; dividing by the full array length gives the wrong average.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. A rolling-sum implementation takes O(n) time plus output space; slicing and reducing every window takes O(nk).\n\nRegression check: preserve the contract illustrated by “handles exact window size”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\">\"` with `\">=\"`. Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Rolling Average in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bad848a93f7f17f23faec0ad",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of rollingAverage([2,4,6,8], 2).",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[3,5,7]",
+        "choices": [
+          "[3,5,7]",
+          "[5,7]",
+          "[7,5,3]",
+          "[3,5,7,3]"
+        ],
+        "explanation": "The averages windows case returns [3,5,7]. Follow the implementation with these arguments, preserving types and collection order. Example: rollingAverage([2,4,6,8], 2) produces [3,5,7]. Maintain the sum of the current window. When it moves, add the entering value and subtract the leaving value, then divide by the window width."
+      }
+    },
+    {
+      "id": "sf_0f528ad4ca6899dd4779210f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of rollingAverage([1,2,3], 3).",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[2]",
+        "choices": [
+          "[]",
+          "[2,2]",
+          "[2]",
+          "null"
+        ],
+        "explanation": "The handles exact window size case returns [2]. Follow the implementation with these arguments, preserving types and collection order. Example: rollingAverage([2,4,6,8], 2) produces [3,5,7]. Maintain the sum of the current window. When it moves, add the entering value and subtract the leaving value, then divide by the window width."
+      }
+    },
+    {
+      "id": "sf_d904f11a43dd280439aa77ad",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of rollingAverage([1,2], 3).",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[]",
+          "[null]",
+          "null",
+          "[3,5,7]"
+        ],
+        "explanation": "The returns empty when window is too large case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: rollingAverage([2,4,6,8], 2) produces [3,5,7]. Maintain the sum of the current window. When it moves, add the entering value and subtract the leaving value, then divide by the window width."
+      }
+    },
+    {
+      "id": "sf_4c05626934e564a391ddd1d8",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\">\"` to `\">=\"`. For arguments `[[1,2,3],3]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[2]",
+          "[null]",
+          "[]",
+          "null"
+        ],
+        "explanation": "The edited code returns [], while the contract requires [2]. Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+      }
+    }
+  ]
+}

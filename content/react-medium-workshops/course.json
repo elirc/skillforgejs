@@ -1,0 +1,24 @@
+{
+  "slug": "react-medium-workshops",
+  "title": "UI State Logic Workshops: Applied",
+  "version": "1",
+  "language": "javascript",
+  "description": "9 three-part workshops (27 lessons). Predict concrete outputs, repair behavioral defects, then write regression cases that catch the original bug. Practice the pure JavaScript helpers behind UI state; these labs do not mount React components.",
+  "difficulty": "INTERMEDIATE",
+  "order": 36,
+  "prerequisites": [
+    "react-crud-ui"
+  ],
+  "topicTags": [
+    "workshops",
+    "code-reading",
+    "debugging",
+    "regression",
+    "ui-state"
+  ],
+  "outcomes": [
+    "Trace input values through real implementations",
+    "Isolate a defect with a concrete counterexample",
+    "Repair behavior and prove the regression catches the bug"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sf_beaf74e8de40d7b7f6735efe",
+  "title": "Chunk an Array: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace chunk without running it and distinguish the contract from an implementation.\n\n**The contract.** A gallery loads items in rows of a fixed size. Write a function that splits the array into groups of the given size, in order. The final group may be smaller if the array does not divide evenly."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function chunk(items, size) {\n    const groups = [];\n    for (let i = 0; i < items.length; i += size) {\n        groups.push(items.slice(i, i + size));\n    }\n    return groups;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3,4,5],2]` to the function's parameters. The required result is `[[1,2],[3,4],[5]]`.\n\nExample: chunk([1,2,3,4,5], 2) produces [[1,2],[3,4],[5]]. The result must follow this precise rule: A gallery loads items in rows of a fixed size. Write a function that splits the array into groups of the given size, in order. The final group may be smaller if the array does not divide evenly. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “splits evenly”: input [[1,2,3,4],2] produces [[1,2],[3,4]]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A gallery loads items in rows of a fixed size. Write a function that splits the array into groups of the given size, in order. The final group may be smaller if the array does not divide evenly. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the splits evenly case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses slice. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “splits evenly”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Chunk an Array in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_149e09c405c2035684ebb90e",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of chunk([1,2,3,4,5], 2).",
+      "conceptTags": [
+        "arrays",
+        "slicing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[[1,2],[3,4],[5]]",
+        "choices": [
+          "[[3,4],[5]]",
+          "[[1,2],[3,4],[5]]",
+          "[[5],[3,4],[1,2]]",
+          "[[1,2],[3,4],[5],[1,2]]"
+        ],
+        "explanation": "The splits with a remainder case returns [[1,2],[3,4],[5]]. Follow the implementation with these arguments, preserving types and collection order. Example: chunk([1,2,3,4,5], 2) produces [[1,2],[3,4],[5]]. The result must follow this precise rule: A gallery loads items in rows of a fixed size. Write a function that splits the array into groups of the given size, in order. The final group may be smaller if the array does not divide evenly. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_822128c59c23a351f21c7627",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of chunk([1,2,3,4], 2).",
+      "conceptTags": [
+        "arrays",
+        "slicing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[[1,2],[3,4]]",
+        "choices": [
+          "[[3,4]]",
+          "[[3,4],[1,2]]",
+          "[[1,2],[3,4]]",
+          "[[1,2],[3,4],[1,2]]"
+        ],
+        "explanation": "The splits evenly case returns [[1,2],[3,4]]. Follow the implementation with these arguments, preserving types and collection order. Example: chunk([1,2,3,4,5], 2) produces [[1,2],[3,4],[5]]. The result must follow this precise rule: A gallery loads items in rows of a fixed size. Write a function that splits the array into groups of the given size, in order. The final group may be smaller if the array does not divide evenly. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_624e80c1d4e9d7886b300e24",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of chunk([1,2], 5).",
+      "conceptTags": [
+        "arrays",
+        "slicing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[[1,2]]",
+        "choices": [
+          "[[1,2]]",
+          "[]",
+          "[[1,2],[1,2]]",
+          "null"
+        ],
+        "explanation": "The handles size larger than the array case returns [[1,2]]. Follow the implementation with these arguments, preserving types and collection order. Example: chunk([1,2,3,4,5], 2) produces [[1,2],[3,4],[5]]. The result must follow this precise rule: A gallery loads items in rows of a fixed size. Write a function that splits the array into groups of the given size, in order. The final group may be smaller if the array does not divide evenly. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_5f17283b9a0ad21e4af42f8f",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[1,2,3,4,5],2]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "slicing",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[[2,3],[4,5]]",
+        "choices": [
+          "[[2,3],[4,5]]",
+          "[[1,2],[3,4],[5]]",
+          "[[4,5]]",
+          "[[4,5],[2,3]]"
+        ],
+        "explanation": "The edited code returns [[2,3],[4,5]], while the contract requires [[1,2],[3,4],[5]]. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

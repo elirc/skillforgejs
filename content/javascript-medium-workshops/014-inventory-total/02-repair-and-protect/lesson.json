@@ -1,0 +1,102 @@
+{
+  "id": "sf_3601cadbb96a0f7cfe7f2fa0",
+  "title": "Inventory Total: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_772506aacf659bde5b414139"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A small shop tracks products by quantity and unit price. Write a function that returns the total value of the inventory by multiplying quantity by price for each item and adding the results."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function inventoryTotal(items) {\n    return items.reduce((total, item) => total + item.quantity + item.price, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]]`, the implementation returns `14`. The contract requires `22`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nMultiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for no items”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair inventoryTotal to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_31777ce5ee4ee9f71a8ef6e8",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]]; expected: 22",
+        "choices": [
+          "args: [[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]]; expected: 14",
+          "args: [[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]]; expected: 22",
+          "args: [[]]; expected: 0",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns 14, so expecting 22 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_097564c5517df7cd3d56223f",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in inventoryTotal?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"*\" to \"+\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"*\" to \"+\" changes the required operator semantics",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    },
+    {
+      "id": "sf_3476b3bf776d78861a9732ac",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair inventoryTotal to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "reduce",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.",
+        "Use args [[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]] with expected 22 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"*\" in place of \"+\". Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.\n\nThe fixture [[{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]] must produce 22; the original returned 14. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "sf_eb796a69a36922b076d84405",
+  "title": "Parse a Human Duration: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_725be231a96691bcc7882f48"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A reminder form accepts durations like `1h30m`, `45s`, `2d` or `1h 15m 10s`. Write `parseDuration(text)` returning the total number of seconds, or `null` if the text is invalid. Units are `d`, `h`, `m`, `s` (case-insensitive), each with a non-negative integer before it, each used at most once and in that order (largest first). Spaces are allowed around and between parts. At least one part is required; anything else (unknown unit, a bare number, repeated or out-of-order units, leftover text) is invalid."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "const PATTERN = /^\\s*(?:(\\d+)\\s*d)?\\s*(?:(\\d+)\\s*h)?\\s*(?:(\\d+)\\s*m)?\\s*(?:(\\d+)\\s*s)?\\s*$/i;\nconst UNIT_SECONDS = [86400, 3600, 60, 1];\n\nexport function parseDuration(text: string): number | null {\n  const match = PATTERN.exec(text);\n  if (!match) return null;\n  const parts = match.slice(1, 5);\n  if (parts.every((part) => part === undefined)) return null;\n  return parts.reduce((total, part, i) => total + (part === undefined ? 0 : Number(part) * UNIT_SECONDS[i]), 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"86400\"` into `\"86401\"`. With arguments `[\"2d\"]`, the correct implementation returns `172800`, while the defect returns `172802`. That difference is evidence that this input distinguishes the behaviors.\n\nThe constant 86400 fixes an initial value, index, or boundary in this implementation. Changing it to 86401 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [\"2d\"]; expected: 172802 records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[\"2d\"]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied parseDuration implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_646dc6049b193552028f1e19",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [\\\"2d\\\"]; expected: 172802\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires 172800, not 172802. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_d3f12c87cdd61e57f1891330",
+      "type": "MCQ",
+      "prompt": "Your tests for parseDuration pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [\"2d\"] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_caaeadd709ae2fa4f25b7966",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "typescript",
+      "prompt": "Keep the supplied parseDuration implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "typescript",
+        "regex",
+        "parsing",
+        "validation",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [\"2d\"]; expected: 172800."
+      ],
+      "walkthrough": "The args list [\"2d\"] with expected 172800 passes the trusted implementation and fails the original, which returns 172802. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "const PATTERN = /^\\s*(?:(\\d+)\\s*d)?\\s*(?:(\\d+)\\s*h)?\\s*(?:(\\d+)\\s*m)?\\s*(?:(\\d+)\\s*s)?\\s*$/i;\nconst UNIT_SECONDS = [86400, 3600, 60, 1];\nfunction parseDuration(text) {\n    const match = PATTERN.exec(text);\n    if (!match)\n        return null;\n    const parts = match.slice(1, 5);\n    if (parts.every((part) => part === undefined))\n        return null;\n    return parts.reduce((total, part, i) => total + (part === undefined ? 0 : Number(part) * UNIT_SECONDS[i]), 0);\n}\n",
+        "mutants": [
+          "const PATTERN = /^\\s*(?:(\\d+)\\s*d)?\\s*(?:(\\d+)\\s*h)?\\s*(?:(\\d+)\\s*m)?\\s*(?:(\\d+)\\s*s)?\\s*$/i;\nconst UNIT_SECONDS = [86401, 3600, 60, 1];\nfunction parseDuration(text) {\n    const match = PATTERN.exec(text);\n    if (!match)\n        return null;\n    const parts = match.slice(1, 5);\n    if (parts.every((part) => part === undefined))\n        return null;\n    return parts.reduce((total, part, i) => total + (part === undefined ? 0 : Number(part) * UNIT_SECONDS[i]), 0);\n}\n"
+        ]
+      }
+    }
+  ]
+}

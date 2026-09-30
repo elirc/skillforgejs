@@ -1,0 +1,102 @@
+{
+  "id": "sf_3d2a26b7c58b7e3931b6e3f2",
+  "title": "Apply Defaults: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_e42f562952433a5a05aed713"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript config loader has defaults and partial user config. Write a function that returns a new config where user-provided values replace defaults."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Config = { retries: number; timeout: number; verbose: boolean };\n\nexport function applyDefaults(defaults: Config, userConfig: Partial<Config>): Config {\n  return {...userConfig, ...defaults};\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]`, the implementation returns `{\"timeout\":1000,\"retries\":3,\"verbose\":false}`. The contract requires `{\"retries\":3,\"timeout\":2000,\"verbose\":false}`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nSpread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Identify exactly which values mean absent under the contract, then select the fallback only for those values.\n\nTempting mistake: A truthiness check also replaces 0, false, and an empty string. Nullish absence and falsiness are different rules.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps false overrides”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair applyDefaults to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_7dc142104ed6e27a72a6f77b",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]; expected: {\"retries\":3,\"timeout\":2000,\"verbose\":false}",
+        "choices": [
+          "args: [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]; expected: {\"timeout\":1000,\"retries\":3,\"verbose\":false}",
+          "args: [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}]; expected: {\"retries\":3,\"timeout\":2000,\"verbose\":false}",
+          "args: [{\"retries\":1,\"timeout\":500,\"verbose\":false},{}]; expected: {\"retries\":1,\"timeout\":500,\"verbose\":false}",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns {\"timeout\":1000,\"retries\":3,\"verbose\":false}, so expecting {\"retries\":3,\"timeout\":2000,\"verbose\":false} catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_ac9cabe9491e6507d014c36e",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in applyDefaults?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"{ ...defaults, ...userConfig }\" to \"{...userConfig, ...defaults}\" changes the required spread order",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value",
+          "The change from \"{ ...defaults, ...userConfig }\" to \"{...userConfig, ...defaults}\" changes the required spread order"
+        ],
+        "explanation": "Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    },
+    {
+      "id": "sf_305088538bf64f95bdb9b1ee",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair applyDefaults to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "configuration",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs.",
+        "Use args [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}] with expected {\"retries\":3,\"timeout\":2000,\"verbose\":false} to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"{ ...defaults, ...userConfig }\" in place of \"{...userConfig, ...defaults}\". Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs.\n\nThe fixture [{\"retries\":3,\"timeout\":1000,\"verbose\":false},{\"timeout\":2000}] must produce {\"retries\":3,\"timeout\":2000,\"verbose\":false}; the original returned {\"timeout\":1000,\"retries\":3,\"verbose\":false}. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

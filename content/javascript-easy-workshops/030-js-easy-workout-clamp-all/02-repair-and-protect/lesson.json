@@ -1,0 +1,99 @@
+{
+  "id": "sf_9b70964ba353c79557761ab5",
+  "title": "Workout Clamp All: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_ae5ab3a589a8e47b24b7896e"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A workout chart must keep every rep count inside a visible range. Write a function that returns a new array where values below min become min and values above max become max."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function workoutClampAll(values, min, max) {\n    return values.map((value) => Math.max(Math.max(value, min), max));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[-4,8,25],1,20]`, the implementation returns `[20,20,25]`. The contract requires `[1,8,20]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Apply both bounds so values inside the interval remain unchanged and outliers move to the nearest permitted bound.\n\nTempting mistake: A check for only one boundary leaves the other side invalid. Include exact boundaries in the examples.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “keeps values inside the range”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair workoutClampAll to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_6fedeff9a3d3a2c840344e74",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[-4,8,25],1,20]; expected: [1,8,20]",
+        "choices": [
+          "args: [[-4,8,25],1,20]; expected: [20,20,25]",
+          "args: [[],1,20]; expected: []",
+          "args: [[-4,8,25],1,20]; expected: [1,8,20]",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [20,20,25], so expecting [1,8,20] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_ff24b02b1e02d9332c64c369",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in workoutClampAll?",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"min\" to \"max\" changes the required method selection",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"min\" to \"max\" changes the required method selection",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    },
+    {
+      "id": "sf_73c8a0bc097e397a5025039f",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair workoutClampAll to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "numbers",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.",
+        "Use args [[-4,8,25],1,20] with expected [1,8,20] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"min\" in place of \"max\". The methods min and max encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.\n\nThe fixture [[-4,8,25],1,20] must produce [1,8,20]; the original returned [20,20,25]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

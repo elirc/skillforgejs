@@ -1,0 +1,102 @@
+{
+  "id": "sf_69e10870b0a17a51056ecef2",
+  "title": "Next Sort State: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_1ea621ddaf30cfed09947540"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React table header cycles through sort states when clicked. Write a helper that returns \"asc\" after \"none\", \"desc\" after \"asc\", and \"none\" after \"desc\"."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function nextSortState(current) {\n    if (current === \"none\")\n        return \"asc\";\n    if (current !== \"asc\")\n        return \"desc\";\n    return \"none\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"asc\"]`, the implementation returns `\"none\"`. The contract requires `\"desc\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** State the comparison rule and tie behavior explicitly, and copy input before any in-place sort when the contract preserves it.\n\nTempting mistake: A boolean comparator is not a valid three-way numeric comparator. Equal keys also need a predictable tie policy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “ascending becomes descending”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair nextSortState to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_160592f5610fbf3c94b11dc0",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "state-machines",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"asc\"]; expected: \"desc\"",
+        "choices": [
+          "args: [\"asc\"]; expected: \"none\"",
+          "args: [\"none\"]; expected: \"asc\"",
+          "No cases; the implementation compiles",
+          "args: [\"asc\"]; expected: \"desc\""
+        ],
+        "explanation": "For these arguments the original bug returns \"none\", so expecting \"desc\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_e020932f0cf5dd3aea64a646",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in nextSortState?",
+      "conceptTags": [
+        "react",
+        "state-machines",
+        "conditionals",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"===\" to \"!==\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"===\" to \"!==\" changes the required operator semantics",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    },
+    {
+      "id": "sf_2091be44727a273b69dd5ab8",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair nextSortState to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "state-machines",
+        "conditionals",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.",
+        "Use args [\"asc\"] with expected \"desc\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"===\" in place of \"!==\". Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested.\n\nThe fixture [\"asc\"] must produce \"desc\"; the original returned \"none\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

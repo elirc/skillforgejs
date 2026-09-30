@@ -1,0 +1,111 @@
+{
+  "id": "sf_7e80399cf0f2c826a393750f",
+  "title": "Pagination Label: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_d81fb842290d3519b0adb187"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** A React pagination footer needs a human-readable range. Write a helper that returns \"start-end of total\" for the current page using 1-based page numbers. If total is 0, return \"0-0 of 0\"."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function paginationLabel(page, pageSize, total) {\n    if (total === 0)\n        return \"0-0 of 0\";\n    const start = (page - 1) * pageSize + 1;\n    const end = Math.min(page * pageSize, total);\n    return `${start}-${end} of ${total}`;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"===\"` into `\"!==\"`. With arguments `[1,10,35]`, the correct implementation returns `\"1-10 of 35\"`, while the defect returns `\"0-0 of 0\"`. That difference is evidence that this input distinguishes the behaviors.\n\nEquality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [1,10,35]; expected: \"0-0 of 0\" records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[1,10,35]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied paginationLabel implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_078819015c8f3ca334d2f95d",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [1,10,35]; expected: \\\"0-0 of 0\\\"\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "react",
+        "derived-state",
+        "math",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It tests only the function name",
+          "It records the original defect and disagrees with the documented contract"
+        ],
+        "explanation": "The contract requires \"1-10 of 35\", not \"0-0 of 0\". A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_d2d67c464cd924a5b686b5b6",
+      "type": "MCQ",
+      "prompt": "Your tests for paginationLabel pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "react",
+        "derived-state",
+        "math",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "The chosen cases do not distinguish this defect; add a counterexample",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails"
+        ],
+        "explanation": "Use the behavioral difference for [1,10,35] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_86a2eab1e442b3a1c0bf8e7c",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "javascript",
+      "prompt": "Keep the supplied paginationLabel implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "react",
+        "derived-state",
+        "math",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [1,10,35]; expected: \"1-10 of 35\"."
+      ],
+      "walkthrough": "The args list [1,10,35] with expected \"1-10 of 35\" passes the trusted implementation and fails the original, which returns \"0-0 of 0\". Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "function paginationLabel(page, pageSize, total) {\n    if (total === 0)\n        return \"0-0 of 0\";\n    const start = (page - 1) * pageSize + 1;\n    const end = Math.min(page * pageSize, total);\n    return `${start}-${end} of ${total}`;\n}\n",
+        "mutants": [
+          "function paginationLabel(page, pageSize, total) {\n    if (total !== 0)\n        return \"0-0 of 0\";\n    const start = (page - 1) * pageSize + 1;\n    const end = Math.min(page * pageSize, total);\n    return `${start}-${end} of ${total}`;\n}\n"
+        ]
+      }
+    }
+  ]
+}

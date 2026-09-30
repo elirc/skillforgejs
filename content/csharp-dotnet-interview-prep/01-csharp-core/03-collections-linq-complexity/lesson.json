@@ -30,16 +30,40 @@
         "answer": "Fast key-based lookup",
         "explanation": "A dictionary trades memory and hashing constraints for efficient key lookup."
       },
-      "conceptTags": ["csharp", "collections", "complexity"]
+      "conceptTags": [
+        "csharp",
+        "collections",
+        "complexity"
+      ],
+      "id": "sf_05e8318345948ddd3d6536b1"
     },
     {
       "type": "CLOZE",
       "prompt": "Complete the LINQ sentence.",
       "payload": {
         "text": "Many LINQ queries use ____ execution, meaning work may not happen until the query is enumerated.",
-        "blanks": ["deferred"]
+        "blanks": [
+          "deferred"
+        ]
       },
-      "conceptTags": ["csharp", "linq", "deferred-execution"]
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "deferred-execution"
+      ],
+      "id": "sf_622abb41d184e7359676c0a8"
+    },
+    {
+      "type": "CODE",
+      "prompt": "Implement CountDueByTag to group the due review cards by concept tag.",
+      "exercise": "count-due-by-tag",
+      "conceptTags": [
+        "csharp",
+        "linq",
+        "collections"
+      ],
+      "id": "sf_bb0fd69edb4c3b5908d4429a"
     }
-  ]
+  ],
+  "id": "sf_c8336f90a93d81d9f858cf0a"
 }

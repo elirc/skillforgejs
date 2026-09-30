@@ -1,0 +1,119 @@
+{
+  "id": "sf_11fbefb174f8ac1266bcafd2",
+  "title": "Double Numbers: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace doubleNumbers without running it and distinguish the contract from an implementation.\n\n**The contract.** A score preview wants to show what each value would look like after a bonus multiplier. Write a function that returns a new array where every number from the input is doubled."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function doubleNumbers(numbers) {\n    return numbers.map((number) => number * 2);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3]]` to the function's parameters. The required result is `[2,4,6]`.\n\nExample: doubleNumbers([1,2,3]) produces [2,4,6]. Project each included record into the requested output shape, keeping the required input order.\n\nCompare “handles an empty list”: input [[]] produces []. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Project each included record into the requested output shape, keeping the required input order.\n\nTempting mistake: A projection is different from filtering: returning a boolean from map gives booleans, while returning a value from filter only makes a keep decision.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “handles an empty list”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"*\"` with `\"+\"`. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Double Numbers in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_98f88a48286613006beb1977",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of doubleNumbers([1,2,3]).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[2,4,6]",
+        "choices": [
+          "[4,6]",
+          "[6,4,2]",
+          "[2,4,6]",
+          "[2,4,6,2]"
+        ],
+        "explanation": "The doubles positive numbers case returns [2,4,6]. Follow the implementation with these arguments, preserving types and collection order. Example: doubleNumbers([1,2,3]) produces [2,4,6]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_17b82e275ed4a276d86ae578",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of doubleNumbers([]).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[]",
+          "[2,4,6]"
+        ],
+        "explanation": "The handles an empty list case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: doubleNumbers([1,2,3]) produces [2,4,6]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_6215d3c40b7865483a9bac23",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of doubleNumbers([-2,0,5]).",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[-4,0,10]",
+        "choices": [
+          "[0,10]",
+          "[-4,0,10]",
+          "[10,0,-4]",
+          "[-4,0,10,-4]"
+        ],
+        "explanation": "The doubles negatives and zero case returns [-4,0,10]. Follow the implementation with these arguments, preserving types and collection order. Example: doubleNumbers([1,2,3]) produces [2,4,6]. Project each included record into the requested output shape, keeping the required input order."
+      }
+    },
+    {
+      "id": "sf_68f2c708ebe1653c83716349",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"*\"` to `\"+\"`. For arguments `[[1,2,3]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "map",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[3,4,5]",
+        "choices": [
+          "[3,4,5]",
+          "[2,4,6]",
+          "[4,5]",
+          "[5,4,3]"
+        ],
+        "explanation": "The edited code returns [3,4,5], while the contract requires [2,4,6]. Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1377 @@
+{
+  "slug": "systems-reliability-and-scale",
+  "title": "System Design: Reliability, Scaling, and Failure",
+  "description": "Protect systems under overload, diagnose user-visible failures, and plan recovery and change with explicit budgets and failure domains.",
+  "language": "javascript",
+  "difficulty": "ADVANCED",
+  "topicTags": [
+    "system-design",
+    "reliability",
+    "observability",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Design admission, timeout, retry, and isolation policies that bound overload.",
+    "Connect user-facing objectives to metrics, traces, alerts, and incident decisions.",
+    "Evaluate scaling, failover, recovery, and rollout behavior under concrete failure scenarios."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 110,
+  "modules": [
+    {
+      "id": "sf_6902554e7efc1d2366103591",
+      "title": "Controlling Work Under Stress",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_5d9a1d1f798accd36cb5ff95",
+          "title": "Identify correlated failures before adding replicas",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Redundancy helps only against failures that do not remove every redundant component together. Two application processes on one machine survive some process crashes but share the machine, power, and host-level resource limits. Two regions can still share a deployment bug, a credential, or a control-plane dependency. Start by naming the failures the design intends to tolerate.\n\nAssume a service has six instances split evenly across three zones and needs four instances to serve its modeled peak within the chosen operating limits. Losing one zone leaves four, so the arithmetic capacity condition is satisfied. It says nothing yet about load-balancer convergence, database placement, or whether those four instances can reach a shared dependency. A topology diagram should show both serving paths and hidden common dependencies.\n\nFailure domains apply to data as well as compute. If every replica depends on one storage controller, a controller failure can defeat apparent replication. If backups use the same credentials and deletion permissions as production, an operational mistake may damage both. Separate the scenarios of hardware loss, software defect, accidental deletion, and regional isolation; one redundancy mechanism rarely addresses all four.\n\nEvaluate degraded operation deliberately. Decide which optional features can be dropped to preserve core work and how the remaining capacity receives traffic. Test the transition, not merely the steady state after it. [Google SRE discusses cascading failure mechanisms](https://sre.google/sre-book/addressing-cascading-failures/). Our six-instance calculation is a necessary capacity check under stated assumptions, not a probability of service availability."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Zone A: 2 instances | Zone B: 2 | Zone C: 2\nRequired serving capacity: 4 instances\nLose zone A -> 4 remain\nStill inspect: database quorum, shared credentials, routing convergence, retry surge"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Multiplying component availability percentages assumes a dependency model that may not fit correlated outages. Replica count alone is not an availability calculation."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Draw a dependency shared by all three zones that defeats this plan. Then describe one optional feature to disable when operating with only four instances."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_3e8c3e1b5e7b0f3f33609a81",
+              "type": "MCQ",
+              "prompt": "What does the six-instance example establish after losing one zone?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "failure-domains"
+              ],
+              "payload": {
+                "choices": [
+                  "The service is guaranteed available",
+                  "No data can be lost",
+                  "Four instances remain, meeting the stated arithmetic capacity need",
+                  "Every dependency has independent failure modes"
+                ],
+                "answer": "Four instances remain, meeting the stated arithmetic capacity need",
+                "explanation": "The count covers remaining compute capacity but excludes routing and shared dependencies."
+              }
+            },
+            {
+              "id": "sf_945eb6ff3361f9554e603479",
+              "type": "MCQ",
+              "prompt": "Which pair remains vulnerable to one host failure?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "failure-domains"
+              ],
+              "payload": {
+                "choices": [
+                  "Two processes on the same host",
+                  "Processes on independently powered hosts by definition",
+                  "A backup stored outside the host by definition",
+                  "A client with no host dependency"
+                ],
+                "answer": "Two processes on the same host",
+                "explanation": "The processes share a physical host, so one host failure can remove both purportedly redundant instances."
+              }
+            },
+            {
+              "id": "sf_ce9091f0196ceb90e6713901",
+              "type": "MCQ",
+              "prompt": "Why separate accidental deletion from hardware loss?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "failure-domains"
+              ],
+              "payload": {
+                "choices": [
+                  "Hardware never fails",
+                  "Deletion cannot reach replicas",
+                  "Backups eliminate every outage",
+                  "They require different recovery protections despite both affecting data"
+                ],
+                "answer": "They require different recovery protections despite both affecting data",
+                "explanation": "A mistake can propagate through healthy replicas, while hardware failure may leave other copies intact."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_fd41f6ecc304964b07be22f9",
+          "title": "Scale on the bottleneck and allow for delay",
+          "order": 2,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A load balancer chooses where work goes; an autoscaler changes available resources. Neither guarantees that the work is evenly expensive or that a downstream bottleneck expands with the application tier. A useful design connects routing, measured capacity, and startup delay to the actual workload.\n\nAssume four workers each handle twenty-five representative requests per second at the selected latency target. Traffic jumps from eighty to one hundred sixty requests per second, while new workers need two minutes to start and warm their caches. Scaling to eight workers eventually restores nominal capacity, but the transition can accumulate thousands of requests if everything is queued. Admission and degraded behavior must cover the gap.\n\nCPU is helpful for a CPU-bound service, but may miss a connection-limited or I/O-blocked workload. Queue age, outstanding work, or dependency saturation may better explain the need for capacity. Conversely, scaling application replicas during database overload can increase connections and amplify the bottleneck. Establish the limiting resource before changing replica count.\n\nRouting policy matters for long-lived connections and uneven request cost. Round-robin connection distribution does not imply equal request load when one connection carries many requests. Health checks should distinguish a process that is alive from an instance ready to serve. Scale down cautiously enough to drain work and avoid repeated oscillation. [Google SRE describes datacenter load-balancing choices](https://sre.google/sre-book/load-balancing-datacenter/); measure the policy against your traffic rather than assuming a name guarantees balance."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Before burst: 4 * 25 = 100 usable RPS; arrivals 80\nBurst: arrivals 160, capacity 100, shortfall 60 RPS\nTwo-minute startup: up to 60 * 120 = 7,200 extra queued requests in a simple fluid model\nAfter warmup: 8 * 25 = 200 nominal RPS"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Autoscaling is delayed feedback. It cannot erase work that arrived while instances were starting, and it cannot automatically scale every dependency."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Explain why low CPU and rising queue age might occur together. Design a ready-to-serve check for a worker that must load a large model before accepting work."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_18251e6a4a4c7e9693d7671f",
+              "type": "MCQ",
+              "prompt": "What is the modeled capacity shortfall during the burst before new workers arrive?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "load-balancing-autoscaling"
+              ],
+              "payload": {
+                "choices": [
+                  "60 requests per second",
+                  "20 requests per second",
+                  "160 requests per second",
+                  "Zero requests per second"
+                ],
+                "answer": "60 requests per second",
+                "explanation": "Demand is 160 RPS while the original four workers supply 100 RPS."
+              }
+            },
+            {
+              "id": "sf_413348a62e6ddc734478aef5",
+              "type": "MCQ",
+              "prompt": "When could adding application replicas worsen the incident?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "load-balancing-autoscaling"
+              ],
+              "payload": {
+                "choices": [
+                  "When every dependency has unlimited capacity",
+                  "When the database is already saturated and each replica opens more connections",
+                  "When there are no requests",
+                  "When replicas never contact shared resources"
+                ],
+                "answer": "When the database is already saturated and each replica opens more connections",
+                "explanation": "Extra callers can increase pressure on the true bottleneck instead of relieving it."
+              }
+            },
+            {
+              "id": "sf_5b68553b68a100aba34d74ef",
+              "type": "MCQ",
+              "prompt": "Why distinguish readiness from process liveness?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "load-balancing-autoscaling"
+              ],
+              "payload": {
+                "choices": [
+                  "A running process may still be warming required state before it can serve",
+                  "A live process must always be fast",
+                  "Readiness guarantees global correctness",
+                  "Liveness checks create database replicas"
+                ],
+                "answer": "A running process may still be warming required state before it can serve",
+                "explanation": "Routing to an unready instance can fail work even though its process exists."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_df945210538a1d29261a0a24",
+          "title": "Use admission control to bound demand",
+          "order": 3,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Admission control decides which work enters a constrained system. It protects useful throughput by refusing or deferring work before queues and resource pools become unsafe. Rate limits and concurrency limits address different shapes: a rate limit bounds arrivals over time, while a concurrency limit bounds outstanding work. A slow dependency can require both.\n\nAssume an account receives a token bucket with capacity two and refill rate one token per second. The bucket begins full. Three simultaneous requests admit the first two and reject the third. One second later, one token has returned. The bucket permits a small burst while enforcing a long-run refill budget in this simplified sequential model. A fixed-window counter would have different boundary behavior.\n\nChoose the identity and scope carefully. Per-account limits support fairness, while a global limit protects shared capacity. A user opening more connections should not trivially receive more account quota. Expensive report requests may need weighted admission rather than the same token cost as a tiny lookup. Document whether rejection is retryable and provide a useful delay hint when it is safe to do so.\n\nDistributed enforcement adds coordination choices. Local buckets are fast but may multiply a nominal limit across instances. A centralized counter offers a different scope with its own latency and failure dependency. Define what happens when the limiter is unavailable and which operations must fail closed. [Google SRE discusses handling overload](https://sre.google/sre-book/handling-overload/). The lab models one ordered bucket, not a distributed quota guarantee."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Capacity=2, refill=1 token/second\nt=0 requests: accept, accept, reject; tokens=0\nt=1 request: refill to 1, accept; tokens=0\nIdle to t=100: bucket caps at 2, never at 99"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A per-process limit is not automatically a global limit. With independent full buckets, adding processes can increase the aggregate allowance."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Choose rate and concurrency limits for expensive exports. Explain which resource each protects and how retrying a rejected request immediately could defeat the intended recovery."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {capacity, refillPerSecond, requests}. capacity is a nonnegative integer, refillPerSecond a nonnegative integer, and requests an array of nonnegative integer timestamps in nondecreasing order. Start at time zero with a full bucket. Before each request add elapsed time * refillPerSecond, capped at capacity. Admit if at least one token remains and consume one; otherwise reject. Return {accepted, tokens}, with one boolean per request and the final token count after the last request. Rejected requests do not consume tokens."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_dddc53e8b9fa7f5fcac53b52",
+              "type": "MCQ",
+              "prompt": "How many requests are admitted at time zero in the worked burst?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "rate-limits-and-admission"
+              ],
+              "payload": {
+                "choices": [
+                  "Three",
+                  "One",
+                  "Zero",
+                  "Two"
+                ],
+                "answer": "Two",
+                "explanation": "The bucket starts with two tokens and simultaneous requests receive no intervening refill."
+              }
+            },
+            {
+              "id": "sf_157b49c5db743a1ae9e49071",
+              "type": "MCQ",
+              "prompt": "What does capping stored tokens accomplish?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "rate-limits-and-admission"
+              ],
+              "payload": {
+                "choices": [
+                  "It guarantees requests never fail",
+                  "It synchronizes every region automatically",
+                  "It bounds the burst credit accumulated during idle time",
+                  "It makes request execution instantaneous"
+                ],
+                "answer": "It bounds the burst credit accumulated during idle time",
+                "explanation": "Without a cap, long idle periods could accumulate arbitrarily large immediate bursts."
+              }
+            },
+            {
+              "id": "sf_0babb3b5b0d7902eb9d751d3",
+              "type": "MCQ",
+              "prompt": "Why pair rate limits with concurrency limits for slow work?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "rate-limits-and-admission"
+              ],
+              "payload": {
+                "choices": [
+                  "Both controls always measure the same quantity",
+                  "A permitted arrival rate can still create too much outstanding work when duration rises",
+                  "Concurrency limits increase arrival rate automatically",
+                  "Slow work consumes no resources"
+                ],
+                "answer": "A permitted arrival rate can still create too much outstanding work when duration rises",
+                "explanation": "Outstanding resource use depends on duration as well as the number of arriving requests."
+              }
+            },
+            {
+              "id": "sf_d89d980a67fe3d8bda0382ff",
+              "type": "CODE",
+              "prompt": "Input is {capacity, refillPerSecond, requests}. capacity is a nonnegative integer, refillPerSecond a nonnegative integer, and requests an array of nonnegative integer timestamps in nondecreasing order. Start at time zero with a full bucket. Before each request add elapsed time * refillPerSecond, capped at capacity. Admit if at least one token remains and consume one; otherwise reject. Return {accepted, tokens}, with one boolean per request and the final token count after the last request. Rejected requests do not consume tokens.",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "rate-limits-and-admission"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i){ let tokens=i.capacity,last=0; const accepted=[]; for(const time of i.requests){ tokens=Math.min(i.capacity,tokens+(time-last)*i.refillPerSecond); last=time; const ok=tokens>=1; accepted.push(ok); if(ok) tokens--; } return {accepted,tokens}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "no requests",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "refillPerSecond": 1,
+                        "requests": []
+                      }
+                    ],
+                    "expected": {
+                      "accepted": [],
+                      "tokens": 2
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "zero capacity",
+                    "args": [
+                      {
+                        "capacity": 0,
+                        "refillPerSecond": 1,
+                        "requests": [
+                          0,
+                          10
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "accepted": [
+                        false,
+                        false
+                      ],
+                      "tokens": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "same-time burst",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "refillPerSecond": 1,
+                        "requests": [
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "accepted": [
+                        true,
+                        true,
+                        false
+                      ],
+                      "tokens": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "refill boundary",
+                    "args": [
+                      {
+                        "capacity": 1,
+                        "refillPerSecond": 1,
+                        "requests": [
+                          0,
+                          0,
+                          1
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "accepted": [
+                        true,
+                        false,
+                        true
+                      ],
+                      "tokens": 0
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "capacity caps idle credit",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "refillPerSecond": 5,
+                        "requests": [
+                          10,
+                          10,
+                          10
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "accepted": [
+                        true,
+                        true,
+                        false
+                      ],
+                      "tokens": 0
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "no refill",
+                    "args": [
+                      {
+                        "capacity": 1,
+                        "refillPerSecond": 0,
+                        "requests": [
+                          0,
+                          100
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "accepted": [
+                        true,
+                        false
+                      ],
+                      "tokens": 0
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Refill before evaluating each request.",
+                  "Update time even when rejecting."
+                ],
+                "walkthrough": "Track the last observed timestamp and current tokens. Idle time earns tokens only up to capacity, so long idle periods cannot create unlimited bursts. Equal timestamps earn no new tokens. This sequential model excludes distributed counter races and clock disagreement.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_226792721c21aaebadcc667d",
+          "title": "Budget retries within the caller deadline",
+          "order": 4,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A timeout bounds how long a caller waits, but the remote work may continue after that caller gives up. Retrying can overlap with the original attempt and increase demand during a slowdown. Define an overall deadline, a maximum attempt count, a retryable-error policy, and operation identity before selecting a backoff formula.\n\nAssume each failed attempt consumes ten milliseconds, with delays of five, ten, then a capped twenty milliseconds. Attempts start at zero, fifteen, thirty-five, and sixty-five milliseconds if the overall deadline permits their completion. A forty-four-millisecond deadline allows only the starts at zero and fifteen, because the attempt starting at thirty-five would finish at forty-five. Starting work just before the deadline is not useful when its required duration cannot fit.\n\nRetries at multiple layers can multiply calls. If three layers each allow three attempts, a single top-level request may induce many more backend attempts than intended. Put retry ownership at a deliberate layer and use a shared deadline or budget where possible. Retry only when the failure and operation semantics make another attempt appropriate; a validation error is not normally cured by waiting.\n\nBackoff spreads attempts in time, and jitter helps prevent many clients from retrying on the same schedule. [AWS explains timeout, retry, and jitter considerations](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). Our lab omits randomness to make fixtures exact; that omission is a teaching choice, not production guidance. Cancellation should propagate where supported, while acknowledging that cancellation itself may race with successful completion."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Attempt duration 10 ms; base delay 5 ms; cap 20 ms\nStart 0 -> finish 10 -> wait 5\nStart 15 -> finish 25 -> wait 10\nStart 35 -> finish 45 -> wait 20\nDeadline 44 ms: only starts [0,15] fit fully"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A timeout is not proof of rollback. A retry of a side-effecting request still needs an identity and duplicate-effect policy."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Draw a retry tree with two attempts at each of three layers. Then identify one layer that could own retries and one error that should stop attempts immediately."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {maxAttempts, attemptMs, baseDelayMs, maxDelayMs, deadlineMs}. maxAttempts is a nonnegative integer; all durations are nonnegative integers with attemptMs > 0. Every attempt fails and takes attemptMs. First attempt starts at zero if it can finish by deadlineMs. After failed attempt k (one-based), wait min(maxDelayMs, baseDelayMs * 2^(k-1)); schedule the next only if it can finish by the deadline. Return an array of attempt start times. Inputs are small enough for exact Number arithmetic. This deterministic schedule omits jitter deliberately."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_2abf8eed91e5682658bbe370",
+              "type": "MCQ",
+              "prompt": "Why is the start at thirty-five omitted with deadline forty-four?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "timeouts-retry-budgets"
+              ],
+              "payload": {
+                "choices": [
+                  "Backoff must always be zero",
+                  "The first attempt cannot fail",
+                  "Its modeled completion at forty-five exceeds the deadline",
+                  "All third attempts are forbidden universally"
+                ],
+                "answer": "Its modeled completion at forty-five exceeds the deadline",
+                "explanation": "The lab requires the complete modeled attempt duration to fit the remaining budget."
+              }
+            },
+            {
+              "id": "sf_e7c0efbe464b1a01039c3313",
+              "type": "MCQ",
+              "prompt": "What risk arises when every layer retries independently?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "timeouts-retry-budgets"
+              ],
+              "payload": {
+                "choices": [
+                  "All deadlines automatically become identical",
+                  "Duplicate effects become impossible",
+                  "Attempt counts can multiply and overload the deepest dependency",
+                  "Network latency is eliminated"
+                ],
+                "answer": "Attempt counts can multiply and overload the deepest dependency",
+                "explanation": "Nested retry loops can expand one user request into many downstream attempts."
+              }
+            },
+            {
+              "id": "sf_8c91a2ab21060000cca1c23a",
+              "type": "MCQ",
+              "prompt": "Why is deterministic backoff incomplete production advice?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "timeouts-retry-budgets"
+              ],
+              "payload": {
+                "choices": [
+                  "Deterministic arithmetic cannot be tested",
+                  "Many clients on the same schedule can synchronize retries without jitter",
+                  "Backoff removes the need for idempotency",
+                  "Deadlines never matter in production"
+                ],
+                "answer": "Many clients on the same schedule can synchronize retries without jitter",
+                "explanation": "Randomized timing can reduce synchronized retry waves across a large client population."
+              }
+            },
+            {
+              "id": "sf_a681996f981367e7b78535be",
+              "type": "CODE",
+              "prompt": "Input is {maxAttempts, attemptMs, baseDelayMs, maxDelayMs, deadlineMs}. maxAttempts is a nonnegative integer; all durations are nonnegative integers with attemptMs > 0. Every attempt fails and takes attemptMs. First attempt starts at zero if it can finish by deadlineMs. After failed attempt k (one-based), wait min(maxDelayMs, baseDelayMs * 2^(k-1)); schedule the next only if it can finish by the deadline. Return an array of attempt start times. Inputs are small enough for exact Number arithmetic. This deterministic schedule omits jitter deliberately.",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "timeouts-retry-budgets"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i){ const starts=[]; let start=0; for(let k=0;k<i.maxAttempts;k++){ if(start+i.attemptMs>i.deadlineMs) break; starts.push(start); start+=i.attemptMs+Math.min(i.maxDelayMs,i.baseDelayMs*2**k); } return starts; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "no attempts",
+                    "args": [
+                      {
+                        "maxAttempts": 0,
+                        "attemptMs": 10,
+                        "baseDelayMs": 5,
+                        "maxDelayMs": 20,
+                        "deadlineMs": 100
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "cannot finish first",
+                    "args": [
+                      {
+                        "maxAttempts": 3,
+                        "attemptMs": 10,
+                        "baseDelayMs": 5,
+                        "maxDelayMs": 20,
+                        "deadlineMs": 9
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "exact first deadline",
+                    "args": [
+                      {
+                        "maxAttempts": 3,
+                        "attemptMs": 10,
+                        "baseDelayMs": 5,
+                        "maxDelayMs": 20,
+                        "deadlineMs": 10
+                      }
+                    ],
+                    "expected": [
+                      0
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "capped delays",
+                    "args": [
+                      {
+                        "maxAttempts": 5,
+                        "attemptMs": 10,
+                        "baseDelayMs": 5,
+                        "maxDelayMs": 10,
+                        "deadlineMs": 100
+                      }
+                    ],
+                    "expected": [
+                      0,
+                      15,
+                      35,
+                      55,
+                      75
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "budget stops retry",
+                    "args": [
+                      {
+                        "maxAttempts": 5,
+                        "attemptMs": 10,
+                        "baseDelayMs": 5,
+                        "maxDelayMs": 20,
+                        "deadlineMs": 44
+                      }
+                    ],
+                    "expected": [
+                      0,
+                      15
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "zero backoff",
+                    "args": [
+                      {
+                        "maxAttempts": 3,
+                        "attemptMs": 2,
+                        "baseDelayMs": 0,
+                        "maxDelayMs": 0,
+                        "deadlineMs": 6
+                      }
+                    ],
+                    "expected": [
+                      0,
+                      2,
+                      4
+                    ],
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "The deadline includes execution time, not only the start time.",
+                  "Backoff after the first failure uses exponent zero."
+                ],
+                "walkthrough": "Schedule an attempt only if its full modeled duration fits. Then advance past the execution and capped exponential delay. A bounded schedule can still be unsafe for a non-idempotent operation; production retry policy also needs retryability classification, jitter, and an overall retry budget.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_a6f1f2a6189bc295f07449be",
+          "title": "Contain a failing dependency",
+          "order": 5,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Failure containment limits how much damage one unhealthy component can cause elsewhere. A bulkhead gives workloads separate resource pools so expensive or blocked work cannot consume every thread, connection, or queue slot. A circuit breaker can stop repeated calls to a dependency judged unhealthy and later allow limited probes. These are policies with tradeoffs, not substitutes for correct timeouts and capacity.\n\nAssume a storefront depends on inventory for purchasing and recommendations for optional suggestions. If both share one outbound pool, slow recommendation calls can occupy every slot and prevent inventory checks. Separate pools preserve a path for checkout. A breaker around recommendations can return a defined empty or cached result while probes test recovery. The product must accept that degraded result; silently skipping inventory validation would be a different correctness decision.\n\nBreaker state needs clear rules: what counts as failure, over which sample window, how long calls are blocked, and how many probes may run. A tiny sample can overreact to one failure; excessive probing can recreate the overload. Multiple instances may make different observations, so breaker state is often local rather than a single universal truth.\n\nRecovery can fail if all blocked callers resume at once. Gradually restore traffic and watch the dependency’s useful throughput, not only connection success. A resource pool should have bounded waiting and cancellation behavior so blocked calls eventually release capacity. Trace degraded responses separately from normal success; otherwise a dashboard can show healthy status codes while an important user feature remains absent."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Shared pool: 100 slow recommendation calls -> 0 slots for inventory\nSeparated: inventory pool 30 slots; recommendation pool 70 slots\nRecommendation breaker open -> defined fallback\nHalf-open probes -> limited traffic -> restore only after recovery evidence"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A circuit breaker does not prove a dependency is down, and a fallback is not correct merely because it returns a successful HTTP status."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design a fallback for product recommendations and explain why the same fallback logic cannot authorize a purchase without inventory validation. Name a metric for degraded responses."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_7db6eec38b3eab03e13785ee",
+              "type": "MCQ",
+              "prompt": "What problem does the separate inventory pool address?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "isolation-and-circuit-breakers"
+              ],
+              "payload": {
+                "choices": [
+                  "Every possible inventory data conflict",
+                  "All regional outages",
+                  "Recommendation calls exhausting resources needed for checkout",
+                  "The need to validate authorization"
+                ],
+                "answer": "Recommendation calls exhausting resources needed for checkout",
+                "explanation": "Resource isolation prevents one optional workload from occupying the complete shared pool."
+              }
+            },
+            {
+              "id": "sf_b1d2f3b6fb9e5a7552809ec1",
+              "type": "MCQ",
+              "prompt": "Which fallback matches the stated product contract?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "isolation-and-circuit-breakers"
+              ],
+              "payload": {
+                "choices": [
+                  "Automatically approve inventory without checking",
+                  "An empty recommendations section while purchase validation remains required",
+                  "Confirm every purchase when inventory is unreachable",
+                  "Invent a successful reservation identifier"
+                ],
+                "answer": "An empty recommendations section while purchase validation remains required",
+                "explanation": "The product permits missing recommendations, while purchase acceptance still requires authoritative inventory validation to preserve correctness."
+              }
+            },
+            {
+              "id": "sf_8758fff21433d73c7ec642b7",
+              "type": "MCQ",
+              "prompt": "Why limit recovery probes?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "isolation-and-circuit-breakers"
+              ],
+              "payload": {
+                "choices": [
+                  "Probes must never contact the dependency",
+                  "A single success proves permanent health",
+                  "A sudden full traffic return can overwhelm a recovering dependency",
+                  "More probes always reduce load"
+                ],
+                "answer": "A sudden full traffic return can overwhelm a recovering dependency",
+                "explanation": "Limited probing tests recovery while reducing the risk of immediately restoring the overload that caused failure."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_f498796e6adf97eeca90c48d",
+      "title": "Observe, Recover, and Change Safely",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_5924d21f540dd1b88929d15f",
+          "title": "Connect metrics, logs, and traces to hypotheses",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Observability is the ability to investigate system behavior from evidence, not a count of dashboards. Metrics summarize populations over time, logs record selected events, and traces connect work across a request path. Use them together to answer a concrete question, such as why checkout latency rose while application CPU remained low.\n\nAssume a dashboard shows stable arrival rate, higher p95 duration, and a rising database connection wait. Traces reveal that affected requests spend most of their time waiting for a connection rather than executing queries. Logs show a recently enabled report endpoint holding connections much longer. This chain supports a resource-contention hypothesis more directly than immediately adding application replicas.\n\nChoose labels carefully. Endpoint template, region, and outcome are bounded dimensions useful for aggregation. A unique request identifier as a metric label can create enormous cardinality; keep such identifiers in logs or traces designed for that use. Sampling also affects evidence. A trace sample may miss rare failures unless the sampling strategy deliberately retains useful slow or error cases.\n\nMeasure what users experience and what resources constrain it. Latency, traffic, errors, and saturation provide complementary clues; a low error count with rising latency can signal an incident before explicit failures dominate. [Google SRE describes monitoring signals and alerting philosophy](https://sre.google/sre-book/monitoring-distributed-systems/). In our example, the report endpoint is a hypothesis supported by correlated evidence, and a controlled mitigation or experiment should test it rather than treating correlation as proof."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Symptom: checkout p95 rises, request rate unchanged\nMetric: database pool wait grows\nTrace: 800 ms pool wait + 20 ms query\nLog: report feature enabled before onset\nTest: limit report concurrency and observe checkout recovery"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A dashboard correlation is a lead, not proof of causation. A trace showing where time went narrows the question but still needs interpretation."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: List evidence that would disprove the report-contention hypothesis. Choose one low-cardinality metric dimension and one identifier that belongs in a trace instead."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_64424201a12224aa2406dd98",
+              "type": "MCQ",
+              "prompt": "Which evidence most directly distinguishes connection waiting from slow SQL execution?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "observability-evidence"
+              ],
+              "payload": {
+                "choices": [
+                  "The number of source-code comments",
+                  "A trace splitting pool wait and query execution duration",
+                  "A single daily CPU average",
+                  "The product’s total registered users"
+                ],
+                "answer": "A trace splitting pool wait and query execution duration",
+                "explanation": "Separate timing spans reveal where the affected request actually spent its time."
+              }
+            },
+            {
+              "id": "sf_0c50203a29afda4a3be732d3",
+              "type": "MCQ",
+              "prompt": "Why avoid unique request IDs as ordinary metric labels?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "observability-evidence"
+              ],
+              "payload": {
+                "choices": [
+                  "Request IDs are never useful anywhere",
+                  "Metrics cannot contain numbers",
+                  "They create a potentially unbounded number of time series",
+                  "All logs must be deleted first"
+                ],
+                "answer": "They create a potentially unbounded number of time series",
+                "explanation": "Unique request labels create many distinct time series, making metric storage and aggregation disproportionately expensive."
+              }
+            },
+            {
+              "id": "sf_74bf6b1482fa935c13c574bf",
+              "type": "MCQ",
+              "prompt": "What is the next useful step after the correlated report evidence?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "observability-evidence"
+              ],
+              "payload": {
+                "choices": [
+                  "Test the hypothesis with a controlled limit or other safe experiment",
+                  "Declare causation permanently proven",
+                  "Add arbitrary replicas without inspecting the database",
+                  "Remove all tracing"
+                ],
+                "answer": "Test the hypothesis with a controlled limit or other safe experiment",
+                "explanation": "A controlled intervention tests whether reducing the suspected workload improves service instead of relying only on correlation."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_1d55e270e7b68aacf946fd15",
+          "title": "Turn reliability targets into operating decisions",
+          "order": 2,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An error budget expresses how much bad experience is compatible with a chosen service-level objective over a defined window. For an event-based target of ninety-nine percent and one thousand eligible events, the arithmetic allowance is ten bad events. Eight bad events leave two; twenty bad events exceed the allowance by ten. The calculation is meaningful only if eligibility and goodness are stable definitions.\n\nBurn rate compares observed bad-event fraction with the allowed bad-event fraction. A rate of two means the observed fraction is twice the target allowance for the measured population. A short window can detect rapid degradation, while a longer window helps avoid reacting to a tiny transient. Low traffic needs special care because one failure can dominate a small denominator.\n\nAssume an export API uses a thirty-day objective but operators examine shorter windows for urgent incidents. A fast burn can justify immediate mitigation even when much of the monthly allowance remains. A slow burn may warrant investigation without paging someone at night. Alert thresholds should connect to the time available for action and the cost of missed or noisy alerts.\n\n[Google SRE develops multiwindow burn-rate alerting](https://sre.google/workbook/alerting-on-slos/). The lab deliberately computes one fixed-window ratio and uses null when no allowance exists; it does not implement a complete alert. Decide in advance how budget status influences rollouts, reliability work, and exceptions. A budget is a shared decision tool, not permission to ignore a severe incident until a counter reaches zero."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Eligible=1,000; target=9,900 basis points = 99%\nAllowed bad=1,000*(10,000-9,900)/10,000=10\nObserved bad=20 -> remaining=-10; burn=20/10=2\nA zero allowance uses the lab sentinel null, not Infinity."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A short-window burn rate does not directly state how much of an entire month’s budget has been consumed; the population and time window matter."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Compare one failure among ten requests with one hundred failures among ten thousand. Explain why identical fractions may justify different alert handling at low traffic."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {eligible, bad, targetBps}. eligible and bad are nonnegative integers with bad <= eligible; targetBps is an integer from 0 through 10000. Return {allowedBad, remaining, burnRate}. allowedBad = eligible * (10000-targetBps) / 10000, remaining = allowedBad-bad, and burnRate = bad/allowedBad. When allowedBad is zero return null for burnRate, even if bad is zero. Do not round fractional allowances or clamp a negative remainder. This uses one fixed event window."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_db69460ed89f76943837b004",
+              "type": "MCQ",
+              "prompt": "What is the remaining allowance after twenty bad events in the example?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "error-budgets-and-burn"
+              ],
+              "payload": {
+                "choices": [
+                  "Negative ten",
+                  "Positive ten",
+                  "Zero by mandatory clamping",
+                  "Twenty"
+                ],
+                "answer": "Negative ten",
+                "explanation": "The model preserves the overrun: ten allowed minus twenty observed equals negative ten."
+              }
+            },
+            {
+              "id": "sf_00e62021cf8c85e65b9f0732",
+              "type": "MCQ",
+              "prompt": "What does burn rate two mean in the lab?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "error-budgets-and-burn"
+              ],
+              "payload": {
+                "choices": [
+                  "Exactly two servers are down",
+                  "The monthly budget always expires in two minutes",
+                  "Observed bad events are twice the allowance for that same event window",
+                  "There are exactly two failed requests"
+                ],
+                "answer": "Observed bad events are twice the allowance for that same event window",
+                "explanation": "The ratio compares bad events with the target-derived allowance over one population."
+              }
+            },
+            {
+              "id": "sf_54883c9db3588d4e75ed5a03",
+              "type": "MCQ",
+              "prompt": "Why use multiple windows in an operational alert design?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "error-budgets-and-burn"
+              ],
+              "payload": {
+                "choices": [
+                  "To make every request successful",
+                  "To balance fast detection with resistance to short noisy transients",
+                  "To remove the need to define eligibility",
+                  "To hide low traffic"
+                ],
+                "answer": "To balance fast detection with resistance to short noisy transients",
+                "explanation": "Different windows expose different persistence and urgency characteristics of the observed failures."
+              }
+            },
+            {
+              "id": "sf_1b2b198872dee8414b5e7f79",
+              "type": "CODE",
+              "prompt": "Input is {eligible, bad, targetBps}. eligible and bad are nonnegative integers with bad <= eligible; targetBps is an integer from 0 through 10000. Return {allowedBad, remaining, burnRate}. allowedBad = eligible * (10000-targetBps) / 10000, remaining = allowedBad-bad, and burnRate = bad/allowedBad. When allowedBad is zero return null for burnRate, even if bad is zero. Do not round fractional allowances or clamp a negative remainder. This uses one fixed event window.",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "error-budgets-and-burn"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i){ const allowedBad=i.eligible*(10000-i.targetBps)/10000; return {allowedBad,remaining:allowedBad-i.bad,burnRate:allowedBad===0?null:i.bad/allowedBad}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "no events",
+                    "args": [
+                      {
+                        "eligible": 0,
+                        "bad": 0,
+                        "targetBps": 9900
+                      }
+                    ],
+                    "expected": {
+                      "allowedBad": 0,
+                      "remaining": 0,
+                      "burnRate": null
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "budget unused",
+                    "args": [
+                      {
+                        "eligible": 1000,
+                        "bad": 0,
+                        "targetBps": 9900
+                      }
+                    ],
+                    "expected": {
+                      "allowedBad": 10,
+                      "remaining": 10,
+                      "burnRate": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "at budget",
+                    "args": [
+                      {
+                        "eligible": 1000,
+                        "bad": 10,
+                        "targetBps": 9900
+                      }
+                    ],
+                    "expected": {
+                      "allowedBad": 10,
+                      "remaining": 0,
+                      "burnRate": 1
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "double budget",
+                    "args": [
+                      {
+                        "eligible": 1000,
+                        "bad": 20,
+                        "targetBps": 9900
+                      }
+                    ],
+                    "expected": {
+                      "allowedBad": 10,
+                      "remaining": -10,
+                      "burnRate": 2
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "perfect target",
+                    "args": [
+                      {
+                        "eligible": 100,
+                        "bad": 1,
+                        "targetBps": 10000
+                      }
+                    ],
+                    "expected": {
+                      "allowedBad": 0,
+                      "remaining": -1,
+                      "burnRate": null
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "fractional allowance",
+                    "args": [
+                      {
+                        "eligible": 50,
+                        "bad": 1,
+                        "targetBps": 9900
+                      }
+                    ],
+                    "expected": {
+                      "allowedBad": 0.5,
+                      "remaining": -0.5,
+                      "burnRate": 2
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Basis points express a target out of ten thousand.",
+                  "Zero allowance requires the specified null sentinel."
+                ],
+                "walkthrough": "Translate the target into an allowed bad-event fraction and apply it to the eligible count. The ratio compares observed bad events with the window allowance. This is a window-level arithmetic model; operational multiwindow alerts require time-series aggregation and minimum-volume policies.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_c3061e5510f64d3e8a924b89",
+          "title": "Test restoration, not just backup creation",
+          "order": 3,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Recovery planning distinguishes how much recent data may be lost from how long service may remain unavailable. Recovery point objective concerns the acceptable data-loss window, while recovery time objective concerns the time to restore usable service. A successful backup job is evidence of a copy being created, not evidence that recovery meets either objective.\n\nAssume a reporting service takes a snapshot every six hours and preserves transaction logs between snapshots. Recovering to a recent point may require restoring the snapshot, replaying logs, checking integrity, and reconnecting applications. If logs are missing or unusable, the achievable recovery point may fall back to the snapshot. Measure the full restoration path, including obtaining credentials and rebuilding dependencies.\n\nPlan for more than disk failure. Accidental deletion may be discovered hours later, requiring a point before the mistake. A schema migration can make old application code incompatible with restored data. A compromised administrative credential may threaten both production and backups if access is shared. Retention and access boundaries should match these scenarios.\n\nRun a restoration drill into an isolated environment and verify meaningful business queries. Count recovered records, reconcile sampled relationships, and ensure applications can operate. Record actual elapsed time and bottlenecks; downloading bytes may be fast while index rebuilds dominate. Recovery procedures should identify decision authority, cutover criteria, and how to prevent writes to the wrong environment. The plan is complete when people can execute it with tested artifacts, not when a document merely says that backups exist."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Failure -> select safe recovery point -> restore snapshot\n-> replay available logs -> validate business invariants\n-> rebuild required indexes -> reconnect clients -> monitor\nRPO: acceptable data-loss window; RTO: acceptable restoration duration"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Replication of current state does not necessarily provide a historical recovery point after a bad write or deletion propagates."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Create a recovery drill for a deletion discovered four hours later. Identify which backup, log, credential, and application-version evidence you would need before cutover."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_394c1d9774f9c0098d01d3d4",
+              "type": "MCQ",
+              "prompt": "Which measure concerns acceptable recent data loss?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "recovery-objectives"
+              ],
+              "payload": {
+                "choices": [
+                  "Recovery time objective",
+                  "Average request rate",
+                  "Recovery point objective",
+                  "Cache hit ratio"
+                ],
+                "answer": "Recovery point objective",
+                "explanation": "The recovery point describes how far back the restored data may need to go."
+              }
+            },
+            {
+              "id": "sf_599084287a933688a114f2de",
+              "type": "MCQ",
+              "prompt": "Why is a successful snapshot job insufficient evidence of recoverability?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "recovery-objectives"
+              ],
+              "payload": {
+                "choices": [
+                  "Restore, replay, validation, and application compatibility may still fail",
+                  "Snapshots never contain data",
+                  "Recovery requires no credentials",
+                  "Every snapshot guarantees zero downtime"
+                ],
+                "answer": "Restore, replay, validation, and application compatibility may still fail",
+                "explanation": "Recovery is an end-to-end procedure with more dependencies than creating the backup artifact."
+              }
+            },
+            {
+              "id": "sf_d39ff11cb79687f6e210f3be",
+              "type": "MCQ",
+              "prompt": "What should a restoration drill verify beyond files existing?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "recovery-objectives"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the color of the dashboard",
+                  "Business queries and invariants on the restored service",
+                  "Only the current production CPU graph",
+                  "Only the backup filename length"
+                ],
+                "answer": "Business queries and invariants on the restored service",
+                "explanation": "Usable recovery requires coherent data and applications that can work with it."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_4e8d1650837fa7f6aab9f3c6",
+          "title": "Deploy with evidence and compatibility windows",
+          "order": 4,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A rollout changes a running system while old and new versions may coexist. Safe deployment therefore includes behavioral comparison, traffic control, and data compatibility. A rollback button is useful only when the previous version can still understand the state created by the new one.\n\nAssume a profile service renames a stored field. Removing the old field and deploying every reader simultaneously creates a fragile coordination point. An expand-and-contract sequence first adds the new representation, then deploys compatible readers and writers, backfills existing records, verifies coverage, and finally removes the old representation after the compatibility window. Each stage needs a clear rule for which value is authoritative during transition.\n\nA canary sends a limited portion of representative traffic to a new version and compares relevant outcomes with a control. Compare error rate, latency, and business behavior, not just process survival. A canary with only tiny internal accounts may miss a defect affecting large customers. Low request volume can also make an apparently clean canary statistically weak.\n\n[Google SRE discusses canary releases](https://sre.google/workbook/canarying-releases/). In this example, a canary failure should stop expansion and trigger a known mitigation. Feature flags can separate deployment from exposure, but flags accumulate complexity and need removal plans. Data migrations may require roll-forward repair rather than simple binary rollback. Record which changes are reversible, which need compensating work, and which metrics establish that the rollout is safe to continue."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "1. Add new field without removing old\n2. Deploy compatibility reads/writes\n3. Backfill and verify coverage\n4. Shift authority and observe\n5. Remove old representation after all dependents migrate\nCanary each behavior change against a representative control."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Rolling back application code does not automatically undo a destructive data migration. Compatibility must be designed before deployment."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design a canary cohort for a feature used mainly by large tenants. Explain how you would detect incorrect output even if every request still returns status 200."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d7fcfd64e9d604c8cb5c3c0d",
+              "type": "MCQ",
+              "prompt": "Why keep both representations during the migration window?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "safe-rollouts"
+              ],
+              "payload": {
+                "choices": [
+                  "Old and new application versions may coexist and need compatible data",
+                  "Duplicating data always improves correctness without rules",
+                  "The old field can never be removed",
+                  "Backfills require every request to stop forever"
+                ],
+                "answer": "Old and new application versions may coexist and need compatible data",
+                "explanation": "Compatible representations let old and new versions coexist while backfill and behavior are verified before final removal."
+              }
+            },
+            {
+              "id": "sf_d534e983821ff603065c8ab7",
+              "type": "MCQ",
+              "prompt": "What makes the tiny-account canary weak for this scenario?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "safe-rollouts"
+              ],
+              "payload": {
+                "choices": [
+                  "It may not exercise the workload where the defect occurs",
+                  "Small accounts cannot send requests",
+                  "Canaries must always include every user",
+                  "A control group prevents all failures"
+                ],
+                "answer": "It may not exercise the workload where the defect occurs",
+                "explanation": "A defect triggered by large accounts can remain invisible when the canary exercises only small, unrepresentative workloads."
+              }
+            },
+            {
+              "id": "sf_847235bd81b0a490d289c8d7",
+              "type": "MCQ",
+              "prompt": "What must be checked before relying on code rollback?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "safe-rollouts"
+              ],
+              "payload": {
+                "choices": [
+                  "Only whether the old binary file exists",
+                  "Only whether CPU usage is low",
+                  "Whether feature flags have short names",
+                  "Whether the old code can still read and write the changed data"
+                ],
+                "answer": "Whether the old code can still read and write the changed data",
+                "explanation": "A runnable old binary is insufficient when its expected schema or semantics no longer exist."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_8cddf409f7086944efd0dc42",
+          "title": "Mitigate incidents while preserving useful evidence",
+          "order": 5,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An incident response should restore useful service while narrowing uncertainty. Begin with the user-visible symptom, scope, and recent changes. Separate a hypothesis from an observation, and choose mitigations whose expected effect can be checked quickly. During an outage, an elegant root-cause theory is less valuable than a safe action that reduces harm.\n\nAssume checkout timeouts rise after a report feature launches. Connection-pool wait increases, but database query duration remains stable. A reversible mitigation is to limit or disable the new report workload while watching checkout latency and pool wait. If they recover together, the contention hypothesis gains support. If they do not, retain the observation and investigate other shared resources rather than repeatedly applying the same ineffective action.\n\nCoordinate roles and record a timeline. One person can lead decisions while another investigates, and a designated communicator can keep stakeholders informed. Avoid simultaneous untracked changes: they obscure causality and may introduce new failure modes. Preserve logs, configuration versions, and relevant traces within normal data-handling rules so later analysis can reconstruct what happened.\n\nAfter recovery, distinguish the initiating event from the conditions that amplified it. A report query may trigger the incident, while shared pools, missing admission limits, and weak rollout signals explain its impact. Improvement work should address those mechanisms with owners and verification criteria. A blameless review does not remove accountability for fixes; it redirects attention from personal fault to how the system permitted a predictable mistake or overload to become a broad outage."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Observation: checkout timeouts + pool wait rise; query duration stable\nHypothesis: reports monopolize connections\nMitigation: cap report concurrency\nExpected evidence: pool wait and checkout latency fall\nIf absent: revise hypothesis; keep timeline of action and outcome"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A successful mitigation is evidence about the system, but it does not automatically prove a complete root cause or eliminate the need for follow-up verification."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Write an incident note with separate observation, hypothesis, action, and result. Propose a follow-up that tests containment rather than merely promising to be more careful."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_79fcb50e81074d6f0a46f870",
+              "type": "MCQ",
+              "prompt": "Which first mitigation best matches the stated evidence?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "incident-reasoning"
+              ],
+              "payload": {
+                "choices": [
+                  "Delete the checkout database",
+                  "Limit the newly introduced report workload and measure the result",
+                  "Randomly change every timeout at once",
+                  "Declare the incident solved before checking users"
+                ],
+                "answer": "Limit the newly introduced report workload and measure the result",
+                "explanation": "The reversible limit targets the suspected shared-resource pressure and has observable outcomes."
+              }
+            },
+            {
+              "id": "sf_f9fe87b4673a8ed05ec28293",
+              "type": "MCQ",
+              "prompt": "Why avoid many untracked simultaneous changes?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "incident-reasoning"
+              ],
+              "payload": {
+                "choices": [
+                  "One change can never fail",
+                  "Parallel investigation is forbidden",
+                  "They make causal interpretation and rollback coordination harder",
+                  "Incidents do not need communication"
+                ],
+                "answer": "They make causal interpretation and rollback coordination harder",
+                "explanation": "Uncontrolled changes obscure which action helped and can create additional interacting failures."
+              }
+            },
+            {
+              "id": "sf_9e28b42ed0669067420c54be",
+              "type": "MCQ",
+              "prompt": "Which follow-up addresses an amplifying mechanism?",
+              "conceptTags": [
+                "system-design",
+                "reliability",
+                "observability",
+                "incident-reasoning"
+              ],
+              "payload": {
+                "choices": [
+                  "Tell engineers never to make mistakes",
+                  "Separate or bound report resource use and test checkout under report overload",
+                  "Rename the incident document",
+                  "Remove all production metrics"
+                ],
+                "answer": "Separate or bound report resource use and test checkout under report overload",
+                "explanation": "Containment changes the system conditions that allowed one workload to harm another."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

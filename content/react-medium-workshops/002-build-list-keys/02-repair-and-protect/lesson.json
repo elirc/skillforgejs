@@ -1,0 +1,101 @@
+{
+  "id": "sf_140214df78c7784406dc668d",
+  "title": "Build List Keys: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_22f821d6cadddd5e57d505d3"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function buildListKeys(items) {\n    return items.map((item, index) => (item.id === undefined ? String(item.id) : `fallback-${index}`));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]]`, the implementation returns `[\"fallback-0\",\"fallback-1\"]`. The contract requires `[\"a\",\"2\"]`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A React list needs stable keys for rendered rows. Write a helper that returns each item id as a string. If an item has no id, use \"fallback-\" followed by its index. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the falls back to index case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses map. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “falls back to index”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair buildListKeys to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_83fbadab69ad38765587bfc5",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "lists",
+        "keys",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]]; expected: [\"a\",\"2\"]",
+        "choices": [
+          "args: [[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]]; expected: [\"a\",\"2\"]",
+          "args: [[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]]; expected: [\"fallback-0\",\"fallback-1\"]",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns [\"fallback-0\",\"fallback-1\"], so expecting [\"a\",\"2\"] catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_66e30d3af612daf9d263f277",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in buildListKeys?",
+      "conceptTags": [
+        "react",
+        "lists",
+        "keys",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"item.id === undefined ? `fallback-${index}` : String(item.id)\" to \"item.id === undefined ? String(item.id) : `fallback-${index}`\" changes the required branch results",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"item.id === undefined ? `fallback-${index}` : String(item.id)\" to \"item.id === undefined ? String(item.id) : `fallback-${index}`\" changes the required branch results",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_0c719f60f241de10e0ab7462",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair buildListKeys to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "lists",
+        "keys",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]] with expected [\"a\",\"2\"] to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"item.id === undefined ? `fallback-${index}` : String(item.id)\" in place of \"item.id === undefined ? String(item.id) : `fallback-${index}`\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [[{\"id\":\"a\",\"label\":\"A\"},{\"id\":2,\"label\":\"B\"}]] must produce [\"a\",\"2\"]; the original returned [\"fallback-0\",\"fallback-1\"]. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

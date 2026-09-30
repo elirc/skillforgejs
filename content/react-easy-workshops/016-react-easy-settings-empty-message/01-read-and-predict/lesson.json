@@ -1,0 +1,119 @@
+{
+  "id": "sf_f2e9e916078a1b126e3bba95",
+  "title": "Settings Empty Message: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace settingsEmptyMessage without running it and distinguish the contract from an implementation.\n\n**The contract.** A React settings list needs empty-state text. Write a helper that returns \"No settings items\" when count is 0 and an empty string otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function settingsEmptyMessage(count) {\n    return count === 0 ? \"No settings items\" : \"\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[0]` to the function's parameters. The required result is `\"No settings items\"`.\n\nExample: settingsEmptyMessage(0) produces \"No settings items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nCompare “hides message when items exist”: input [2] produces \"\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “hides message when items exist”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"count === 0 ? \\\"No settings items\\\" : \\\"\\\"\"` with `\"count === 0 ? \\\"\\\" : \\\"No settings items\\\"\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Settings Empty Message in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_bbba7b74e9654f0d6f862e15",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of settingsEmptyMessage(0).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"No settings items\"",
+        "choices": [
+          "\"NO SETTINGS ITEMS\"",
+          "\"No settings items\"",
+          "\"no settings items\"",
+          "\"No settings items \""
+        ],
+        "explanation": "The shows empty message case returns \"No settings items\". Follow the implementation with these arguments, preserving types and collection order. Example: settingsEmptyMessage(0) produces \"No settings items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_e05704c0e607aa0898af8bef",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of settingsEmptyMessage(2).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "null",
+          "\"\"",
+          "\"No settings items\""
+        ],
+        "explanation": "The hides message when items exist case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: settingsEmptyMessage(0) produces \"No settings items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_a97c648a4f0b85a5b1dbb962",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of settingsEmptyMessage(1).",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\" \"",
+          "\"\"",
+          "null",
+          "\"No settings items\""
+        ],
+        "explanation": "The requires exactly zero case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: settingsEmptyMessage(0) produces \"No settings items\". Map each explicitly supported state to its exact output text or value. Separate state selection from formatting."
+      }
+    },
+    {
+      "id": "sf_042465aa745edb1621c60f84",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"count === 0 ? \\\"No settings items\\\" : \\\"\\\"\"` to `\"count === 0 ? \\\"\\\" : \\\"No settings items\\\"\"`. For arguments `[0]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"No settings items\"",
+          "\"\"",
+          "\" \"",
+          "null"
+        ],
+        "explanation": "The edited code returns \"\", while the contract requires \"No settings items\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

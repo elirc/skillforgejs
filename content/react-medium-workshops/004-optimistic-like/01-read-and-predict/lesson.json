@@ -1,0 +1,123 @@
+{
+  "id": "sf_f4b0692e2f099d50104cb28c",
+  "title": "Optimistic Like Update: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace optimisticLike without running it and distinguish the contract from an implementation.\n\n**The contract.** A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function optimisticLike(post) {\n    const liked = !post.liked;\n    return { ...post, liked, likeCount: post.likeCount + (liked ? 1 : -1) };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"id\":\"1\",\"liked\":false,\"likeCount\":10}]` to the function's parameters. The required result is `{\"id\":\"1\",\"liked\":true,\"likeCount\":11}`.\n\nExample: optimisticLike({\"id\":\"1\",\"liked\":false,\"likeCount\":10}) produces {\"id\":\"1\",\"liked\":true,\"likeCount\":11}. The result must follow this precise rule: A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “unlikes a liked post”: input [{\"id\":\"1\",\"liked\":true,\"likeCount\":10}] produces {\"id\":\"1\",\"liked\":false,\"likeCount\":9}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the unlikes a liked post case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “unlikes a liked post”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"liked ? 1 : -1\"` with `\"liked ? -1 : 1\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Optimistic Like Update in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_59d8ec4f8ffafa8d829b3f47",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of optimisticLike({\"id\":\"1\",\"liked\":false,\"likeCount\":10}).",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"liked\":true,\"likeCount\":11}",
+        "choices": [
+          "{\"liked\":true,\"likeCount\":11}",
+          "{\"id\":\"1\",\"liked\":true,\"likeCount\":11}",
+          "[\"1\",true,11]",
+          "null"
+        ],
+        "explanation": "The likes an unliked post case returns {\"id\":\"1\",\"liked\":true,\"likeCount\":11}. Follow the implementation with these arguments, preserving types and collection order. Example: optimisticLike({\"id\":\"1\",\"liked\":false,\"likeCount\":10}) produces {\"id\":\"1\",\"liked\":true,\"likeCount\":11}. The result must follow this precise rule: A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_05415b0d3a0a4c81c9801965",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of optimisticLike({\"id\":\"1\",\"liked\":true,\"likeCount\":10}).",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"liked\":false,\"likeCount\":9}",
+        "choices": [
+          "{\"liked\":false,\"likeCount\":9}",
+          "{\"id\":\"1\",\"liked\":false,\"likeCount\":9}",
+          "[\"1\",false,9]",
+          "null"
+        ],
+        "explanation": "The unlikes a liked post case returns {\"id\":\"1\",\"liked\":false,\"likeCount\":9}. Follow the implementation with these arguments, preserving types and collection order. Example: optimisticLike({\"id\":\"1\",\"liked\":false,\"likeCount\":10}) produces {\"id\":\"1\",\"liked\":true,\"likeCount\":11}. The result must follow this precise rule: A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_e5957830ce00e1c55f3e10b8",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of optimisticLike({\"id\":\"abc\",\"liked\":false,\"likeCount\":0}).",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"abc\",\"liked\":true,\"likeCount\":1}",
+        "choices": [
+          "{\"liked\":true,\"likeCount\":1}",
+          "[\"abc\",true,1]",
+          "{\"id\":\"abc\",\"liked\":true,\"likeCount\":1}",
+          "null"
+        ],
+        "explanation": "The keeps other fields case returns {\"id\":\"abc\",\"liked\":true,\"likeCount\":1}. Follow the implementation with these arguments, preserving types and collection order. Example: optimisticLike({\"id\":\"1\",\"liked\":false,\"likeCount\":10}) produces {\"id\":\"1\",\"liked\":true,\"likeCount\":11}. The result must follow this precise rule: A React feed applies an optimistic like update before the server responds. Write a helper that returns a new post object with liked flipped and likeCount increased by 1 when becoming liked or decreased by 1 when becoming unliked. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_2a90eea9bd720703ad5cde24",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"liked ? 1 : -1\"` to `\"liked ? -1 : 1\"`. For arguments `[{\"id\":\"1\",\"liked\":false,\"likeCount\":10}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "optimistic-ui",
+        "immutability",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"liked\":true,\"likeCount\":9}",
+        "choices": [
+          "{\"id\":\"1\",\"liked\":true,\"likeCount\":11}",
+          "{\"liked\":true,\"likeCount\":9}",
+          "{\"id\":\"1\",\"liked\":true,\"likeCount\":9}",
+          "[\"1\",true,9]"
+        ],
+        "explanation": "The edited code returns {\"id\":\"1\",\"liked\":true,\"likeCount\":9}, while the contract requires {\"id\":\"1\",\"liked\":true,\"likeCount\":11}. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

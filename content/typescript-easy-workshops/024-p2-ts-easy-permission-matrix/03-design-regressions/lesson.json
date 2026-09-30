@@ -1,0 +1,114 @@
+{
+  "id": "sf_109836d14e91505c9932a766",
+  "title": "Render a Role Permission Matrix: Design a Regression",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_3bc68c0a86495bf406169a55"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Write an executable specification that accepts a correct implementation and rejects a known defect. This lesson supplies the repaired function; your job is to test it.\n\n**The contract.** An admin settings page shows a grid of roles x resources. Write `buildMatrix(roles, resources, grants)`. Each grant is a string `role:resource:action` where action is `create`, `read`, `update` or `delete`; a resource of `*` means every resource and an action of `*` means every action. Return one row per role, in `roles` order: `{ role, cells }` where `cells` maps each resource (in `resources` order) to a 4-character string of `C`, `R`, `U`, `D` in that order, with `-` for a missing permission (e.g. `-R--`, `CRU-`). Grants that mention a role or resource not in the lists are ignored."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "export type MatrixRow = { role: string; cells: Record<string, string> };\n\nconst ACTIONS = [\"create\", \"read\", \"update\", \"delete\"] as const;\nconst LETTERS = \"CRUD\";\n\nexport function buildMatrix(roles: string[], resources: string[], grants: string[]): MatrixRow[] {\n  const granted = new Set<string>();\n  for (const grant of grants) {\n    const [role, resource, action] = grant.split(\":\");\n    const targets = resource === \"*\" ? resources : [resource];\n    const actions: readonly string[] = action === \"*\" ? ACTIONS : [action];\n    for (const target of targets) for (const a of actions) granted.add(`${role}:${target}:${a}`);\n  }\n  return roles.map((role) => ({\n    role,\n    cells: Object.fromEntries(\n      resources.map((resource) => [\n        resource,\n        ACTIONS.map((action, i) => (granted.has(`${role}:${resource}:${action}`) ? LETTERS[i] : \"-\")).join(\"\"),\n      ]),\n    ),\n  }));\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Two implementations, one contract.** The original defect changed `\"resource === \\\"*\\\" ? resources : [resource]\"` into `\"resource === \\\"*\\\" ? [resource] : resources\"`. With arguments `[[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]`, the correct implementation returns `[{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]`, while the defect returns `[{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]`. That difference is evidence that this input distinguishes the behaviors.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**The oracle matters.** A test using args: [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]; expected: [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}] records the broken behavior. A trustworthy expected value comes from the contract. Do not calculate the expected value by calling the very function being tested."
+    },
+    {
+      "type": "prose",
+      "body": "**Design the fixture.** Use an args array containing the arguments in parameter order; if the first argument is an array, preserve both levels. For this reported defect the argument list is `[[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]`. Include an expected property with the correct value and type.\n\n**Minimize thoughtfully.** Try removing unrelated input values while retaining the failure. If the two implementations now agree, the removed value was important. Add a separate normal case to document behavior beyond the defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Your task.** Keep the supplied buildMatrix implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.\n\n**How it is graded.** Every learner case must pass a trusted correct implementation. At least one case must fail the original bug. An empty suite, incorrect expectation, or suite that accepts both implementations fails. A passing regression protects this specific defect; it is not proof that the entire function is correct."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_933cd66512c1d26c3c6416de",
+      "type": "MCQ",
+      "prompt": "A teammate proposes `\"args: [[\\\"admin\\\",\\\"editor\\\",\\\"viewer\\\"],[\\\"posts\\\",\\\"users\\\"],[\\\"admin:*:*\\\"]]; expected: [{\\\"role\\\":\\\"admin\\\",\\\"cells\\\":{\\\"posts\\\":\\\"----\\\",\\\"users\\\":\\\"----\\\"}},{\\\"role\\\":\\\"editor\\\",\\\"cells\\\":{\\\"posts\\\":\\\"----\\\",\\\"users\\\":\\\"----\\\"}},{\\\"role\\\":\\\"viewer\\\",\\\"cells\\\":{\\\"posts\\\":\\\"----\\\",\\\"users\\\":\\\"----\\\"}}]\"` as a regression. What does this expectation do?",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "It records the original defect and disagrees with the documented contract",
+        "choices": [
+          "It proves the repaired implementation is correct",
+          "It is valid because the original implementation produced that value",
+          "It records the original defect and disagrees with the documented contract",
+          "It tests only the function name"
+        ],
+        "explanation": "The contract requires [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}], not [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]. A test oracle should express intended behavior independently of the implementation under test."
+      }
+    },
+    {
+      "id": "sf_3037ff53f94b838307f1d2ff",
+      "type": "MCQ",
+      "prompt": "Your tests for buildMatrix pass both the reference and the original defect. What conclusion can you draw?",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "payload": {
+        "answer": "The chosen cases do not distinguish this defect; add a counterexample",
+        "choices": [
+          "The original defect has been fixed by the tests",
+          "All allowed inputs must now behave correctly",
+          "The expected results should be changed until the reference fails",
+          "The chosen cases do not distinguish this defect; add a counterexample"
+        ],
+        "explanation": "Use the behavioral difference for [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]] to construct a counterexample. Tests that agree on both versions cannot detect this particular regression."
+      }
+    },
+    {
+      "id": "sf_9e007d9aa0b215cd5b044e82",
+      "type": "CODE",
+      "exercise": "regression",
+      "language": "typescript",
+      "prompt": "Keep the supplied buildMatrix implementation and fill regressionCases() with 1–30 { args, expected } cases. Your cases must pass the correct implementation and fail the original bug. Passing the provided function tests alone is not enough.",
+      "conceptTags": [
+        "typescript",
+        "permissions",
+        "sets",
+        "records",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Return at least one object with args and expected from regressionCases().",
+        "The documented counterexample is args: [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]]; expected: [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]."
+      ],
+      "walkthrough": "The args list [[\"admin\",\"editor\",\"viewer\"],[\"posts\",\"users\"],[\"admin:*:*\"]] with expected [{\"role\":\"admin\",\"cells\":{\"posts\":\"CRUD\",\"users\":\"CRUD\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}] passes the trusted implementation and fails the original, which returns [{\"role\":\"admin\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"editor\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}},{\"role\":\"viewer\",\"cells\":{\"posts\":\"----\",\"users\":\"----\"}}]. Extra normal and boundary fixtures can document more of the contract.",
+      "regression": {
+        "factoryName": "regressionCases",
+        "referenceCode": "const ACTIONS = [\"create\", \"read\", \"update\", \"delete\"];\nconst LETTERS = \"CRUD\";\nfunction buildMatrix(roles, resources, grants) {\n    const granted = new Set();\n    for (const grant of grants) {\n        const [role, resource, action] = grant.split(\":\");\n        const targets = resource === \"*\" ? resources : [resource];\n        const actions = action === \"*\" ? ACTIONS : [action];\n        for (const target of targets)\n            for (const a of actions)\n                granted.add(`${role}:${target}:${a}`);\n    }\n    return roles.map((role) => ({\n        role,\n        cells: Object.fromEntries(resources.map((resource) => [\n            resource,\n            ACTIONS.map((action, i) => (granted.has(`${role}:${resource}:${action}`) ? LETTERS[i] : \"-\")).join(\"\"),\n        ])),\n    }));\n}\n",
+        "mutants": [
+          "const ACTIONS = [\"create\", \"read\", \"update\", \"delete\"];\nconst LETTERS = \"CRUD\";\nfunction buildMatrix(roles, resources, grants) {\n    const granted = new Set();\n    for (const grant of grants) {\n        const [role, resource, action] = grant.split(\":\");\n        const targets = resource === \"*\" ? [resource] : resources;\n        const actions = action === \"*\" ? ACTIONS : [action];\n        for (const target of targets)\n            for (const a of actions)\n                granted.add(`${role}:${target}:${a}`);\n    }\n    return roles.map((role) => ({\n        role,\n        cells: Object.fromEntries(resources.map((resource) => [\n            resource,\n            ACTIONS.map((action, i) => (granted.has(`${role}:${resource}:${action}`) ? LETTERS[i] : \"-\")).join(\"\"),\n        ])),\n    }));\n}\n"
+        ]
+      }
+    }
+  ]
+}

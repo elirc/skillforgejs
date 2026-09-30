@@ -1,0 +1,123 @@
+{
+  "id": "sf_4b19e343b8bf8fcb9a4a0f99",
+  "title": "Checked ID List: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace checkedIdList without running it and distinguish the contract from an implementation.\n\n**The contract.** A React checkbox group stores selected ids. Write a helper that adds the id when checked is true and removes the id when checked is false, without returning duplicates."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function checkedIdList(selectedIds, id, checked) {\n    if (checked)\n        return selectedIds.includes(id) ? selectedIds : [...selectedIds, id];\n    return selectedIds.filter((selectedId) => selectedId !== id);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[\"a\"],\"b\",true]` to the function's parameters. The required result is `[\"a\",\"b\"]`.\n\nExample: checkedIdList([\"a\"], \"b\", true) produces [\"a\",\"b\"]. Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nCompare “removes unchecked ids”: input [[\"a\",\"b\"],\"a\",false] produces [\"b\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Evaluate the selection rule for every record and preserve the qualifying values in the required order.\n\nTempting mistake: Selecting a display position after a list changes can identify the wrong item. Use the domain key when matching two collections.\n\nThe reference uses includes, filter. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “removes unchecked ids”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"selectedIds.includes(id) ? selectedIds : [...selectedIds, id]\"` with `\"selectedIds.includes(id) ? [...selectedIds, id] : selectedIds\"`. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Checked ID List in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_4143730f96eefc30a649e9ad",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of checkedIdList([\"a\"], \"b\", true).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\",\"b\"]",
+        "choices": [
+          "[\"b\"]",
+          "[\"b\",\"a\"]",
+          "[\"a\",\"b\",\"a\"]",
+          "[\"a\",\"b\"]"
+        ],
+        "explanation": "The adds checked ids case returns [\"a\",\"b\"]. Follow the implementation with these arguments, preserving types and collection order. Example: checkedIdList([\"a\"], \"b\", true) produces [\"a\",\"b\"]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_ad3cf1a42ebda6a777fcc98b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of checkedIdList([\"a\",\"b\"], \"a\", false).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"b\"]",
+        "choices": [
+          "[]",
+          "[\"b\",\"b\"]",
+          "null",
+          "[\"b\"]"
+        ],
+        "explanation": "The removes unchecked ids case returns [\"b\"]. Follow the implementation with these arguments, preserving types and collection order. Example: checkedIdList([\"a\"], \"b\", true) produces [\"a\",\"b\"]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_d2fa784fa7a41a29a3a82816",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of checkedIdList([\"a\"], \"a\", true).",
+      "conceptTags": [
+        "react",
+        "forms",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\"]",
+        "choices": [
+          "[\"a\"]",
+          "[]",
+          "[\"a\",\"a\"]",
+          "null"
+        ],
+        "explanation": "The does not duplicate ids case returns [\"a\"]. Follow the implementation with these arguments, preserving types and collection order. Example: checkedIdList([\"a\"], \"b\", true) produces [\"a\",\"b\"]. Evaluate the selection rule for every record and preserve the qualifying values in the required order."
+      }
+    },
+    {
+      "id": "sf_d9c348fecd96bb5d3de72ae6",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"selectedIds.includes(id) ? selectedIds : [...selectedIds, id]\"` to `\"selectedIds.includes(id) ? [...selectedIds, id] : selectedIds\"`. For arguments `[[\"a\"],\"b\",true]`, what would the edited implementation return?",
+      "conceptTags": [
+        "react",
+        "forms",
+        "arrays",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"a\"]",
+        "choices": [
+          "[\"a\",\"b\"]",
+          "[]",
+          "[\"a\"]",
+          "[\"a\",\"a\"]"
+        ],
+        "explanation": "The edited code returns [\"a\"], while the contract requires [\"a\",\"b\"]. A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    }
+  ]
+}

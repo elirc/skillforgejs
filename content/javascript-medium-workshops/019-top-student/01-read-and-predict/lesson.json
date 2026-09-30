@@ -1,0 +1,119 @@
+{
+  "id": "sf_86dd0c7e9b758328dc7263b3",
+  "title": "Top Student: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace topStudent without running it and distinguish the contract from an implementation.\n\n**The contract.** A class summary needs the student with the highest average score. Write a function that returns that student's name. If there are no students, return an empty string."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function average(scores) {\n    return scores.reduce((total, score) => total + score, 0) / scores.length;\n}\nfunction topStudent(students) {\n    if (students.length === 0)\n        return \"\";\n    let best = students[0];\n    for (const student of students) {\n        if (average(student.scores) > average(best.scores))\n            best = student;\n    }\n    return best.name;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"name\":\"Ada\",\"scores\":[90,95]},{\"name\":\"Grace\",\"scores\":[100,70]}]]` to the function's parameters. The required result is `\"Ada\"`.\n\nExample: topStudent([{\"name\":\"Ada\",\"scores\":[90,95]},{\"name\":\"Grace\",\"scores\":[100,70]}]) produces \"Ada\". The result must follow this precise rule: A class summary needs the student with the highest average score. Write a function that returns that student's name. If there are no students, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “returns empty for no students”: input [[]] produces \"\". Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A class summary needs the student with the highest average score. Write a function that returns that student's name. If there are no students, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the returns empty for no students case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns empty for no students”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Top Student in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_122919a7846c00193e7ae321",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of topStudent([{\"name\":\"Ada\",\"scores\":[90,95]},{\"name\":\"Grace\",\"scores\":[100,70]}]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"Ada\"",
+        "choices": [
+          "\"Ada\"",
+          "\"ADA\"",
+          "\"ada\"",
+          "\"Ada \""
+        ],
+        "explanation": "The returns the highest average case returns \"Ada\". Follow the implementation with these arguments, preserving types and collection order. Example: topStudent([{\"name\":\"Ada\",\"scores\":[90,95]},{\"name\":\"Grace\",\"scores\":[100,70]}]) produces \"Ada\". The result must follow this precise rule: A class summary needs the student with the highest average score. Write a function that returns that student's name. If there are no students, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_78a05459a6582c9797330c88",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of topStudent([]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"\"",
+        "choices": [
+          "\"\"",
+          "\" \"",
+          "null",
+          "\"Ada\""
+        ],
+        "explanation": "The returns empty for no students case returns \"\". Follow the implementation with these arguments, preserving types and collection order. Example: topStudent([{\"name\":\"Ada\",\"scores\":[90,95]},{\"name\":\"Grace\",\"scores\":[100,70]}]) produces \"Ada\". The result must follow this precise rule: A class summary needs the student with the highest average score. Write a function that returns that student's name. If there are no students, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_b9dcc1203e4844204e75eb5c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of topStudent([{\"name\":\"A\",\"scores\":[80]},{\"name\":\"B\",\"scores\":[80,80]}]).",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"A\"",
+        "choices": [
+          "\"a\"",
+          "\"A \"",
+          "null",
+          "\"A\""
+        ],
+        "explanation": "The keeps the first student on a tie case returns \"A\". Follow the implementation with these arguments, preserving types and collection order. Example: topStudent([{\"name\":\"Ada\",\"scores\":[90,95]},{\"name\":\"Grace\",\"scores\":[100,70]}]) produces \"Ada\". The result must follow this precise rule: A class summary needs the student with the highest average score. Write a function that returns that student's name. If there are no students, return an empty string. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_a91b812dc3a6d819cbe275c9",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[{\"name\":\"A\",\"scores\":[80]},{\"name\":\"B\",\"scores\":[80,80]}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "\"B\"",
+        "choices": [
+          "\"A\"",
+          "\"B\"",
+          "\"b\"",
+          "\"B \""
+        ],
+        "explanation": "The edited code returns \"B\", while the contract requires \"A\". The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

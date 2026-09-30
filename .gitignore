@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+.eslintcache
 
 # next.js
 /.next/
@@ -40,3 +41,27 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local learner progress (SQLite)
+/data/*.db
+/data/*.db-journal
+/data/backups/
+/data/verification/
+/public/runtimes/
+/public/downloads/
+projects/inventory-desk/backups/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+
+# dotnet runner build output
+tools/csharp-runner/bin/
+tools/csharp-runner/obj/
+projects/**/bin/
+projects/**/obj/
+projects/**/data/
+projects/**/node_modules/
+projects/inventory-desk/InventoryDesk.Api/wwwroot/app.js
+projects/inventory-desk/test-results/

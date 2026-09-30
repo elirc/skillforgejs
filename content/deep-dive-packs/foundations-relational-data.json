@@ -1,0 +1,1509 @@
+{
+  "slug": "foundations-relational-data",
+  "title": "Relational Data, Queries, and Transaction Correctness",
+  "description": "Build a fact model, predict SQL behavior, choose evidence-based indexes, and preserve invariants across writes and migrations.",
+  "language": "javascript",
+  "difficulty": "INTERMEDIATE",
+  "topicTags": [
+    "fundamentals-deep-dive",
+    "sql",
+    "relational-modeling",
+    "indexes",
+    "transactions",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Model identities, relationships, constraints, and historical facts.",
+    "Predict NULL, join, and aggregation behavior from small datasets.",
+    "Use query evidence and transactional guards to preserve data invariants."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 105,
+  "modules": [
+    {
+      "id": "sf_35d62dd208a4209b343a192a",
+      "title": "Facts, relationships, and query meaning",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_2adc04d14b5eed7ec609f829",
+          "title": "Model facts and relationships",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Relational modeling begins with the facts your application must represent, not with a screen layout. An entity has an identity; a relationship connects identities; an attribute describes a fact at a chosen level. Confusing those levels makes updates difficult because one fact is copied into several places without a clear owner.\n\nConsider a workshop application. A learner has a name, a workshop has a title, and an enrollment connects one learner to one workshop with an enrollment time. The enrollment time belongs to the relationship, not to either entity independently. Storing a comma-separated list of workshop IDs on the learner makes membership harder to constrain and query. A join table represents each membership as its own row and can enforce uniqueness of the learner/workshop pair.\n\nCardinality describes how many relationships are allowed. One learner can have many enrollments, while each enrollment points to one learner. Optionality is another decision: can an enrollment exist without a workshop? Usually not, so the foreign key should be required. A billing contact may be optional, which calls for a different rule. Do not infer optionality merely because a form initially leaves a field blank.\n\nWalk through create, update, and delete scenarios before finalizing a model. If a workshop title changes, there should be one authoritative title to update. If a historical invoice must preserve the purchased description, that snapshot is a different fact with a different lifetime. Explicitly naming the distinction prevents “normalization” from accidentally erasing required history."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "CREATE TABLE enrollment (\n  learner_id bigint NOT NULL REFERENCES learner(id),\n  workshop_id bigint NOT NULL REFERENCES workshop(id),\n  enrolled_at timestamptz NOT NULL,\n  PRIMARY KEY (learner_id, workshop_id)\n);"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A relationship with attributes is not merely a list field; it often deserves its own constrained row."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Model employees assigned to projects with an allocation percentage. Decide where the percentage belongs, what combination must be unique, and whether deleting a project should delete historical assignments or be restricted."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_46d222b83c916d5a5e80933d",
+              "type": "MCQ",
+              "prompt": "Where does an enrollment timestamp belong?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "entities-and-relationships"
+              ],
+              "payload": {
+                "choices": [
+                  "On the learner’s name field",
+                  "On the learner/workshop relationship",
+                  "On every workshop globally",
+                  "Only inside a comma-separated ID string"
+                ],
+                "answer": "On the learner/workshop relationship",
+                "explanation": "The timestamp describes one specific learner joining one specific workshop, not either entity alone."
+              }
+            },
+            {
+              "id": "sf_ba80acd4a898d04c4d5b6d7f",
+              "type": "MCQ",
+              "prompt": "What does a required foreign key express?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "entities-and-relationships"
+              ],
+              "payload": {
+                "choices": [
+                  "The child and parent share all columns",
+                  "The relationship must point to an existing referenced row",
+                  "The referenced table can never change",
+                  "Every parent must have a child"
+                ],
+                "answer": "The relationship must point to an existing referenced row",
+                "explanation": "Requiredness and referential integrity constrain each child’s reference without requiring every parent to be referenced."
+              }
+            },
+            {
+              "id": "sf_17d40f9c2d8a95a8b44fdd90",
+              "type": "MCQ",
+              "prompt": "Why preserve an invoice description snapshot?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "entities-and-relationships"
+              ],
+              "payload": {
+                "choices": [
+                  "Normalization requires copying every field everywhere",
+                  "The purchased description is a historical fact distinct from today’s catalog title",
+                  "Foreign keys cannot reference products",
+                  "Historical records must never have identifiers"
+                ],
+                "answer": "The purchased description is a historical fact distinct from today’s catalog title",
+                "explanation": "A historical representation can have a different meaning and lifetime from the current authoritative catalog attribute."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_f6fd31ed0c31cfe55516470a",
+          "title": "Put invariants into constraints",
+          "order": 2,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A key identifies a row; a constraint restricts which states the database may accept. A primary key gives each row a unique, non-null identity. A unique constraint can express an additional business rule, such as allowing an email only once within a tenant. A foreign key constrains references, and a check constraint can reject invalid values on a row.\n\nSuppose two requests register the same tenant email concurrently. Both application handlers can query and observe no existing registration. If each then inserts, a preflight check alone allows duplicates. A database unique constraint arbitrates the competing writes at the shared storage boundary. The application should still validate early for helpful feedback, but it must also handle the constraint violation from the actual write.\n\nChoose uniqueness scope carefully. UNIQUE(email) forbids the same email across all tenants; UNIQUE(tenant_id, email) permits reuse in different tenants but not within one. Decide on normalization before defining the stored key. Case handling and whitespace should follow a documented identity rule, rather than whichever component happens to process the string first.\n\nNullability changes semantics. In PostgreSQL, ordinary unique constraints permit multiple null values by default; primary keys do not permit null. PostgreSQL also provides explicit null-distinctness options. Read the [unique index documentation](https://www.postgresql.org/docs/18/indexes-unique.html) rather than assuming null behaves like an ordinary string. The lab deliberately excludes nulls and normalization so it can focus on composite identity. Its in-memory answer checks one snapshot and offers no protection against another concurrent writer."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "ALTER TABLE membership\n  ADD CONSTRAINT membership_tenant_email_unique UNIQUE (tenant_id, email);\nALTER TABLE membership\n  ADD CONSTRAINT membership_seat_count_positive CHECK (seat_count > 0);"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A pre-insert existence query improves feedback but cannot replace a uniqueness constraint under concurrent writes."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Two handlers both observe that a username is available. Draw the subsequent inserts and show where the database must reject one. Then distinguish global username uniqueness from uniqueness within an organization."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({rows}) for rows with string tenant and email fields. Return true exactly when no two rows have the same tenant AND email. Comparisons are case-sensitive and perform no normalization. Do not mutate rows. This models composite uniqueness on already normalized, non-null values; it is not a database constraint or a concurrency-safe insertion mechanism."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_773e3f87836bdc3402b06b98",
+              "type": "MCQ",
+              "prompt": "Which constraint allows the same email in different tenants?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "keys-and-constraints"
+              ],
+              "payload": {
+                "choices": [
+                  "UNIQUE (tenant_id, email)",
+                  "UNIQUE (email)",
+                  "UNIQUE (tenant_id)",
+                  "CHECK (email IS NOT NULL)"
+                ],
+                "answer": "UNIQUE (tenant_id, email)",
+                "explanation": "The composite key makes the pair unique while allowing either component to repeat separately."
+              }
+            },
+            {
+              "id": "sf_fca684dd370ba62a3caf007f",
+              "type": "MCQ",
+              "prompt": "Why retain a unique constraint after a preflight lookup?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "keys-and-constraints"
+              ],
+              "payload": {
+                "choices": [
+                  "Queries always change their own results",
+                  "Application validation cannot inspect strings",
+                  "Unique constraints only improve formatting",
+                  "Another writer can insert after the lookup"
+                ],
+                "answer": "Another writer can insert after the lookup",
+                "explanation": "The shared database must enforce the invariant across concurrent writers, not just one handler’s earlier observation."
+              }
+            },
+            {
+              "id": "sf_4ca92fb7066f30f3ac3305d1",
+              "type": "MCQ",
+              "prompt": "In the lab, why serialize a two-element array?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "keys-and-constraints"
+              ],
+              "payload": {
+                "choices": [
+                  "It performs email normalization",
+                  "It acquires a database lock",
+                  "It preserves field boundaries in a composite key",
+                  "It turns a snapshot check into a transaction"
+                ],
+                "answer": "It preserves field boundaries in a composite key",
+                "explanation": "Unambiguous tuple encoding preserves the two field boundaries, avoiding collisions when input strings themselves contain a chosen separator."
+              }
+            },
+            {
+              "id": "sf_4662ebbf733f66a5bbcbc369",
+              "type": "CODE",
+              "prompt": "Implement solve({rows}) for rows with string tenant and email fields. Return true exactly when no two rows have the same tenant AND email. Comparisons are case-sensitive and perform no normalization. Do not mutate rows. This models composite uniqueness on already normalized, non-null values; it is not a database constraint or a concurrency-safe insertion mechanism.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "keys-and-constraints"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({rows}) { const seen = new Set(); for (const row of rows) { const key = JSON.stringify([row.tenant,row.email]); if (seen.has(key)) return false; seen.add(key); } return true; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "rows": []
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "one",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "tenant": "a",
+                            "email": "x"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "duplicate pair",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "tenant": "a",
+                            "email": "x"
+                          },
+                          {
+                            "tenant": "a",
+                            "email": "x"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": false,
+                    "hidden": false
+                  },
+                  {
+                    "name": "different tenants",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "tenant": "a",
+                            "email": "x"
+                          },
+                          {
+                            "tenant": "b",
+                            "email": "x"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "different emails",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "tenant": "a",
+                            "email": "x"
+                          },
+                          {
+                            "tenant": "a",
+                            "email": "y"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": false
+                  },
+                  {
+                    "name": "delimiter collision",
+                    "args": [
+                      {
+                        "rows": [
+                          {
+                            "tenant": "a|b",
+                            "email": "c"
+                          },
+                          {
+                            "tenant": "a",
+                            "email": "b|c"
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": true,
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "The uniqueness key is the pair, not either field independently.",
+                  "Serialize a tuple rather than concatenating values with an ambiguous separator."
+                ],
+                "walkthrough": "Store the serialized two-field tuple in a set. Return false on the first repeat. JSON tuple serialization keeps field boundaries unambiguous even when either string contains punctuation. This checks a supplied snapshot only.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_68dac64c6578cb0ab53060be",
+          "title": "Reason about missing values in SQL",
+          "order": 3,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "SQL NULL represents the absence of a known value, and comparisons involving it generally do not behave like comparisons with an ordinary value. A predicate can evaluate to true, false, or unknown. A WHERE clause retains rows for which its condition is true; it does not retain unknown results. This explains why a seemingly reasonable comparison can silently omit rows with missing data.\n\nImagine tickets with an optional assigned_agent_id. The predicate assigned_agent_id = 7 finds tickets assigned to agent 7. The predicate assigned_agent_id <> 7 does not automatically include unassigned tickets, because comparing NULL with 7 is unknown. If the product wants every ticket not assigned to agent 7, including unassigned tickets, the query must express that requirement explicitly. Use IS NULL to test for missingness rather than = NULL.\n\nAggregates introduce another distinction. COUNT(*) counts rows, while COUNT(assigned_agent_id) counts non-null values of that expression. A dashboard can therefore show ten tickets and only six assignments without any contradiction. Naming the metric precisely prevents the wrong count from becoming a business fact.\n\nDo not replace every missing value with a convenient default at storage time. An unknown discount is not necessarily a zero discount, and an unanswered survey score is not a score of zero. COALESCE can select a presentation or calculation fallback when that meaning is intentional. Decide the semantic meaning first, then choose the expression. This habit transfers to JavaScript boundaries where null, absent properties, empty strings, and zero are also distinct values that APIs often need to preserve."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "SELECT id FROM ticket\nWHERE assigned_agent_id <> 7 OR assigned_agent_id IS NULL;\n\nSELECT COUNT(*) AS tickets, COUNT(assigned_agent_id) AS assigned\nFROM ticket;"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: NULL is not an ordinary value that can be tested with = NULL, and unknown is not the same as false in every logical expression."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: For agent IDs [7, 8, NULL], predict the rows returned by = 7, <> 7, and IS NULL. Then choose whether a missing delivery estimate should display “unknown” or zero minutes, explaining the semantic consequence."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_5dc9e00a6a93b22eeadf3987",
+              "type": "MCQ",
+              "prompt": "Which predicate finds missing assignments?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "null-and-three-valued-logic"
+              ],
+              "payload": {
+                "choices": [
+                  "assigned_agent_id = NULL",
+                  "assigned_agent_id <> NULL",
+                  "assigned_agent_id = 0 always",
+                  "assigned_agent_id IS NULL"
+                ],
+                "answer": "assigned_agent_id IS NULL",
+                "explanation": "IS NULL explicitly tests missingness; ordinary equality with NULL does not produce a true match."
+              }
+            },
+            {
+              "id": "sf_802298ba8aac727174b05e04",
+              "type": "MCQ",
+              "prompt": "A table has five rows and two null ratings. What does COUNT(rating) return?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "null-and-three-valued-logic"
+              ],
+              "payload": {
+                "choices": [
+                  "5",
+                  "2",
+                  "NULL",
+                  "3"
+                ],
+                "answer": "3",
+                "explanation": "COUNT(expression) counts non-null expression values, whereas COUNT(*) would count all five rows."
+              }
+            },
+            {
+              "id": "sf_fbfc37b6480f672e731d6c7a",
+              "type": "MCQ",
+              "prompt": "Why not store every unknown score as zero?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "null-and-three-valued-logic"
+              ],
+              "payload": {
+                "choices": [
+                  "SQL cannot store zero",
+                  "Zero is always outside every score range",
+                  "NULL and zero are always interchangeable",
+                  "It changes missing information into a known numeric result"
+                ],
+                "answer": "It changes missing information into a known numeric result",
+                "explanation": "A fabricated zero changes averages and business meaning by treating nonresponses as actual scored observations."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_e7b3eeb2b47fbfe4e0180af8",
+          "title": "Predict joins before aggregating",
+          "order": 4,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A join combines matching rows, so its output size depends on relationship cardinality. If one customer has three orders, joining customers to orders yields three matching rows for that customer. That repetition is expected. Problems arise when code treats joined rows as though they still represented one row per customer.\n\nAn inner join keeps only matching pairs. A left join also preserves each left-side row with null values for missing right-side data. This makes a left join appropriate for a report that must include customers with no orders. However, placing a right-side filter in WHERE can remove the null-extended rows and unintentionally turn the result into “only customers with matching orders.” Decide whether a condition defines which rows may match or which final rows may remain.\n\nAggregation adds another trap. Joining orders to both order_lines and payments can multiply each order line by each payment. Summing money after that join may double or triple amounts. DISTINCT is not a universal repair because two legitimate payments can share the same amount. Instead, aggregate each many-side to the needed grain before combining them, or query the relationship that directly expresses the metric.\n\nWrite the intended output grain in plain language: one row per customer, one row per order, or one row per day. Then estimate how many joined rows a small hand-written dataset produces. This inexpensive exercise exposes many reporting bugs before a query reaches production. The lab uses one customer dimension and one order collection, deliberately avoiding SQL null semantics and query planning."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "SELECT c.id, COALESCE(SUM(o.total_minor), 0) AS total_minor\nFROM customer c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id;\n-- One output row per customer, including customers with no orders."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Repeated parent fields after a one-to-many join are expected; blindly adding DISTINCT can hide rather than repair an incorrect aggregation."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Create one order with two lines and three payments. Predict the row count if both collections are joined directly. Explain why summing the line totals afterward overcounts, and sketch an aggregate-before-join repair."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({customers,orders}). customers has unique string id values; orders has customerId and integer total fields. Return one {id,total} per customer in customer input order, summing their matching orders and using zero for no orders. Ignore orders whose customerId is absent. All sums fit safe integer range. This is a fixed-snapshot left-join aggregation model, not a SQL engine."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_0572ecc469be558874dbe67c",
+              "type": "MCQ",
+              "prompt": "A customer has three orders. How many matching rows does their simple customer/order join produce?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "joins-and-cardinality"
+              ],
+              "payload": {
+                "choices": [
+                  "1 always",
+                  "0 because the key repeats",
+                  "9 automatically",
+                  "3"
+                ],
+                "answer": "3",
+                "explanation": "A one-to-many join emits one matching pair for each related order, repeating customer attributes."
+              }
+            },
+            {
+              "id": "sf_e121922844d42e5e4f351fd1",
+              "type": "MCQ",
+              "prompt": "Why start the lab output from customers?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "joins-and-cardinality"
+              ],
+              "payload": {
+                "choices": [
+                  "To guarantee a production query plan",
+                  "To retain customers with no orders",
+                  "To treat unknown customers as authorized",
+                  "To remove all zero totals"
+                ],
+                "answer": "To retain customers with no orders",
+                "explanation": "The required grain is one result per supplied customer, including customers with no matching orders."
+              }
+            },
+            {
+              "id": "sf_6c675f56667f66dc3b445e21",
+              "type": "MCQ",
+              "prompt": "Two lines and three payments join through one order. How many combinations arise?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "joins-and-cardinality"
+              ],
+              "payload": {
+                "choices": [
+                  "2",
+                  "3",
+                  "5",
+                  "6"
+                ],
+                "answer": "6",
+                "explanation": "Each line can pair with each payment, so two independent many-side relationships produce six combinations."
+              }
+            },
+            {
+              "id": "sf_1a2df5ce01eb6d23430f3999",
+              "type": "CODE",
+              "prompt": "Implement solve({customers,orders}). customers has unique string id values; orders has customerId and integer total fields. Return one {id,total} per customer in customer input order, summing their matching orders and using zero for no orders. Ignore orders whose customerId is absent. All sums fit safe integer range. This is a fixed-snapshot left-join aggregation model, not a SQL engine.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "joins-and-cardinality"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({customers,orders}) { return customers.map(customer=>({id:customer.id,total:orders.filter(order=>order.customerId===customer.id).reduce((sum,order)=>sum+order.total,0)})); }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "customers": [],
+                        "orders": []
+                      }
+                    ],
+                    "expected": [],
+                    "hidden": false
+                  },
+                  {
+                    "name": "no purchases",
+                    "args": [
+                      {
+                        "customers": [
+                          {
+                            "id": "a"
+                          }
+                        ],
+                        "orders": []
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "id": "a",
+                        "total": 0
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "multiple purchases",
+                    "args": [
+                      {
+                        "customers": [
+                          {
+                            "id": "a"
+                          }
+                        ],
+                        "orders": [
+                          {
+                            "customerId": "a",
+                            "total": 3
+                          },
+                          {
+                            "customerId": "a",
+                            "total": 5
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "id": "a",
+                        "total": 8
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "preserve customers",
+                    "args": [
+                      {
+                        "customers": [
+                          {
+                            "id": "b"
+                          },
+                          {
+                            "id": "a"
+                          }
+                        ],
+                        "orders": [
+                          {
+                            "customerId": "a",
+                            "total": 8
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "id": "b",
+                        "total": 0
+                      },
+                      {
+                        "id": "a",
+                        "total": 8
+                      }
+                    ],
+                    "hidden": false
+                  },
+                  {
+                    "name": "orphan ignored",
+                    "args": [
+                      {
+                        "customers": [
+                          {
+                            "id": "a"
+                          }
+                        ],
+                        "orders": [
+                          {
+                            "customerId": "z",
+                            "total": 99
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "id": "a",
+                        "total": 0
+                      }
+                    ],
+                    "hidden": true
+                  },
+                  {
+                    "name": "signed adjustments",
+                    "args": [
+                      {
+                        "customers": [
+                          {
+                            "id": "a"
+                          }
+                        ],
+                        "orders": [
+                          {
+                            "customerId": "a",
+                            "total": 8
+                          },
+                          {
+                            "customerId": "a",
+                            "total": -3
+                          }
+                        ]
+                      }
+                    ],
+                    "expected": [
+                      {
+                        "id": "a",
+                        "total": 5
+                      }
+                    ],
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Start from customers so unmatched customers remain present.",
+                  "For each customer, sum only that customer’s orders."
+                ],
+                "walkthrough": "The customer list defines output cardinality. Each customer projects to one result with a sum initialized to zero, so no orders is a meaningful zero rather than a missing row. Production SQL can perform the aggregation without nested JavaScript scans.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_316fb2e9c8902500a58519de",
+          "title": "Separate current facts from historical snapshots",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Normalization reduces accidental duplication by keeping each fact at the level where it belongs. If every order row stores the customer’s current phone number, a phone change requires updating many rows and can leave contradictory values. A customer table gives the current contact fact one owner, and orders reference that customer identity.\n\nSome duplication is intentional because the values represent different facts. An order’s shipping address at purchase time is not necessarily the customer’s current default address. Updating old orders whenever a profile changes would corrupt fulfillment history. The solution is not to abandon relational design but to name the snapshot explicitly and define when it is captured. A shipping_address_at_purchase field or related snapshot row signals that the value has its own lifecycle.\n\nDistinguish snapshots from caches and derived summaries. A snapshot preserves a past fact. A cache stores a replaceable copy to reduce retrieval work. A summary stores a calculation such as total order value. Each needs different update rules. A cache can expire; a historical address should not change because a refresh job ran. A summary may need recomputation when its source facts change, unless business rules intentionally freeze it at an event.\n\nBefore denormalizing for performance, identify the observed query cost and the consistency rule for the copy. Specify who updates it, what happens when an update fails, and how to rebuild it if appropriate. A field whose maintenance rule nobody can explain is a future inconsistency. Start with a coherent fact model, measure actual access patterns, and add carefully named copies where the product or performance evidence justifies them."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "customer.current_address = \"9 New Road\"\norder.shipping_address_at_purchase = \"2 Old Road\"\nThese values may legitimately differ.\ncustomer.current_phone copied into 400 order rows: duplicated current fact\norder.item_description_at_purchase: intentionally historical fact"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Normalization does not require replacing historical purchase facts with today’s catalog or profile values."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Classify a cached product title, a purchased item description, and a dashboard sales total as cache, snapshot, or summary. State the update and rebuild rule for each, and explain which should survive a product rename unchanged."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_84aee147272728eaff1f8bb7",
+              "type": "MCQ",
+              "prompt": "Which value should normally survive a customer address change unchanged?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "normalization-and-history"
+              ],
+              "payload": {
+                "choices": [
+                  "Every copy of the current profile address",
+                  "The shipping address recorded for a completed historical order",
+                  "A cache explicitly defined as current profile data",
+                  "A live address selector’s default"
+                ],
+                "answer": "The shipping address recorded for a completed historical order",
+                "explanation": "The historical order records the address used for that purchase, a different fact from the current default."
+              }
+            },
+            {
+              "id": "sf_a87d7c0e7ec1e0ceed00ef5a",
+              "type": "MCQ",
+              "prompt": "What distinguishes a cache from a historical snapshot?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "normalization-and-history"
+              ],
+              "payload": {
+                "choices": [
+                  "Caches must always use SQL NULL",
+                  "Snapshots must update on every read",
+                  "A cache is replaceable from its source; a snapshot preserves a past fact",
+                  "They have identical maintenance rules"
+                ],
+                "answer": "A cache is replaceable from its source; a snapshot preserves a past fact",
+                "explanation": "Their meaning determines whether refreshing from current data is correct or would destroy history."
+              }
+            },
+            {
+              "id": "sf_dde02525053be52f1d7e15cf",
+              "type": "MCQ",
+              "prompt": "What should precede a performance-driven copy?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "normalization-and-history"
+              ],
+              "payload": {
+                "choices": [
+                  "Deleting the authoritative source immediately",
+                  "Assuming all joins are too slow",
+                  "Evidence of cost and a defined consistency/rebuild rule",
+                  "Copying every field to every table"
+                ],
+                "answer": "Evidence of cost and a defined consistency/rebuild rule",
+                "explanation": "Denormalization creates maintenance obligations that should be justified by measured needs and explicit rules."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_86ecd514b9d3c6cfa7dab79c",
+      "title": "Access paths and safe data changes",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_40ae3b8931a2632dce6bf81c",
+          "title": "Choose indexes for actual query shapes",
+          "order": 1,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "An index is an additional access structure that can help the database locate or order rows without examining every row in the same way. It is not a free speed switch. Inserts, updates, and deletes must maintain relevant indexes, and the structures consume storage. The right question is which important query shape benefits enough to justify that cost.\n\nSuppose a support screen repeatedly loads one tenant’s open tickets ordered by creation time. A candidate index can begin with the tenant and status equality filters, followed by the ordering field and a tie breaker. That arrangement groups useful rows together for the access pattern. It does not prove the planner will always choose the index, especially for a small table or a filter matching most rows.\n\nColumn order matters for multicolumn B-tree indexes. Leading equality constraints and the next range condition commonly determine how much of the structure must be scanned. PostgreSQL also has planner optimizations such as skip scans under suitable conditions, so “an index can never help without the first column” is too absolute. Consult [PostgreSQL multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html) for the exact behavior of the deployed version.\n\nWrite down the filter, order, projected fields, and expected selectivity before proposing an index. Then inspect a plan with representative data. Test the write cost as well as the read improvement, and consider whether an existing index already covers the need. An index on every column can increase maintenance work without supporting the combined predicate that users actually execute."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "CREATE INDEX ticket_queue_lookup\nON ticket (tenant_id, status, created_at, id);\n\nSELECT id, created_at FROM ticket\nWHERE tenant_id = $1 AND status = $2\nORDER BY created_at, id LIMIT 25;"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: An index is a maintained access structure, not a guarantee that every query becomes faster or that the planner must use it."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Compare a tenant-filtered recent-ticket screen with a global count by status. Explain why they may need different access strategies. For one proposed index, list its read benefit, write cost, and evidence needed to retain it."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_081a5d875fac4a1826f2a885",
+              "type": "MCQ",
+              "prompt": "What is a real cost of adding an index?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "indexes-and-query-shapes"
+              ],
+              "payload": {
+                "choices": [
+                  "SELECT can no longer use WHERE",
+                  "The table loses its primary key automatically",
+                  "Writes must maintain another structure",
+                  "All rows become immutable"
+                ],
+                "answer": "Writes must maintain another structure",
+                "explanation": "Additional indexes consume storage and add maintenance work when indexed data changes."
+              }
+            },
+            {
+              "id": "sf_92aef1c4c59c71615450b4a4",
+              "type": "MCQ",
+              "prompt": "What should drive a candidate composite index?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "indexes-and-query-shapes"
+              ],
+              "payload": {
+                "choices": [
+                  "Alphabetical column names",
+                  "The actual filter and ordering pattern",
+                  "The order fields appear in a UI form",
+                  "One index per JavaScript variable"
+                ],
+                "answer": "The actual filter and ordering pattern",
+                "explanation": "Index usefulness depends on access patterns and data distribution, not naming or presentation order."
+              }
+            },
+            {
+              "id": "sf_19ff9561b2bc872efde49dd8",
+              "type": "MCQ",
+              "prompt": "Why might a planner choose a scan over an available index?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "indexes-and-query-shapes"
+              ],
+              "payload": {
+                "choices": [
+                  "The scan can be cheaper for the data and predicate",
+                  "Indexes are never used on populated tables",
+                  "The presence of LIMIT forbids indexes",
+                  "Every available index is mandatory"
+                ],
+                "answer": "The scan can be cheaper for the data and predicate",
+                "explanation": "Cost-based planning can prefer scanning when an index would require excessive lookups or offers little selectivity."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_3e8cf87b78db09d80018022f",
+          "title": "Use plans as evidence, not decoration",
+          "order": 2,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A query plan explains how a database expects to execute a statement. It can show scans, joins, sorting, and estimates of row counts. An actual execution plan adds observed work and timings, which helps reveal where estimates and reality differ. Reading a plan is an exercise in testing a hypothesis about cost, not merely finding a scary-looking word.\n\nFor example, a query expected to return ten rows might actually process hundreds of thousands before a final filter. That gap can suggest missing selectivity, an expression preventing an expected access path, or statistics that do not represent the current data. A sort is not automatically bad, and a sequential scan is not automatically wrong. Their cost depends on how much data they process and what alternatives would require.\n\nUse representative values. A tenant with five records and a tenant with five million records can exercise very different behavior. Include normal and demanding cases in performance checks rather than benchmarking only an empty development database. Watch row counts at each stage, especially where joins multiply rows or repeated nested work accumulates.\n\nBe careful with tools that actually execute statements. PostgreSQL EXPLAIN ANALYZE runs the query; applying it to a write can modify data unless you use an appropriate controlled transaction and rollback strategy. Prefer safe environments for experiments, and separate read-only planning from execution. The [PostgreSQL EXPLAIN guide](https://www.postgresql.org/docs/current/using-explain.html) explains those distinctions. After a change, compare the same workload and result correctness, not just a single attractive timing from a warm cache."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Estimated rows after filter: 12\nActual rows after filter: 180000\nInvestigation: parameter distribution, statistics, predicate selectivity\nDo not conclude: “Every sequential scan is broken.”\nBefore/after comparison: same data, parameters, result, and workload."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: EXPLAIN ANALYZE is not merely a harmless description; it executes the statement being analyzed."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: A query speeds up once after an index is added. List alternative explanations such as cache state and parameter choice. Explain how to compare plans and correctness using representative small and large tenants."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_acf843c7778980f6aebeec37",
+              "type": "MCQ",
+              "prompt": "What makes a large estimate/actual row gap useful?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "read-query-plans"
+              ],
+              "payload": {
+                "choices": [
+                  "It proves the result rows are incorrect",
+                  "It guarantees one specific index is missing",
+                  "It identifies a planning assumption worth investigating",
+                  "It means SQL syntax is invalid"
+                ],
+                "answer": "It identifies a planning assumption worth investigating",
+                "explanation": "The mismatch is evidence about estimates, but several data and predicate factors can cause it."
+              }
+            },
+            {
+              "id": "sf_2c4866546aae8ae2434e50ac",
+              "type": "MCQ",
+              "prompt": "What is special about EXPLAIN ANALYZE?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "read-query-plans"
+              ],
+              "payload": {
+                "choices": [
+                  "It never touches data under any circumstance",
+                  "It only prints column names",
+                  "It executes the statement to collect observations",
+                  "It forces every query to use an index"
+                ],
+                "answer": "It executes the statement to collect observations",
+                "explanation": "Actual execution provides observations and can also perform the effects of a write statement."
+              }
+            },
+            {
+              "id": "sf_464e978d48a7bfa27a5fbce5",
+              "type": "MCQ",
+              "prompt": "Why benchmark more than an empty development table?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "read-query-plans"
+              ],
+              "payload": {
+                "choices": [
+                  "An empty table always has the slowest possible plan",
+                  "Production data cannot affect query cost",
+                  "Realistic cardinality and distribution influence plans and work",
+                  "Indexes require exactly one million rows"
+                ],
+                "answer": "Realistic cardinality and distribution influence plans and work",
+                "explanation": "A small empty dataset cannot represent the selectivity, join multiplication, and volume of actual workloads."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_63557cd469b85fb2dc2dfcbd",
+          "title": "Make multi-step changes atomic",
+          "order": 3,
+          "estimatedMinutes": 24,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A transaction groups database work into a unit that commits or rolls back according to the database’s guarantees. The application should begin with an invariant: a statement that must remain true across accepted states. For a transfer between two internal balances, the total should remain constant and neither account should become negative. The transaction boundary should cover all database changes needed to preserve those rules.\n\nConsider debiting account A and crediting account B. If the first statement commits independently and the second fails, the application has created a partial transfer. Wrapping both updates in one transaction allows a failure to roll back the database changes together. The code must verify affected rows and business conditions; a transaction does not make a missing recipient acceptable or automatically enforce sufficient funds.\n\nAtomicity does not include every external action performed by the process. Sending an email between two SQL statements cannot generally be undone by rolling back the database. Separate the durable business decision from external notifications and design the handoff deliberately. This lesson stays within one database transaction rather than introducing cross-system coordination.\n\nThe lab represents balances as a copied object and returns either a fully accepted state or the unchanged state. It teaches the shape of validation and all-or-nothing state transition, not durability, crash recovery, or locking. A real database must enforce concurrent invariants using suitable statements, constraints, and isolation behavior. Write tests that fail each precondition independently; testing only a successful transfer leaves the most important partial-change bugs unexamined."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "BEGIN;\nUPDATE account SET balance_minor = balance_minor - $1\nWHERE id = $2 AND balance_minor >= $1;\n-- Require one affected sender row; otherwise roll back.\nUPDATE account SET balance_minor = balance_minor + $1 WHERE id = $3;\n-- Require one affected recipient row; otherwise roll back.\nCOMMIT;"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A transaction groups effects but does not invent correct business checks or roll back an email already sent outside the database."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: List every precondition for a transfer, including distinct accounts and numeric range. Trace a failure after the debit. Explain which effects rollback can undo and why a notification should not be mistaken for a transactional database write."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "Lab contract: Implement solve({balances,from,to,amount}) where balances is a plain object whose values are nonnegative safe integers. from and to are strings; amount may be any JSON value. Reject with {ok:false,balances:<unchanged copy>} unless both accounts exist, they differ, amount is a positive safe integer, the sender has enough, and the recipient result is a safe integer. Otherwise return {ok:true,balances:<updated copy>}. This deterministic all-or-nothing state model has no durability, locks, or concurrent transactions."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_8dab7adacafed623a26377a0",
+              "type": "MCQ",
+              "prompt": "What invariant should an accepted internal transfer preserve?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "transactions-and-invariants"
+              ],
+              "payload": {
+                "choices": [
+                  "The total balance across the two accounts",
+                  "Each individual balance never changes",
+                  "The sender always remains positive rather than zero",
+                  "Both accounts end with equal balances"
+                ],
+                "answer": "The total balance across the two accounts",
+                "explanation": "The transfer moves value between accounts while preserving the combined total and required nonnegative balances."
+              }
+            },
+            {
+              "id": "sf_b106d8f57ee55fb6f35d6960",
+              "type": "MCQ",
+              "prompt": "Why check affected rows after an UPDATE?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "transactions-and-invariants"
+              ],
+              "payload": {
+                "choices": [
+                  "A valid statement may match no account or fail a predicate",
+                  "A transaction automatically creates missing accounts",
+                  "SQL always changes exactly one row",
+                  "Row counts replace every other validation"
+                ],
+                "answer": "A valid statement may match no account or fail a predicate",
+                "explanation": "Statement success alone does not establish that the intended business record was updated."
+              }
+            },
+            {
+              "id": "sf_bc0e0ca557159c9ad0baec1d",
+              "type": "MCQ",
+              "prompt": "What does the pure transfer lab omit?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "transactions-and-invariants"
+              ],
+              "payload": {
+                "choices": [
+                  "The distinction between success and rejection",
+                  "Durability and concurrent database coordination",
+                  "A copied output state",
+                  "The sufficient-funds rule"
+                ],
+                "answer": "Durability and concurrent database coordination",
+                "explanation": "The model exercises deterministic state transitions, not persistence, locking, or recovery from process failure."
+              }
+            },
+            {
+              "id": "sf_3e4b64c68b1081b97a97b8bb",
+              "type": "CODE",
+              "prompt": "Implement solve({balances,from,to,amount}) where balances is a plain object whose values are nonnegative safe integers. from and to are strings; amount may be any JSON value. Reject with {ok:false,balances:<unchanged copy>} unless both accounts exist, they differ, amount is a positive safe integer, the sender has enough, and the recipient result is a safe integer. Otherwise return {ok:true,balances:<updated copy>}. This deterministic all-or-nothing state model has no durability, locks, or concurrent transactions.",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "transactions-and-invariants"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated boundary contract.\n  return null;\n}",
+                "referenceSolution": "function solve({balances,from,to,amount}) { const next={...balances}; const owns=key=>Object.prototype.hasOwnProperty.call(balances,key); if (!owns(from)||!owns(to)||from===to||!Number.isSafeInteger(amount)||amount<=0||balances[from]<amount||!Number.isSafeInteger(balances[to]+amount)) return {ok:false,balances:next}; next[from]-=amount; next[to]+=amount; return {ok:true,balances:next}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "move",
+                    "args": [
+                      {
+                        "balances": {
+                          "a": 10,
+                          "b": 2
+                        },
+                        "from": "a",
+                        "to": "b",
+                        "amount": 4
+                      }
+                    ],
+                    "expected": {
+                      "ok": true,
+                      "balances": {
+                        "a": 6,
+                        "b": 6
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "insufficient",
+                    "args": [
+                      {
+                        "balances": {
+                          "a": 3,
+                          "b": 2
+                        },
+                        "from": "a",
+                        "to": "b",
+                        "amount": 4
+                      }
+                    ],
+                    "expected": {
+                      "ok": false,
+                      "balances": {
+                        "a": 3,
+                        "b": 2
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "missing recipient",
+                    "args": [
+                      {
+                        "balances": {
+                          "a": 10
+                        },
+                        "from": "a",
+                        "to": "b",
+                        "amount": 2
+                      }
+                    ],
+                    "expected": {
+                      "ok": false,
+                      "balances": {
+                        "a": 10
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "same account",
+                    "args": [
+                      {
+                        "balances": {
+                          "a": 10
+                        },
+                        "from": "a",
+                        "to": "a",
+                        "amount": 2
+                      }
+                    ],
+                    "expected": {
+                      "ok": false,
+                      "balances": {
+                        "a": 10
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "zero amount",
+                    "args": [
+                      {
+                        "balances": {
+                          "a": 10,
+                          "b": 2
+                        },
+                        "from": "a",
+                        "to": "b",
+                        "amount": 0
+                      }
+                    ],
+                    "expected": {
+                      "ok": false,
+                      "balances": {
+                        "a": 10,
+                        "b": 2
+                      }
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "full balance",
+                    "args": [
+                      {
+                        "balances": {
+                          "a": 10,
+                          "b": 0
+                        },
+                        "from": "a",
+                        "to": "b",
+                        "amount": 10
+                      }
+                    ],
+                    "expected": {
+                      "ok": true,
+                      "balances": {
+                        "a": 0,
+                        "b": 10
+                      }
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "string amount",
+                    "args": [
+                      {
+                        "balances": {
+                          "a": 10,
+                          "b": 0
+                        },
+                        "from": "a",
+                        "to": "b",
+                        "amount": "2"
+                      }
+                    ],
+                    "expected": {
+                      "ok": false,
+                      "balances": {
+                        "a": 10,
+                        "b": 0
+                      }
+                    },
+                    "hidden": false
+                  }
+                ],
+                "hints": [
+                  "Validate the entire command before changing the copy.",
+                  "Use own-property membership rather than truthiness: a zero balance is an existing account."
+                ],
+                "walkthrough": "Copy first, then establish existence, distinct accounts, integer amount, sufficient funds, and numeric safety. Only a fully accepted command changes either balance. Checking truthiness would incorrectly reject zero-valued recipients.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_e01d86fed293abd78bb3b925",
+          "title": "Protect decisions from concurrent changes",
+          "order": 4,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Atomicity and isolation solve related but different problems. Atomicity groups one transaction’s changes. Isolation controls how concurrent transactions interact and which observations they can make. Two individually atomic transactions can still violate an application rule if each makes a decision from a stale observation and the chosen isolation strategy does not protect that decision.\n\nImagine two handlers reading a quantity of 10, each intending to remove 1. Both compute 9 in application memory and later write 9. One decrement disappears. An atomic SQL update such as quantity = quantity - 1 avoids that particular read-compute-write overwrite. If the rule is “never below zero,” put the remaining-quantity predicate in the guarded update and inspect whether a row changed.\n\nMore complex multi-row rules need broader reasoning. Reserving the last slot across several rows cannot always be repaired by changing one arithmetic expression. Identify which rows or predicates the decision depends on, then choose appropriate locking, constraints, or stronger isolation. Do not assume that adding BEGIN alone provides serial execution of all application decisions.\n\nIn PostgreSQL’s default Read Committed level, separate statements can observe different committed snapshots. Serializable transactions aim for outcomes equivalent to some serial order, and applications must be ready to retry transactions that are rejected to preserve that guarantee. These are database-specific details worth checking in the [transaction isolation documentation](https://www.postgresql.org/docs/current/transaction-iso.html). Retry the complete transaction with fresh reads when required; repeating only its final stale write preserves the flawed decision."
+            },
+            {
+              "type": "code-example",
+              "language": "sql",
+              "code": "UPDATE inventory\nSET available = available - 1\nWHERE sku = $1 AND available >= 1\nRETURNING available;\n-- One returned row means this guarded decrement succeeded.\n-- No returned row means missing SKU or insufficient availability."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: BEGIN does not by itself make every read-decide-write sequence safe against concurrent transactions."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace two handlers reading 10 and writing 9, then trace two guarded decrements. Explain the different final quantities. Propose an invariant involving multiple rows that needs more than this single-row repair."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_7756043baeea6a6fff5d86ea",
+              "type": "MCQ",
+              "prompt": "Why can two read-then-write decrements lose an update?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "isolation-and-lost-updates"
+              ],
+              "payload": {
+                "choices": [
+                  "Integers cannot represent decrements",
+                  "Transactions always reject every concurrent write",
+                  "SELECT changes the quantity automatically",
+                  "Both can write a result computed from the same earlier value"
+                ],
+                "answer": "Both can write a result computed from the same earlier value",
+                "explanation": "The later stale assignment can overwrite the earlier result rather than applying a second decrement."
+              }
+            },
+            {
+              "id": "sf_fa6d7f5122083a7ff401e4fa",
+              "type": "MCQ",
+              "prompt": "What does the guarded decrement combine?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "isolation-and-lost-updates"
+              ],
+              "payload": {
+                "choices": [
+                  "HTTP parsing and authentication",
+                  "The quantity condition and arithmetic change at the storage boundary",
+                  "Email delivery and rollback",
+                  "A snapshot of every future transaction"
+                ],
+                "answer": "The quantity condition and arithmetic change at the storage boundary",
+                "explanation": "Combining predicate and mutation protects this specific single-row decision more directly than a separate stale read."
+              }
+            },
+            {
+              "id": "sf_de0ed02cccb8be574a5d61d7",
+              "type": "MCQ",
+              "prompt": "After a retryable serialization failure, what should be retried?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "isolation-and-lost-updates"
+              ],
+              "payload": {
+                "choices": [
+                  "Only the final write using old values",
+                  "The complete transaction with fresh reads",
+                  "Only the COMMIT command forever",
+                  "The external notification without database work"
+                ],
+                "answer": "The complete transaction with fresh reads",
+                "explanation": "The whole decision must be reevaluated against a new valid observation, not merely resubmit a stale mutation."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_24c0ed7b6f76ede2070a4e71",
+          "title": "Change schemas in compatible stages",
+          "order": 5,
+          "estimatedMinutes": 17,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A schema migration changes both stored data and the contract application code expects. In a running application, old and new code can overlap during deployment, and large data backfills can take much longer than a code release. A safe migration plan therefore considers the intermediate states, not only the final ideal schema.\n\nSuppose a customer display_name must be split into given_name and family_name. Adding two nullable columns is an expansion step that old code can tolerate. New code can begin writing the new fields while a controlled backfill handles existing records according to explicit parsing rules. Names do not always split cleanly, so ambiguous data needs a defined policy rather than a clever-looking string split that silently changes identity.\n\nAfter the new fields are populated and readers have migrated, constraints can be tightened where the data actually satisfies them. Only then should old fields and compatibility paths be removed. This expand, migrate, and contract sequence keeps each deployment state understandable. It does not eliminate operational costs: schema locks, index building, and backfill load still depend on the database and the specific operation.\n\nWrite verification queries before executing the migration. Count missing values, conflicting dual writes, and records that violate the intended new invariant. Make the backfill restartable and bounded so interruption does not require guessing which rows finished. A rollback plan must address data semantics as well as code: once new writes use a richer representation, reverting code may not safely recover the old meaning. Practice on representative data and inspect each transition rather than treating a successful migration command as proof that the application remains correct."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "1. Expand: add nullable given_name and family_name\n2. Deploy compatible reads/writes\n3. Backfill in bounded, restartable batches\n4. Verify coverage and resolve ambiguous records\n5. Tighten supported constraints\n6. Contract: remove old readers/writers, then obsolete column"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A migration succeeding syntactically does not prove old code, new code, and partially migrated rows can coexist correctly."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Plan replacing a free-text country field with a normalized country code. Identify ambiguous rows, dual-write conflict rules, verification queries, and the earliest point at which the old column can safely be removed."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_cc3dced4967bd6de85c10fdb",
+              "type": "MCQ",
+              "prompt": "Why add new nullable columns before requiring them?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "schema-changes-and-migrations"
+              ],
+              "payload": {
+                "choices": [
+                  "Nullable columns are always more correct permanently",
+                  "Old writers and existing rows may not yet provide the new values",
+                  "Constraints can never be added later",
+                  "Backfills automatically run when a column is created"
+                ],
+                "answer": "Old writers and existing rows may not yet provide the new values",
+                "explanation": "A staged transition lets compatible code and data updates occur before enforcing the final requirement."
+              }
+            },
+            {
+              "id": "sf_03008b55fdab061ad07d0091",
+              "type": "MCQ",
+              "prompt": "What makes a backfill restartable?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "schema-changes-and-migrations"
+              ],
+              "payload": {
+                "choices": [
+                  "A clear progress predicate and repeat-safe update rule",
+                  "Assuming the process never stops",
+                  "One unbounded transaction for every table",
+                  "Deleting all migrated rows after each batch"
+                ],
+                "answer": "A clear progress predicate and repeat-safe update rule",
+                "explanation": "A restartable operation can identify remaining work and safely revisit completed work without corrupting meaning."
+              }
+            },
+            {
+              "id": "sf_12756c13cbe56c637cd9d493",
+              "type": "MCQ",
+              "prompt": "When should an obsolete column be removed?",
+              "conceptTags": [
+                "fundamentals-deep-dive",
+                "sql",
+                "relational-modeling",
+                "indexes",
+                "transactions",
+                "schema-changes-and-migrations"
+              ],
+              "payload": {
+                "choices": [
+                  "Immediately before new code is deployed",
+                  "As soon as the first new row is written",
+                  "Before ambiguous data is resolved",
+                  "After dependent readers/writers and migration verification are complete"
+                ],
+                "answer": "After dependent readers/writers and migration verification are complete",
+                "explanation": "Removal closes the compatibility path, so all dependencies and data obligations must be satisfied first."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

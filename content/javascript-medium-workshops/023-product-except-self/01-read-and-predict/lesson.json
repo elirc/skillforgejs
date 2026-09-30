@@ -1,0 +1,119 @@
+{
+  "id": "sf_387b6ab2b75b8ec568d83c7e",
+  "title": "Product Except Self: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace productExceptSelf without running it and distinguish the contract from an implementation.\n\n**The contract.** A math visualizer wants each position to show the product of every other value. Write a function that returns an array where each index contains the product of all input numbers except the number at that index."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function productExceptSelf(numbers) {\n    const output = new Array(numbers.length).fill(1);\n    let prefix = 1;\n    for (let index = 0; index < numbers.length; index += 1) {\n        output[index] = prefix;\n        prefix *= numbers[index];\n    }\n    let suffix = 1;\n    for (let index = numbers.length - 1; index >= 0; index -= 1) {\n        output[index] *= suffix;\n        suffix *= numbers[index];\n    }\n    return output;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3,4]]` to the function's parameters. The required result is `[24,12,8,6]`.\n\nExample: productExceptSelf([1,2,3,4]) produces [24,12,8,6]. Combine the product before each index with the product after it. These two ranges contain every element except the current one.\n\nCompare “handles zeros”: input [[1,2,0,4]] produces [0,0,8,0]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Combine the product before each index with the product after it. These two ranges contain every element except the current one.\n\nTempting mistake: Dividing the total product by the current element fails when the list contains zero.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated. Prefix and suffix passes take O(n) time; space depends on whether suffix state is accumulated into the output.\n\nRegression check: preserve the contract illustrated by “handles zeros”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"1\"` with `\"2\"`. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Product Except Self in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_577568e99dcac9047427bd5d",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of productExceptSelf([1,2,3,4]).",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[24,12,8,6]",
+        "choices": [
+          "[12,8,6]",
+          "[24,12,8,6]",
+          "[6,8,12,24]",
+          "[24,12,8,6,24]"
+        ],
+        "explanation": "The builds products except self case returns [24,12,8,6]. Follow the implementation with these arguments, preserving types and collection order. Example: productExceptSelf([1,2,3,4]) produces [24,12,8,6]. Combine the product before each index with the product after it. These two ranges contain every element except the current one."
+      }
+    },
+    {
+      "id": "sf_bb2f6e7d35d76da526c2d983",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of productExceptSelf([1,2,0,4]).",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[0,0,8,0]",
+        "choices": [
+          "[0,8,0]",
+          "[0,8,0,0]",
+          "[0,0,8,0,0]",
+          "[0,0,8,0]"
+        ],
+        "explanation": "The handles zeros case returns [0,0,8,0]. Follow the implementation with these arguments, preserving types and collection order. Example: productExceptSelf([1,2,3,4]) produces [24,12,8,6]. Combine the product before each index with the product after it. These two ranges contain every element except the current one."
+      }
+    },
+    {
+      "id": "sf_fdcdd6e24e3d62887610f8b6",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of productExceptSelf([5,9]).",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[9,5]",
+        "choices": [
+          "[5]",
+          "[9,5]",
+          "[5,9]",
+          "[9,5,9]"
+        ],
+        "explanation": "The handles two numbers case returns [9,5]. Follow the implementation with these arguments, preserving types and collection order. Example: productExceptSelf([1,2,3,4]) produces [24,12,8,6]. Combine the product before each index with the product after it. These two ranges contain every element except the current one."
+      }
+    },
+    {
+      "id": "sf_7ce9b9e3fba30b38573d30e5",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"1\"` to `\"2\"`. For arguments `[[1,2,3,4]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "prefix-products",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[48,24,16,12]",
+        "choices": [
+          "[48,24,16,12]",
+          "[24,12,8,6]",
+          "[24,16,12]",
+          "[12,16,24,48]"
+        ],
+        "explanation": "The edited code returns [48,24,16,12], while the contract requires [24,12,8,6]. The constant 1 fixes an initial value, index, or boundary in this implementation. Changing it to 2 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

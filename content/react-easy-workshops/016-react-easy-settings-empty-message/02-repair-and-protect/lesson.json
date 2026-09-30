@@ -1,0 +1,98 @@
+{
+  "id": "sf_2332691558d6bfa5ea16fe93",
+  "title": "Settings Empty Message: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_f2e9e916078a1b126e3bba95"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A React settings list needs empty-state text. Write a helper that returns \"No settings items\" when count is 0 and an empty string otherwise."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function settingsEmptyMessage(count) {\n    return count === 0 ? \"\" : \"No settings items\";\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[0]`, the implementation returns `\"\"`. The contract requires `\"No settings items\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nA conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “hides message when items exist”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair settingsEmptyMessage to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_115fc784fe2afbe430ef28ee",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [0]; expected: \"No settings items\"",
+        "choices": [
+          "args: [0]; expected: \"\"",
+          "No cases; the implementation compiles",
+          "args: [0]; expected: \"No settings items\""
+        ],
+        "explanation": "For these arguments the original bug returns \"\", so expecting \"No settings items\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_cd6410000f65613dc3710028",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in settingsEmptyMessage?",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"count === 0 ? \\\"No settings items\\\" : \\\"\\\"\" to \"count === 0 ? \\\"\\\" : \\\"No settings items\\\"\" changes the required branch results",
+        "choices": [
+          "The change from \"count === 0 ? \\\"No settings items\\\" : \\\"\\\"\" to \"count === 0 ? \\\"\\\" : \\\"No settings items\\\"\" changes the required branch results",
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type."
+      }
+    },
+    {
+      "id": "sf_040596cf239e27375926a43a",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair settingsEmptyMessage to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "react",
+        "empty-states",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.",
+        "Use args [0] with expected \"No settings items\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"count === 0 ? \\\"No settings items\\\" : \\\"\\\"\" in place of \"count === 0 ? \\\"\\\" : \\\"No settings items\\\"\". A conditional expression returns one of two values. Swapping the results leaves the condition intact but maps each state to the wrong output. Exercise both branches, including the exact output type.\n\nThe fixture [0] must produce \"No settings items\"; the original returned \"\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

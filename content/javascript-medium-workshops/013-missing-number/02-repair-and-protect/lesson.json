@@ -1,0 +1,98 @@
+{
+  "id": "sf_032b827d3e89330f80577a30",
+  "title": "Missing Number: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_1039d67486328b3a28069ebc"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function missingNumber(numbers) {\n    const n = numbers.length;\n    const expected = (n + (n + 1)) / 2;\n    const actual = numbers.reduce((sum, value) => sum + value, 0);\n    return expected - actual;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[3,0,1]]`, the implementation returns `-0.5`. The contract requires `2`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nMultiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** The result must follow this precise rule: A survey exports unique IDs from 0 through n but one ID is missing. Write a function that returns the missing number. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the finds missing zero case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “finds missing zero”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair missingNumber to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_d72dec2531460072bc2daaa5",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "arrays",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[3,0,1]]; expected: 2",
+        "choices": [
+          "args: [[3,0,1]]; expected: -0.5",
+          "args: [[3,0,1]]; expected: 2",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns -0.5, so expecting 2 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_a719b3abe21845165c1f7df3",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in missingNumber?",
+      "conceptTags": [
+        "arrays",
+        "math",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"*\" to \"+\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "A successful compilation proves the return value is correct",
+          "The change from \"*\" to \"+\" changes the required operator semantics",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    },
+    {
+      "id": "sf_39b13e60a72c5da447959c8a",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair missingNumber to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "arrays",
+        "math",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.",
+        "Use args [[3,0,1]] with expected 2 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"*\" in place of \"+\". Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.\n\nThe fixture [[3,0,1]] must produce 2; the original returned -0.5. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

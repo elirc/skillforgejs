@@ -1,0 +1,1343 @@
+{
+  "slug": "systems-distributed-data",
+  "title": "System Design: Distributed Data, Caches, and Queues",
+  "description": "Design authoritative state and derived views while reasoning about replication, ordering, retries, backlogs, and recovery boundaries.",
+  "language": "javascript",
+  "difficulty": "ADVANCED",
+  "topicTags": [
+    "system-design",
+    "distributed-systems",
+    "data-modeling",
+    "deep-dive"
+  ],
+  "outcomes": [
+    "Select data models and partition keys from access patterns and invariants.",
+    "Explain cache coherence, replication lag, and the limits of quorum arithmetic.",
+    "Design asynchronous workflows with explicit deduplication and recovery semantics."
+  ],
+  "prerequisites": [],
+  "version": "1",
+  "order": 109,
+  "modules": [
+    {
+      "id": "sf_3542df0290bbc8329e9a97bd",
+      "title": "Authoritative Data and Read Models",
+      "order": 1,
+      "lessons": [
+        {
+          "id": "sf_0092728d5df877aa24fd425d",
+          "title": "Model data from queries and invariants",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A data model should answer the queries the product actually performs and protect the facts the product cannot afford to contradict. Begin with example reads and writes, including their selectivity, ordering, and update frequency. Choosing a database category before understanding these operations can hide an expensive scan behind an attractive architecture diagram.\n\nAssume a support application lists open tickets for one organization ordered by recent activity. A plausible relational model stores tickets with organization identifier, status, update time, and ticket identifier. An index beginning with organization and status can narrow the candidate rows before ordering or scanning by time. The exact index and query plan need measurement on realistic distributions; a selective organization filter for a small customer may behave differently for a huge customer.\n\nNormalization keeps an authoritative customer name in one place, but a read model may duplicate that name for convenient rendering. Duplication introduces a maintenance promise: decide whether historical ticket exports retain the old name or reflect the latest one. A copied field without a freshness or historical rule becomes a source of accidental disagreement.\n\nList the transactional invariants separately. Assigning a ticket to an agent may require the agent to belong to the same organization. Enforce that through a deliberate database constraint or transaction protocol rather than trusting every caller forever. Schema design includes migrations, deletion behavior, and ownership. A fast read path is incomplete if a normal update can leave the relationships inconsistent."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Query: organization = O AND status = open\nOrder: updated_at DESC, ticket_id DESC\nCandidate index: (organization_id, status, updated_at, ticket_id)\nInvariant: assigned agent belongs to ticket organization\nCopied display name: explicitly current or explicitly historical"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Denormalization is not simply “faster data.” It exchanges join work for duplicated state and an update or freshness obligation."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Design the read pattern for an agent’s assigned tickets. Explain whether the same index serves it well, and identify a relationship that should remain authoritative."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d578f1323e5a18e54f5e5787",
+              "type": "MCQ",
+              "prompt": "Why start the candidate index with organization and status?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "access-pattern-modeling"
+              ],
+              "payload": {
+                "choices": [
+                  "Those fields narrow the stated query before its ordered scan",
+                  "Every database requires alphabetical index columns",
+                  "They guarantee every query is constant time",
+                  "They eliminate all write overhead"
+                ],
+                "answer": "Those fields narrow the stated query before its ordered scan",
+                "explanation": "The proposed order follows this access pattern, though real query plans still need validation."
+              }
+            },
+            {
+              "id": "sf_866d9d0c733caaec1f4c4b48",
+              "type": "MCQ",
+              "prompt": "What must be decided when copying a customer name into an export?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "access-pattern-modeling"
+              ],
+              "payload": {
+                "choices": [
+                  "Whether strings can be stored in databases",
+                  "Whether all joins must be removed",
+                  "Whether the ticket identifier should be deleted",
+                  "Whether the copy represents historical or current identity"
+                ],
+                "answer": "Whether the copy represents historical or current identity",
+                "explanation": "The duplicate needs a historical or current-value rule so later source changes have a predictable effect."
+              }
+            },
+            {
+              "id": "sf_368e38a19ed7af69fd86b636",
+              "type": "MCQ",
+              "prompt": "Which rule protects organization isolation in assignment?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "access-pattern-modeling"
+              ],
+              "payload": {
+                "choices": [
+                  "An enforced relationship between ticket organization and agent membership",
+                  "A larger page size",
+                  "Sorting tickets alphabetically",
+                  "Caching agent avatars"
+                ],
+                "answer": "An enforced relationship between ticket organization and agent membership",
+                "explanation": "Assignment correctness depends on matching agent membership to ticket ownership, independently of display order or response speed."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_2db170a79a20c3389c1e1dbb",
+          "title": "Partition for both distribution and access",
+          "order": 2,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Partitioning divides data and work across owners, but a partition key is also a query-routing decision. Hashing an identifier may spread ordinary records evenly while making range queries expensive. Grouping by tenant keeps tenant queries local but can concentrate a very large tenant on one partition. Evaluate the hottest workload, not only the average record count.\n\nAssume an event platform stores events by organization. Most organizations send ten events per second, while one sends fifty thousand. A simple organization hash assigns that large customer to one owner, so adding more partitions elsewhere does not automatically relieve its bottleneck. Splitting the large organization across a bounded set of buckets spreads writes but forces organization-wide reads to gather results from several owners.\n\nTime-based keys introduce another tradeoff. A daily bucket makes retention and time-range reads convenient, but all current writes may hit the newest bucket unless an additional distribution component spreads them. A combined key such as organization, date, and hash bucket should be justified with actual query patterns and a plan for locating every relevant bucket.\n\nRebalancing is a live protocol. During movement, readers and writers need a routing version, forwarding rule, or migration state that prevents silent loss or duplicate ownership. Backfill must coexist with new writes, and cutover needs verification. Start with a partition map that can evolve; baking physical shard counts into permanent public identifiers makes future movement harder. Partitioning increases capacity only when the work and the coordination path can actually distribute."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Tenant A: 10 events/s -> shard 1\nTenant B: 50,000 events/s -> shard 2 becomes hot\nAlternative B routing: hash(event_id) mod 8 -> eight B buckets\nB time-range query -> query relevant buckets -> merge ordered results"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Evenly distributing keys does not necessarily distribute load. One key or one tenant can dominate requests despite a balanced record count."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Choose a partition key for per-user message history, then explain what changes for a room with millions of readers. Identify which operation becomes a fan-out query."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_548780ee051c0aabad7ddc12",
+              "type": "MCQ",
+              "prompt": "Why does adding unrelated shards fail to fix the single large tenant?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "partition-keys"
+              ],
+              "payload": {
+                "choices": [
+                  "Hashing always destroys data",
+                  "Its routing key still sends its work to one owner",
+                  "More shards cannot serve any reads",
+                  "All tenants have identical traffic"
+                ],
+                "answer": "Its routing key still sends its work to one owner",
+                "explanation": "Capacity helps only if the bottlenecked workload can move or split across owners."
+              }
+            },
+            {
+              "id": "sf_a7485dd47a306ba68af98540",
+              "type": "MCQ",
+              "prompt": "What is the read cost of splitting one tenant across eight buckets?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "partition-keys"
+              ],
+              "payload": {
+                "choices": [
+                  "All reads necessarily disappear",
+                  "Every query becomes a single local lookup",
+                  "Retention is no longer possible",
+                  "Tenant-wide reads may need to gather and merge eight result streams"
+                ],
+                "answer": "Tenant-wide reads may need to gather and merge eight result streams",
+                "explanation": "Distributing writes across tenant buckets improves distribution but requires gathering multiple streams for organization-wide reads."
+              }
+            },
+            {
+              "id": "sf_1c1fabd2ed7f42e04012fd55",
+              "type": "MCQ",
+              "prompt": "What must a live shard migration address?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "partition-keys"
+              ],
+              "payload": {
+                "choices": [
+                  "Writes occurring during backfill and the ownership cutover",
+                  "Only the names of the new servers",
+                  "Only average historical row size",
+                  "Only the number of repository branches"
+                ],
+                "answer": "Writes occurring during backfill and the ownership cutover",
+                "explanation": "Concurrent writes and changing routes can otherwise create missing or conflicting data."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_60805b19afa0c7cc5ee11bc0",
+          "title": "Separate durability, visibility, and failover",
+          "order": 3,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Replication serves several purposes that should not be conflated. Copies can improve read capacity, keep service running after some failures, or strengthen durability under a specified acknowledgment policy. Whether a newly acknowledged write is visible on a particular reader is a separate question. Describe the write acknowledgment and read routing rules explicitly.\n\nAssume a leader acknowledges after writing locally, while a follower receives changes asynchronously. The leader accepts a profile update, then fails before the follower receives it. Promoting that follower may lose the acknowledged update under this policy. Waiting for additional durable replicas before acknowledgment changes the failure exposure, but can increase latency or prevent writes when those replicas are unreachable. The correct choice depends on the promised recovery point and failure model.\n\nRead replicas also need a freshness policy. A user's own settings page might route to the leader after an update, while a public directory can tolerate delay. Measure replication lag in a form relevant to the workload: a time estimate, a log position, or an application version. A low average lag does not guarantee a particular write is visible now.\n\nFailover requires deciding who may accept writes. Two nodes independently believing they are leader can create conflicting histories unless the protocol prevents or fences the old authority. Health checks alone are insufficient evidence of exclusive ownership. Document promotion conditions, client reconnection behavior, and reconciliation expectations. A replica is useful only in combination with the operational and correctness rules governing its use."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "t0: leader records version 8 and acknowledges\nt1: follower still at version 7\nt2: leader fails before replication\nt3: promoting follower exposes version 7 under this acknowledgment policy\nAlternative: acknowledge only after specified durable replication conditions"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A replica does not automatically imply zero data loss or fresh reads. Those properties depend on acknowledgment, routing, and failover protocols."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Explain the difference between a replica being reachable and containing a specific write. Propose a user-visible response when a settings read cannot meet its freshness requirement."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_3972f8b32eed608db2c5434e",
+              "type": "MCQ",
+              "prompt": "Why can the acknowledged update be missing after promotion here?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "replication-and-freshness"
+              ],
+              "payload": {
+                "choices": [
+                  "Every replication protocol loses every write",
+                  "Acknowledgment did not wait for the follower to receive it",
+                  "The client did not use a longer name",
+                  "Reads always delete newer versions"
+                ],
+                "answer": "Acknowledgment did not wait for the follower to receive it",
+                "explanation": "Local acknowledgment precedes follower replication, so leader loss inside that gap can leave the promoted copy missing the update."
+              }
+            },
+            {
+              "id": "sf_eda8879e97d201fef03d213a",
+              "type": "MCQ",
+              "prompt": "What tradeoff can waiting for more durable replicas introduce?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "replication-and-freshness"
+              ],
+              "payload": {
+                "choices": [
+                  "Guaranteed lower latency in every region",
+                  "Elimination of all backups",
+                  "Higher write latency or reduced ability to accept writes during disconnection",
+                  "Removal of authorization requirements"
+                ],
+                "answer": "Higher write latency or reduced ability to accept writes during disconnection",
+                "explanation": "Waiting for more durable acknowledgments adds dependencies on those replicas being reachable and responsive enough to confirm writes."
+              }
+            },
+            {
+              "id": "sf_18c501f976b4da447449bfb5",
+              "type": "MCQ",
+              "prompt": "Why is a health check insufficient to prove exclusive leadership?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "replication-and-freshness"
+              ],
+              "payload": {
+                "choices": [
+                  "Reachability alone does not fence another node that still accepts writes",
+                  "Health checks always rewrite all data",
+                  "A healthy node cannot store versions",
+                  "Only clients can hold authority"
+                ],
+                "answer": "Reachability alone does not fence another node that still accepts writes",
+                "explanation": "Exclusive authority requires a coordination or fencing protocol, not just local liveness."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_fd850b8277826395b9da7800",
+          "title": "Use quorum arithmetic without overclaiming",
+          "order": 4,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Quorum arithmetic answers a useful set question: must the replicas consulted by two operations overlap? In a fixed set of N replicas, any read set of size R and write set of size W intersect when R plus W is greater than N. Two write sets necessarily intersect when twice W is greater than N. Equality is not enough; two halves of an even-sized set can be disjoint.\n\nAssume three fixed replicas, two acknowledgments per write, and two responses per read. Every read set intersects every completed write set. However, intersection alone does not tell a reader which value to choose when responses disagree, how concurrent writes are ordered, or whether an incomplete write may become visible. A protocol needs versions, conflict rules, and failure handling in addition to these counts.\n\nMembership changes complicate the picture. If operations use different replica universes, the simple proof no longer directly applies. Sloppy placement, replacement replicas, or a transition between configurations require their own reasoning. State the membership assumptions before treating an arithmetic result as evidence.\n\nThe same counts give a necessary reachability budget: a read needing R of N replicas cannot complete by that rule if fewer than R respond. This does not guarantee success when enough replicas are reachable; deadlines, overload, authorization, and protocol state can still prevent completion. Use the lab to distinguish guaranteed set intersection from complete consistency or availability claims. Its deliberately narrow result makes it a better reasoning aid than a slogan about choosing two properties. Compare these assumptions with the membership and versioning design in [the original Dynamo paper](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "N=3, R=2, W=2: R+W=4>3, so read/write sets intersect\nN=4, R=2, W=2: R+W=4, sets {A,B} and {C,D} can be disjoint\nIntersection is a set property; value selection and write ordering remain protocol duties."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: R + W > N does not by itself prove linearizability. It says sets overlap under a fixed-membership assumption, not that all concurrency and failure cases are resolved."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Construct disjoint sets at the equality boundary. Then list two additional protocol rules needed before an overlapping read can identify the authoritative value."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {n, r, w}, positive integers with r <= n and w <= n. All operations select distinct replicas from the same fixed set of n replicas. Return {readWriteOverlap, writeWriteOverlap, maxUnavailableForRead, maxUnavailableForWrite}. The first two are booleans indicating whether every read/write pair and every pair of write sets must overlap: r+w>n and 2*w>n. The last two are n-r and n-w. These set properties alone do not prove linearizability, safe conflict resolution, or operational availability."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_d1d926f85f7bdf9bb63d29fc",
+              "type": "MCQ",
+              "prompt": "For N=4, R=2, W=2, what follows from the counts alone?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "quorum-limits"
+              ],
+              "payload": {
+                "choices": [
+                  "A read set and a write set can be disjoint",
+                  "Every read is linearizable",
+                  "Every read must overlap every write",
+                  "All four replicas must fail before a write can fail"
+                ],
+                "answer": "A read set and a write set can be disjoint",
+                "explanation": "Two sets of size two can occupy opposite halves of four replicas."
+              }
+            },
+            {
+              "id": "sf_4ebf1621b7a8023bf3733589",
+              "type": "MCQ",
+              "prompt": "What assumption is necessary for the lab’s intersection proof?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "quorum-limits"
+              ],
+              "payload": {
+                "choices": [
+                  "Every request has the same payload size",
+                  "Replicas have alphabetical names",
+                  "No operation ever reads a value",
+                  "The sets are chosen from the same fixed replica universe"
+                ],
+                "answer": "The sets are chosen from the same fixed replica universe",
+                "explanation": "The set-size argument depends on sharing one universe of N distinct members."
+              }
+            },
+            {
+              "id": "sf_95704d9d6ebcadceb8ce3190",
+              "type": "MCQ",
+              "prompt": "What does N-R describe in this limited model?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "quorum-limits"
+              ],
+              "payload": {
+                "choices": [
+                  "A complete availability probability",
+                  "The largest number absent while R replicas can still remain",
+                  "The maximum replication delay",
+                  "The number of conflicting versions"
+                ],
+                "answer": "The largest number absent while R replicas can still remain",
+                "explanation": "It is a reachability count and says nothing alone about other completion conditions."
+              }
+            },
+            {
+              "id": "sf_b181fd65f941e1ae3962a515",
+              "type": "CODE",
+              "prompt": "Input is {n, r, w}, positive integers with r <= n and w <= n. All operations select distinct replicas from the same fixed set of n replicas. Return {readWriteOverlap, writeWriteOverlap, maxUnavailableForRead, maxUnavailableForWrite}. The first two are booleans indicating whether every read/write pair and every pair of write sets must overlap: r+w>n and 2*w>n. The last two are n-r and n-w. These set properties alone do not prove linearizability, safe conflict resolution, or operational availability.",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "quorum-limits"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i) { return {readWriteOverlap:i.r+i.w>i.n,writeWriteOverlap:2*i.w>i.n,maxUnavailableForRead:i.n-i.r,maxUnavailableForWrite:i.n-i.w}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "single replica",
+                    "args": [
+                      {
+                        "n": 1,
+                        "r": 1,
+                        "w": 1
+                      }
+                    ],
+                    "expected": {
+                      "readWriteOverlap": true,
+                      "writeWriteOverlap": true,
+                      "maxUnavailableForRead": 0,
+                      "maxUnavailableForWrite": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "majorities",
+                    "args": [
+                      {
+                        "n": 3,
+                        "r": 2,
+                        "w": 2
+                      }
+                    ],
+                    "expected": {
+                      "readWriteOverlap": true,
+                      "writeWriteOverlap": true,
+                      "maxUnavailableForRead": 1,
+                      "maxUnavailableForWrite": 1
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "equality is not overlap",
+                    "args": [
+                      {
+                        "n": 4,
+                        "r": 2,
+                        "w": 2
+                      }
+                    ],
+                    "expected": {
+                      "readWriteOverlap": false,
+                      "writeWriteOverlap": false,
+                      "maxUnavailableForRead": 2,
+                      "maxUnavailableForWrite": 2
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "all writes one read",
+                    "args": [
+                      {
+                        "n": 3,
+                        "r": 1,
+                        "w": 3
+                      }
+                    ],
+                    "expected": {
+                      "readWriteOverlap": true,
+                      "writeWriteOverlap": true,
+                      "maxUnavailableForRead": 2,
+                      "maxUnavailableForWrite": 0
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "all reads one write",
+                    "args": [
+                      {
+                        "n": 5,
+                        "r": 5,
+                        "w": 1
+                      }
+                    ],
+                    "expected": {
+                      "readWriteOverlap": true,
+                      "writeWriteOverlap": false,
+                      "maxUnavailableForRead": 0,
+                      "maxUnavailableForWrite": 4
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Guaranteed intersection requires a strict inequality.",
+                  "Treat reachability counts separately from protocol correctness."
+                ],
+                "walkthrough": "If two sets together require more distinct positions than exist, they must share a position. At equality they can be disjoint. Count how many replicas can be absent while enough remain, but do not confuse that necessary reachability condition with a complete successful-operation guarantee.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_b322d57edc38a3dad1affc7b",
+          "title": "Understand cache locality and replacement",
+          "order": 5,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A cache stores selected results closer to consumers to avoid repeated expensive work. Its benefit depends on reuse, not merely on being present in the diagram. A small working set repeatedly accessed can have an excellent hit rate, while a scan through unique keys can miss almost every time. Measure hits alongside miss cost and origin load.\n\nAssume a cache holds two item records and uses least recently used replacement. Reads A, B, A, C miss for A and B, hit for the second A, and then miss for C. Because A was recently touched, inserting C evicts B. The final residents are A and C. If the next access is B, it misses again. This example illustrates recency, not a universal claim that this policy is optimal.\n\nCache capacity has at least two dimensions: entry count and bytes. A production cache containing variable-sized objects usually needs byte-aware limits and overhead estimates. A hit rate can also hide a poor result if the remaining misses are disproportionately expensive. Compare avoided origin work or latency, and segment by endpoint or object size.\n\nEvery cache needs an ownership story for misses and failures. If the cache is unavailable, blindly forwarding all traffic to the origin may overwhelm it. Capacity planning should examine a cold cache, a restart, and a sudden hot object. The lab intentionally isolates replacement behavior using equal-sized entries and sequential accesses; it does not model expiration, stale data, network races, or a concurrent miss storm."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Capacity 2; order is least -> most recently used\nA: miss [A]\nB: miss [A,B]\nA: hit  [B,A]\nC: miss [A,C], evict B\nTotals: 1 hit, 3 misses"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A high hit ratio does not alone prove that origin capacity is safe. Misses can be costly or arrive together during a cold start."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Run A,B,C,A,B,C mentally with capacity two. Explain why adding expiration would introduce a different problem from replacement."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {capacity, reads}. capacity is a nonnegative integer; reads is an array of string keys. Start with an empty cache. Each read is a hit if present, otherwise a miss; misses load the key only when capacity is positive. Every access makes that key most recently used. Evict the least recently used key when inserting beyond capacity. Return {hits, misses, keys}, where keys lists final residents from least to most recently used. There are no writes, TTLs, or concurrent requests."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_35befa36a8d906618c0450e3",
+              "type": "MCQ",
+              "prompt": "Which key is evicted by C in the worked trace?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "cache-locality"
+              ],
+              "payload": {
+                "choices": [
+                  "A",
+                  "C",
+                  "B",
+                  "No key"
+                ],
+                "answer": "B",
+                "explanation": "The second access to A makes B the least recently used resident."
+              }
+            },
+            {
+              "id": "sf_0a5db6ebdf9b71d849113765",
+              "type": "MCQ",
+              "prompt": "What workload challenges a small recency cache?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "cache-locality"
+              ],
+              "payload": {
+                "choices": [
+                  "A repeated scan whose working set exceeds its capacity",
+                  "Repeated reads of one retained key",
+                  "An empty request stream",
+                  "One immutable value read frequently"
+                ],
+                "answer": "A repeated scan whose working set exceeds its capacity",
+                "explanation": "A scan can evict each key before the next access needs it again."
+              }
+            },
+            {
+              "id": "sf_9ff578a65206f93476e2c549",
+              "type": "MCQ",
+              "prompt": "Why examine origin load during cache failure?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "cache-locality"
+              ],
+              "payload": {
+                "choices": [
+                  "Cache failure automatically lowers all traffic",
+                  "Previously absorbed traffic may suddenly reach a less-provisioned dependency",
+                  "Origins never have capacity limits",
+                  "A hit ratio proves database correctness"
+                ],
+                "answer": "Previously absorbed traffic may suddenly reach a less-provisioned dependency",
+                "explanation": "The cache may have hidden a large gap between incoming demand and origin capacity."
+              }
+            },
+            {
+              "id": "sf_4472656f56e9fd0781e1bc82",
+              "type": "CODE",
+              "prompt": "Input is {capacity, reads}. capacity is a nonnegative integer; reads is an array of string keys. Start with an empty cache. Each read is a hit if present, otherwise a miss; misses load the key only when capacity is positive. Every access makes that key most recently used. Evict the least recently used key when inserting beyond capacity. Return {hits, misses, keys}, where keys lists final residents from least to most recently used. There are no writes, TTLs, or concurrent requests.",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "cache-locality"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i) { const cache = new Map(); let hits=0, misses=0; for (const key of i.reads) { if(cache.has(key)){ hits++; cache.delete(key); } else { misses++; } if(i.capacity>0){ cache.set(key,true); if(cache.size>i.capacity) cache.delete(cache.keys().next().value); } } return {hits,misses,keys:[...cache.keys()]}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "empty",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "reads": []
+                      }
+                    ],
+                    "expected": {
+                      "hits": 0,
+                      "misses": 0,
+                      "keys": []
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "disabled",
+                    "args": [
+                      {
+                        "capacity": 0,
+                        "reads": [
+                          "a",
+                          "a"
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "hits": 0,
+                      "misses": 2,
+                      "keys": []
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "one resident",
+                    "args": [
+                      {
+                        "capacity": 1,
+                        "reads": [
+                          "a",
+                          "a"
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "hits": 1,
+                      "misses": 1,
+                      "keys": [
+                        "a"
+                      ]
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "recency matters",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "reads": [
+                          "a",
+                          "b",
+                          "a",
+                          "c"
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "hits": 1,
+                      "misses": 3,
+                      "keys": [
+                        "a",
+                        "c"
+                      ]
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "evicted key reloads",
+                    "args": [
+                      {
+                        "capacity": 2,
+                        "reads": [
+                          "a",
+                          "b",
+                          "c",
+                          "a"
+                        ]
+                      }
+                    ],
+                    "expected": {
+                      "hits": 0,
+                      "misses": 4,
+                      "keys": [
+                        "c",
+                        "a"
+                      ]
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "Map insertion order can represent recency.",
+                  "A hit must move the key to the newest position."
+                ],
+                "walkthrough": "Track residents in access order. Count misses even when capacity is zero; a disabled cache never retains a key. On insertion, remove the oldest key only when the size exceeds capacity. This exposes locality and eviction, while deliberately excluding cache coherence.",
+                "language": "javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sf_7303ba1fb4d01160de166b59",
+      "title": "Asynchronous Work and Consistency Boundaries",
+      "order": 2,
+      "lessons": [
+        {
+          "id": "sf_390e23973b8ec4d46a413971",
+          "title": "Design invalidation and stampede controls",
+          "order": 1,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Replacement decides which cached entry to keep; coherence decides whether that entry still represents acceptable data. In cache-aside, a reader checks the cache, loads a miss from the authority, and stores the result. A writer commonly updates the authority and invalidates the cache. The sequence looks simple until concurrent readers and writers interleave.\n\nAssume a reader loads product version seven from the database, then pauses. A writer commits version eight and deletes the cache entry. The paused reader resumes and stores version seven. Deletion alone did not prevent stale repopulation. A version-aware insertion policy, carefully ordered change stream, or a bounded TTL can address different parts of this risk, but each has a specific consistency contract. A TTL limits residency duration under its rules; it does not make every returned value fresh.\n\nExpiration can also synchronize misses. If thousands of callers request one popular key just after expiry, they may all query the authority. Request coalescing lets one in-flight load serve concurrent callers for that key. Jittered expiry spreads renewal times across keys, while stale-while-revalidate can improve responsiveness when serving an older value is acceptable.\n\nState where each control applies. A process-local single-flight mechanism does not coordinate every application instance. A distributed lock needs ownership and expiration handling. If stale authorization decisions are forbidden, a technique suitable for product descriptions may be inappropriate. Design cache behavior from the allowed staleness and failure response, and measure load during invalidation bursts as well as steady-state hits."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "R: read DB version 7 ---- pause -----------------> cache put version 7\nW:                    commit version 8 -> invalidate\nResult: stale repopulation after invalidation\nPossible policy: reject cache writes older than a known version, with explicit coordination."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Deleting a key after a write does not eliminate every stale-read race. Concurrent work can repopulate an older value after the deletion."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace two simultaneous misses with and without request coalescing. Explain why a process-local control still allows one origin request from each application instance."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_04ca44822ea6d87ec7261529",
+              "type": "MCQ",
+              "prompt": "What causes stale repopulation in the worked sequence?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "cache-coherence"
+              ],
+              "payload": {
+                "choices": [
+                  "The writer never committed",
+                  "The cache automatically reads future values",
+                  "The database has no identifier",
+                  "A previously started reader stores an old value after invalidation"
+                ],
+                "answer": "A previously started reader stores an old value after invalidation",
+                "explanation": "The delayed reader inserts its old version after the writer invalidates the cache, recreating stale state."
+              }
+            },
+            {
+              "id": "sf_9d3cd0d358661cd0acd13e68",
+              "type": "MCQ",
+              "prompt": "Which control directly reduces duplicate concurrent loads for one key?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "cache-coherence"
+              ],
+              "payload": {
+                "choices": [
+                  "Increasing every TTL to infinity",
+                  "Request coalescing",
+                  "Sorting cache keys",
+                  "Removing version fields"
+                ],
+                "answer": "Request coalescing",
+                "explanation": "Request coalescing shares one in-flight load for a key among concurrent callers within its explicit coordination scope."
+              }
+            },
+            {
+              "id": "sf_718d6e3e4e5c33a75da14781",
+              "type": "MCQ",
+              "prompt": "When is stale-while-revalidate suitable under these assumptions?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "cache-coherence"
+              ],
+              "payload": {
+                "choices": [
+                  "Whenever the value controls a forbidden access",
+                  "When the product explicitly permits an older value during refresh",
+                  "Only when no requests exist",
+                  "When freshness must be absolute but no authority is reachable"
+                ],
+                "answer": "When the product explicitly permits an older value during refresh",
+                "explanation": "Its benefit depends on a stated tolerance for serving previously cached data."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_4e94dd9cb7d670eedad256af",
+          "title": "Treat a queue as deferred work, not extra capacity",
+          "order": 2,
+          "estimatedMinutes": 32,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A queue separates acceptance from completion. It can absorb a temporary burst and let workers process work at a controlled rate, but it does not create processing capacity. If arrivals exceed sustained completions for long enough, backlog and waiting time grow. A design should state how much work may wait and how users observe that delay.\n\nAssume an image processor receives five jobs in one time slot and can complete two jobs per slot. With no later arrivals, the backlog after service is three, then one, then zero. The burst drains. If three jobs arrive every slot while service remains two, backlog grows by one each slot. Both workloads can show workers fully utilized, so utilization alone cannot distinguish healthy burst absorption from overload.\n\nQueue depth should be interpreted with job size and age. Ten thousand tiny tasks may drain faster than ten large videos. The age of the oldest ready job is often closer to the user’s waiting experience. Separate ready work from delayed retries and intentionally scheduled jobs so a depth alarm does not confuse different states.\n\nAdmission policy protects the rest of the system. Bound accepted work, apply tenant quotas, reject or defer low-priority jobs, and expose a durable status identifier for accepted work. Decide whether cancellation is best effort or authoritative before execution. The lab uses identical jobs and discrete slots; real systems require distributions, worker startup time, failures, and downstream limits. A queue is an explicit promise to finish later, so retention and recovery deserve the same attention as request acceptance."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Burst arrivals: [5,0,0], service capacity 2 per slot\nAfter-service backlog: [3,1,0], total completed 5\nSustained arrivals: [3,3,3], service 2\nAfter-service backlog: [1,2,3], total completed 6"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A durable queue can preserve work while the service remains overloaded. Durability and timely completion are different requirements."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Compare oldest-job age and raw queue length for a mixed image/video queue. Propose an admission response when the promised completion window can no longer be met."
+            },
+            {
+              "type": "prose",
+              "body": "Lab contract: Input is {arrivals, servicePerSlot}, where arrivals is an array of nonnegative integer job counts and servicePerSlot is a nonnegative integer. Begin with zero backlog. For each slot, first add arrivals, then complete up to servicePerSlot jobs. Return {backlogs, completed, remaining}; backlogs records the queue after service in each slot, completed is total jobs served, and remaining is the final backlog. Jobs are identical and there are no retries."
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "body": "This pure, deterministic JavaScript calculation is a teaching simulation. It excludes network races, process crashes, clock uncertainty, and vendor-specific behavior unless the contract explicitly models them. Passing these fixtures does not establish production guarantees."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_4efa3e38ba9f452054a4ea5b",
+              "type": "MCQ",
+              "prompt": "Which trace represents a burst that fully drains within the modeled slots?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "queue-backlogs"
+              ],
+              "payload": {
+                "choices": [
+                  "Arrivals [3,3,3] with service 2",
+                  "Arrivals [5,0,0] with service 2 per slot",
+                  "Arrivals [1,1,1] with service 0",
+                  "Arrivals [10,10,10] with service 1"
+                ],
+                "answer": "Arrivals [5,0,0] with service 2 per slot",
+                "explanation": "Five jobs can be completed across three slots with total capacity six."
+              }
+            },
+            {
+              "id": "sf_d5a3530d85c6986564911410",
+              "type": "MCQ",
+              "prompt": "Why can oldest ready-job age be more useful than depth?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "queue-backlogs"
+              ],
+              "payload": {
+                "choices": [
+                  "It reflects waiting experience when task sizes vary",
+                  "It proves no duplicates exist",
+                  "It removes the need for workers",
+                  "It always equals total storage bytes"
+                ],
+                "answer": "It reflects waiting experience when task sizes vary",
+                "explanation": "Depth alone does not describe how long users wait for heterogeneous work."
+              }
+            },
+            {
+              "id": "sf_ba45341c70eb7960470e3e13",
+              "type": "MCQ",
+              "prompt": "What happens under indefinitely sustained arrivals above service capacity in this model?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "queue-backlogs"
+              ],
+              "payload": {
+                "choices": [
+                  "The queue creates extra workers automatically",
+                  "Backlog grows without a stable bound",
+                  "All jobs finish immediately",
+                  "The arrival rate becomes zero"
+                ],
+                "answer": "Backlog grows without a stable bound",
+                "explanation": "Outstanding work accumulates because each interval adds more jobs than it completes."
+              }
+            },
+            {
+              "id": "sf_4a339ced10f42eeff75c1b4b",
+              "type": "CODE",
+              "prompt": "Input is {arrivals, servicePerSlot}, where arrivals is an array of nonnegative integer job counts and servicePerSlot is a nonnegative integer. Begin with zero backlog. For each slot, first add arrivals, then complete up to servicePerSlot jobs. Return {backlogs, completed, remaining}; backlogs records the queue after service in each slot, completed is total jobs served, and remaining is the final backlog. Jobs are identical and there are no retries.",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "queue-backlogs"
+              ],
+              "payload": {
+                "starterCode": "function solve(input) {\n  // Implement the stated deterministic model.\n}",
+                "referenceSolution": "function solve(i) { let remaining=0, completed=0; const backlogs=[]; for(const arriving of i.arrivals){ remaining+=arriving; const done=Math.min(remaining,i.servicePerSlot); remaining-=done; completed+=done; backlogs.push(remaining); } return {backlogs,completed,remaining}; }",
+                "functionName": "solve",
+                "tests": [
+                  {
+                    "name": "no slots",
+                    "args": [
+                      {
+                        "arrivals": [],
+                        "servicePerSlot": 2
+                      }
+                    ],
+                    "expected": {
+                      "backlogs": [],
+                      "completed": 0,
+                      "remaining": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "exact capacity",
+                    "args": [
+                      {
+                        "arrivals": [
+                          2,
+                          2
+                        ],
+                        "servicePerSlot": 2
+                      }
+                    ],
+                    "expected": {
+                      "backlogs": [
+                        0,
+                        0
+                      ],
+                      "completed": 4,
+                      "remaining": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "burst drains",
+                    "args": [
+                      {
+                        "arrivals": [
+                          5,
+                          0,
+                          0
+                        ],
+                        "servicePerSlot": 2
+                      }
+                    ],
+                    "expected": {
+                      "backlogs": [
+                        3,
+                        1,
+                        0
+                      ],
+                      "completed": 5,
+                      "remaining": 0
+                    },
+                    "hidden": false
+                  },
+                  {
+                    "name": "no workers",
+                    "args": [
+                      {
+                        "arrivals": [
+                          1,
+                          2
+                        ],
+                        "servicePerSlot": 0
+                      }
+                    ],
+                    "expected": {
+                      "backlogs": [
+                        1,
+                        3
+                      ],
+                      "completed": 0,
+                      "remaining": 3
+                    },
+                    "hidden": true
+                  },
+                  {
+                    "name": "sustained overload",
+                    "args": [
+                      {
+                        "arrivals": [
+                          3,
+                          3,
+                          3
+                        ],
+                        "servicePerSlot": 2
+                      }
+                    ],
+                    "expected": {
+                      "backlogs": [
+                        1,
+                        2,
+                        3
+                      ],
+                      "completed": 6,
+                      "remaining": 3
+                    },
+                    "hidden": true
+                  }
+                ],
+                "hints": [
+                  "A slot cannot complete more jobs than exist.",
+                  "Service happens after arrivals according to this contract."
+                ],
+                "walkthrough": "Each slot adds demand to outstanding work and subtracts the smaller of available service and backlog. Accumulate actual completions rather than configured capacity. The backlog history distinguishes a recoverable burst from demand that keeps outrunning service.",
+                "language": "javascript"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_fd2a69b9843ac6341d397024",
+          "title": "Make duplicate handling part of the effect",
+          "order": 3,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "Queue delivery and business effects are separate boundaries. A worker may apply an effect and crash before acknowledging its message. Redelivery then repeats the handler. Acknowledging first avoids that particular duplicate but can lose the effect if the worker crashes before applying it. Select a recovery protocol based on the effect’s semantics.\n\nAssume a loyalty service consumes an order-completed event and adds ten points. Store an event identifier in a processed-events table and update the balance in the same database transaction. A unique event identifier prevents a repeated event from adding points again. Recording the identifier before a separate balance update can lose points after a crash; recording it after a separate update can duplicate points. The shared transaction is the important boundary.\n\nDeduplication has scope and retention. An identifier should represent one business event, not merely a delivery attempt. If old event identifiers are removed, replaying older messages needs a defined policy. A corrected order may be a new event with a compensating points adjustment rather than reuse of the original identifier.\n\nExternal effects require further coordination. A local transaction cannot atomically include an arbitrary email or payment provider. Use supported idempotency keys, reconciliation, or an explicit state machine. [Kafka documents delivery and transactional processing semantics](https://kafka.apache.org/40/design/design/); guarantees depend on the participating boundaries. A label such as exactly-once processing should always name what is counted, where it is stored, and which failures the protocol covers."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "BEGIN\nINSERT processed_events(event_id) -- unique key\nUPDATE loyalty SET points = points + 10\nCOMMIT\nACK message\nCrash after COMMIT before ACK -> redelivery -> duplicate event detected, no second increment"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: A broker’s delivery guarantee does not automatically extend to an unrelated external side effect. The destination must participate in a compatible protocol."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Move the deduplication insert outside the transaction and identify the new crash window. Then explain how a refund should change the points ledger without rewriting event history."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_eaf395ba0fa0ab281f830173",
+              "type": "MCQ",
+              "prompt": "Why combine the deduplication record and points change in one transaction?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "delivery-and-deduplication"
+              ],
+              "payload": {
+                "choices": [
+                  "Transactions make every network call succeed",
+                  "They must commit or roll back together across a worker crash",
+                  "The event identifier is only a display label",
+                  "Acknowledgments are never lost"
+                ],
+                "answer": "They must commit or roll back together across a worker crash",
+                "explanation": "Atomicity closes the gap where one local fact exists without its paired effect."
+              }
+            },
+            {
+              "id": "sf_e6659a6c716edf2b92ab4f16",
+              "type": "MCQ",
+              "prompt": "What can happen if the worker acknowledges before applying the effect?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "delivery-and-deduplication"
+              ],
+              "payload": {
+                "choices": [
+                  "The effect is automatically guaranteed by the broker",
+                  "The message must be duplicated forever",
+                  "The balance always increases twice",
+                  "A crash can leave the acknowledged message’s effect missing"
+                ],
+                "answer": "A crash can leave the acknowledged message’s effect missing",
+                "explanation": "The broker may stop redelivering even though the local update never occurred."
+              }
+            },
+            {
+              "id": "sf_2e420d475bc8324b118f28d0",
+              "type": "MCQ",
+              "prompt": "What does a durable event identifier represent here?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "delivery-and-deduplication"
+              ],
+              "payload": {
+                "choices": [
+                  "One business event across multiple delivery attempts",
+                  "A fresh random value for each retry",
+                  "The current worker process identifier",
+                  "Only a network connection"
+                ],
+                "answer": "One business event across multiple delivery attempts",
+                "explanation": "Stable identity lets the consumer recognize repeated delivery of the same intended event."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_d18392a1746d87cfcc0d287a",
+          "title": "Close the database-to-message crash gap",
+          "order": 4,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A common workflow writes business state and publishes an event. Performing those steps independently creates two failure directions: state commits without an event, or an event is published while state later rolls back. An outbox places the business mutation and an event record inside one local transaction, then lets a relay publish committed records.\n\nAssume checkout records an accepted order and an OrderAccepted outbox row together. A relay reads pending outbox rows and sends them to the broker. If it crashes after publishing but before recording publication, it may publish the event again. Consumers still need stable event identifiers and duplicate handling. The outbox solves a particular dual-write gap; it does not magically remove every repeated delivery.\n\nOrdering requires its own design. If an order is accepted and then canceled, downstream systems may use a per-order version to reject an older self-contained state update. Delta events require more: skipping an earlier increment or decrement can lose part of the history, so detect version gaps and buffer, replay, or otherwise reconcile them. Multiple relay workers can publish concurrently unless routing and processing preserve the required entity order. A global order is often unnecessary and expensive; specify the entity whose history matters.\n\nFor a multi-step workflow, model states and recovery transitions. A reservation may be pending, confirmed, expired, or compensated. Compensation is a new business action, not time travel: refunding a charge can have fees and customer-visible delay. Operators need to find stuck work, retry safely, and understand which authority owns each state. [AWS describes the transactional outbox pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html). This example uses one database transaction and at-least-once relay attempts."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Transaction: INSERT order + INSERT outbox(event_id, order_id, version)\nRelay: read committed outbox -> publish -> mark published\nCrash between publish and mark -> possible duplicate\nConsumer: deduplicate event_id; apply per-order version rules"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: An outbox does not make publication and the relay’s local acknowledgment one atomic action. Duplicate relay delivery remains a case to handle."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Trace failures before commit, after commit, and after publication. Describe how an operator can distinguish a stuck relay from an order that was never accepted."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_1105bb88213c24c65fcd27c7",
+              "type": "MCQ",
+              "prompt": "Which gap does the shared order/outbox transaction close?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "outbox-workflows"
+              ],
+              "payload": {
+                "choices": [
+                  "Every possible duplicate at every consumer",
+                  "An order committing without a durable record of its required event",
+                  "All geographic network partitions",
+                  "Every payment provider timeout"
+                ],
+                "answer": "An order committing without a durable record of its required event",
+                "explanation": "The transaction makes the business state and pending publication intent durable together."
+              }
+            },
+            {
+              "id": "sf_784f372156262be7cd32528c",
+              "type": "MCQ",
+              "prompt": "Why can the relay still publish a duplicate?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "outbox-workflows"
+              ],
+              "payload": {
+                "choices": [
+                  "The order identifier must change each second",
+                  "Transactions always roll back successful events",
+                  "It may crash after publish but before marking the outbox row",
+                  "A broker cannot accept stable identifiers"
+                ],
+                "answer": "It may crash after publish but before marking the outbox row",
+                "explanation": "The publication and local completion marker remain separate actions in this design."
+              }
+            },
+            {
+              "id": "sf_38eebac83552205be420bed9",
+              "type": "MCQ",
+              "prompt": "What helps a projection handle accepted and canceled events arriving out of order?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "outbox-workflows"
+              ],
+              "payload": {
+                "choices": [
+                  "A random display color",
+                  "Ignoring all cancellation events",
+                  "An explicit per-order version and update policy",
+                  "Removing the order identifier"
+                ],
+                "answer": "An explicit per-order version and update policy",
+                "explanation": "Version rules let the projection compare updates within the relevant entity history."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sf_0a7b22ced37de94def9c4e19",
+          "title": "Protect invariants under concurrent transactions",
+          "order": 5,
+          "estimatedMinutes": 22,
+          "prerequisites": [],
+          "contentBlocks": [
+            {
+              "type": "prose",
+              "body": "A transaction groups operations, but its isolation level determines which concurrent observations are permitted. Atomic commit alone does not mean a business rule checked by two transactions remains true. Write the invariant, construct an interleaving that threatens it, and select constraints, locking, or an isolation protocol that addresses that interleaving.\n\nAssume two doctors share an on-call shift, and at least one must remain on call. Each transaction reads both doctors, sees two available, and marks its own doctor off call. If both can commit based on their earlier snapshots, the final state has nobody on call even though each transaction updated a different row. A row-level rule protecting only the modified doctor does not directly express the cross-row invariant.\n\nOne approach serializes access through an authoritative shift record. Another uses an appropriate serializable transaction and retries aborted attempts. Retrying means restarting the whole transaction with fresh reads, not repeating only the final statement. External side effects should not be repeated blindly inside that retry loop.\n\n[PostgreSQL documents its isolation levels and serialization failures](https://www.postgresql.org/docs/current/transaction-iso.html). Specific database behavior matters; do not assume a shared level name implies identical implementation everywhere. For this example, serializable execution should permit only outcomes equivalent to some serial order of successful transactions, and the application must handle failures explicitly. Stronger coordination may reduce concurrency under contention, but a fast result that violates the on-call rule is not a successful optimization."
+            },
+            {
+              "type": "code-example",
+              "language": "text",
+              "code": "Initially: A=on, B=on\nT1 reads A,B -> sees 2 -> sets A=off\nT2 reads A,B -> sees 2 -> sets B=off\nIf both commit from those snapshots: A=off, B=off\nProtect the shift invariant with a shared coordination or serializable protocol."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "body": "Misconception: Wrapping reads and writes in a transaction does not automatically protect every cross-row invariant at every isolation level."
+            },
+            {
+              "type": "prose",
+              "body": "Retrieval and transfer practice: Create a similar interleaving for two withdrawals from a shared limit. Explain why retrying only the last UPDATE may reuse a decision made from stale reads."
+            }
+          ],
+          "knowledgeItems": [
+            {
+              "id": "sf_b267264ed4e793fb898e792a",
+              "type": "MCQ",
+              "prompt": "What makes the doctors example a cross-row invariant?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "transactions-and-conflicts"
+              ],
+              "payload": {
+                "choices": [
+                  "Each doctor has a different name",
+                  "The table has exactly two columns",
+                  "The rule concerns the combined state of both doctors",
+                  "The transactions use the same programming language"
+                ],
+                "answer": "The rule concerns the combined state of both doctors",
+                "explanation": "The valid outcome depends on at least one row remaining on across the set."
+              }
+            },
+            {
+              "id": "sf_d1cd366513aa388ec793e02d",
+              "type": "MCQ",
+              "prompt": "What must happen after a serialization failure under the stated retry approach?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "transactions-and-conflicts"
+              ],
+              "payload": {
+                "choices": [
+                  "Repeat only the final write with old decisions",
+                  "Restart the complete transaction using fresh reads",
+                  "Declare that both requests succeeded",
+                  "Disable the invariant"
+                ],
+                "answer": "Restart the complete transaction using fresh reads",
+                "explanation": "A new transaction must reevaluate the business decision against current authoritative state."
+              }
+            },
+            {
+              "id": "sf_88fef3bfffdc081b7aa86081",
+              "type": "MCQ",
+              "prompt": "What is the tradeoff of serializing access through a shift record?",
+              "conceptTags": [
+                "system-design",
+                "distributed-systems",
+                "data-modeling",
+                "transactions-and-conflicts"
+              ],
+              "payload": {
+                "choices": [
+                  "Unlimited parallel updates without waiting",
+                  "Simpler invariant coordination with potential contention on that record",
+                  "Automatic atomicity with every external provider",
+                  "Elimination of all transaction failures"
+                ],
+                "answer": "Simpler invariant coordination with potential contention on that record",
+                "explanation": "A shared coordination point protects the rule but may limit concurrent progress."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

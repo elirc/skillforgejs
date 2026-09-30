@@ -1,0 +1,119 @@
+{
+  "id": "sf_e9959905a88a647a421fbf07",
+  "title": "User Validation Errors: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace userValidationErrors without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript form for users requires a non-empty name and at least one selected tag. Write a function that returns validation error messages for missing fields."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type FormInput = { name: string; tags: string[] };\n\nexport function userValidationErrors(input: FormInput): string[] {\n  const errors: string[] = [];\n  if (input.name.trim().length === 0) errors.push(\"Name is required\");\n  if (input.tags.length === 0) errors.push(\"Choose at least one tag\");\n  return errors;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"name\":\"Alpha\",\"tags\":[\"one\"]}]` to the function's parameters. The required result is `[]`.\n\nExample: userValidationErrors({\"name\":\"Alpha\",\"tags\":[\"one\"]}) produces []. Check each independent constraint and associate failures with the field or rule that caused them.\n\nCompare “reports both errors”: input [{\"name\":\" \",\"tags\":[]}] produces [\"Name is required\",\"Choose at least one tag\"]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Check each independent constraint and associate failures with the field or rule that caused them.\n\nTempting mistake: Returning at the first error may hide other errors when the contract asks for all of them. Whitespace and empty strings need explicit treatment.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “reports both errors”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"===\"` with `\"!==\"`. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find User Validation Errors in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_cb0e7aba35ace133348a645c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of userValidationErrors({\"name\":\"Alpha\",\"tags\":[\"one\"]}).",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[]",
+          "[\"Name is required\",\"Choose at least one tag\"]"
+        ],
+        "explanation": "The returns no errors for valid input case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: userValidationErrors({\"name\":\"Alpha\",\"tags\":[\"one\"]}) produces []. Check each independent constraint and associate failures with the field or rule that caused them."
+      }
+    },
+    {
+      "id": "sf_f7c552fb951abea83673e995",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of userValidationErrors({\"name\":\" \",\"tags\":[]}).",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Name is required\",\"Choose at least one tag\"]",
+        "choices": [
+          "[\"Choose at least one tag\"]",
+          "[\"Choose at least one tag\",\"Name is required\"]",
+          "[\"Name is required\",\"Choose at least one tag\",\"Name is required\"]",
+          "[\"Name is required\",\"Choose at least one tag\"]"
+        ],
+        "explanation": "The reports both errors case returns [\"Name is required\",\"Choose at least one tag\"]. Follow the implementation with these arguments, preserving types and collection order. Example: userValidationErrors({\"name\":\"Alpha\",\"tags\":[\"one\"]}) produces []. Check each independent constraint and associate failures with the field or rule that caused them."
+      }
+    },
+    {
+      "id": "sf_2b9b137f4afdccea4aa9c1b1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of userValidationErrors({\"name\":\"Alpha\",\"tags\":[]}).",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Choose at least one tag\"]",
+        "choices": [
+          "[]",
+          "[\"Choose at least one tag\"]",
+          "[\"Choose at least one tag\",\"Choose at least one tag\"]",
+          "null"
+        ],
+        "explanation": "The reports tag errors only case returns [\"Choose at least one tag\"]. Follow the implementation with these arguments, preserving types and collection order. Example: userValidationErrors({\"name\":\"Alpha\",\"tags\":[\"one\"]}) produces []. Check each independent constraint and associate failures with the field or rule that caused them."
+      }
+    },
+    {
+      "id": "sf_848a9a762b97e014a1530063",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"===\"` to `\"!==\"`. For arguments `[{\"name\":\"Alpha\",\"tags\":[\"one\"]}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "validation",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[\"Name is required\"]",
+        "choices": [
+          "[]",
+          "[\"Name is required\"]",
+          "[\"Name is required\",\"Name is required\"]",
+          "null"
+        ],
+        "explanation": "The edited code returns [\"Name is required\"], while the contract requires []. Equality and inequality select opposite branches. Trace both matching and nonmatching values; checking only one branch leaves the other behavior untested."
+      }
+    }
+  ]
+}

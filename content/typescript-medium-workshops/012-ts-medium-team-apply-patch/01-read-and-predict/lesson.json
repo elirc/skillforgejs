@@ -1,0 +1,119 @@
+{
+  "id": "sf_d1651dd27807087a0e22048f",
+  "title": "Team Apply Patch: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace teamApplyPatch without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript edit form updates teams with partial patches. Write a function that returns a new object with patch values applied over the original."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type Team = { id: string; label: string; active: boolean };\n\nexport function teamApplyPatch(item: Team, patch: Partial<Team>): Team {\n  return { ...item, ...patch };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}]` to the function's parameters. The required result is `{\"id\":\"1\",\"label\":\"New\",\"active\":true}`.\n\nExample: teamApplyPatch({\"id\":\"1\",\"label\":\"Old\",\"active\":true}, {\"label\":\"New\"}) produces {\"id\":\"1\",\"label\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nCompare “keeps false patch values”: input [{\"id\":\"1\",\"label\":\"Name\",\"active\":true},{\"active\":false}] produces {\"id\":\"1\",\"label\":\"Name\",\"active\":false}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nTempting mistake: Mutating the previous state can corrupt undo and comparisons. Copying only the outer collection still shares nested objects.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps false patch values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"{ ...item, ...patch }\"` with `\"{...patch, ...item}\"`. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Team Apply Patch in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_5950cc6224b6d4886831ae35",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of teamApplyPatch({\"id\":\"1\",\"label\":\"Old\",\"active\":true}, {\"label\":\"New\"}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"label\":\"New\",\"active\":true}",
+        "choices": [
+          "{\"label\":\"New\",\"active\":true}",
+          "[\"1\",\"New\",true]",
+          "null",
+          "{\"id\":\"1\",\"label\":\"New\",\"active\":true}"
+        ],
+        "explanation": "The updates one field case returns {\"id\":\"1\",\"label\":\"New\",\"active\":true}. Follow the implementation with these arguments, preserving types and collection order. Example: teamApplyPatch({\"id\":\"1\",\"label\":\"Old\",\"active\":true}, {\"label\":\"New\"}) produces {\"id\":\"1\",\"label\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_037f46dbb5f00fb47532ea9f",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of teamApplyPatch({\"id\":\"1\",\"label\":\"Name\",\"active\":true}, {\"active\":false}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"label\":\"Name\",\"active\":false}",
+        "choices": [
+          "{\"label\":\"Name\",\"active\":false}",
+          "[\"1\",\"Name\",false]",
+          "null",
+          "{\"id\":\"1\",\"label\":\"Name\",\"active\":false}"
+        ],
+        "explanation": "The keeps false patch values case returns {\"id\":\"1\",\"label\":\"Name\",\"active\":false}. Follow the implementation with these arguments, preserving types and collection order. Example: teamApplyPatch({\"id\":\"1\",\"label\":\"Old\",\"active\":true}, {\"label\":\"New\"}) produces {\"id\":\"1\",\"label\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_738761f872b68fdc04c8ab5c",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of teamApplyPatch({\"id\":\"1\",\"label\":\"Name\",\"active\":true}, {}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"label\":\"Name\",\"active\":true}",
+        "choices": [
+          "{\"id\":\"1\",\"label\":\"Name\",\"active\":true}",
+          "{\"label\":\"Name\",\"active\":true}",
+          "[\"1\",\"Name\",true]",
+          "null"
+        ],
+        "explanation": "The handles empty patches case returns {\"id\":\"1\",\"label\":\"Name\",\"active\":true}. Follow the implementation with these arguments, preserving types and collection order. Example: teamApplyPatch({\"id\":\"1\",\"label\":\"Old\",\"active\":true}, {\"label\":\"New\"}) produces {\"id\":\"1\",\"label\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_0647fff454976ed0fc33dfa1",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"{ ...item, ...patch }\"` to `\"{...patch, ...item}\"`. For arguments `[{\"id\":\"1\",\"label\":\"Old\",\"active\":true},{\"label\":\"New\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"label\":\"Old\",\"id\":\"1\",\"active\":true}",
+        "choices": [
+          "{\"id\":\"1\",\"label\":\"New\",\"active\":true}",
+          "{\"id\":\"1\",\"active\":true}",
+          "{\"label\":\"Old\",\"id\":\"1\",\"active\":true}",
+          "[\"Old\",\"1\",true]"
+        ],
+        "explanation": "The edited code returns {\"label\":\"Old\",\"id\":\"1\",\"active\":true}, while the contract requires {\"id\":\"1\",\"label\":\"New\",\"active\":true}. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    }
+  ]
+}

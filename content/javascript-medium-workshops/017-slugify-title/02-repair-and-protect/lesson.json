@@ -1,0 +1,98 @@
+{
+  "id": "sf_f670c92172fc8cf2a33ef6d3",
+  "title": "Slugify a Title: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_feca67b17fabc656a422e8e1"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A blog editor needs URL-friendly titles. Write a function that lowercases the title, removes punctuation, trims extra spaces, and joins remaining words with hyphens."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function slugifyTitle(title) {\n    return title\n        .toUpperCase()\n        .replace(/[^a-z0-9\\s-]/g, \"\")\n        .trim()\n        .split(/\\s+/)\n        .filter(Boolean)\n        .join(\"-\");\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[\"Hello World Today\"]`, the implementation returns `\"\"`. The contract requires `\"hello-world-today\"`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nThe methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Map each explicitly supported state to its exact output text or value. Separate state selection from formatting.\n\nTempting mistake: Capitalization, whitespace, and boolean-versus-string output are part of the contract; truthiness alone may combine distinct states.\n\nThe reference uses split, filter, join. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “removes punctuation”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair slugifyTitle to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_0a21e511da04e46fd025ce2c",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [\"Hello World Today\"]; expected: \"hello-world-today\"",
+        "choices": [
+          "args: [\"Hello World Today\"]; expected: \"\"",
+          "args: [\"Hello World Today\"]; expected: \"hello-world-today\"",
+          "No cases; the implementation compiles"
+        ],
+        "explanation": "For these arguments the original bug returns \"\", so expecting \"hello-world-today\" catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_5f2452a6f3de4b88de9e7725",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in slugifyTitle?",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"toLowerCase\" to \"toUpperCase\" changes the required method selection",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"toLowerCase\" to \"toUpperCase\" changes the required method selection",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "The methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them."
+      }
+    },
+    {
+      "id": "sf_96adfb24f106758b9cf26c85",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "javascript",
+      "prompt": "Repair slugifyTitle to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "strings",
+        "regex",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "The methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.",
+        "Use args [\"Hello World Today\"] with expected \"hello-world-today\" to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"toLowerCase\" in place of \"toUpperCase\". The methods toLowerCase and toUpperCase encode different transformations. Follow the values entering this call and verify the exact result, including mixed collections, equality, and empty input when the contract allows them.\n\nThe fixture [\"Hello World Today\"] must produce \"hello-world-today\"; the original returned \"\". Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}

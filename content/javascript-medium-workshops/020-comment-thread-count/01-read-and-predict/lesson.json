@@ -1,0 +1,119 @@
+{
+  "id": "sf_d7293953a9499a123ab210c2",
+  "title": "Comment Thread Count: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace commentThreadCount without running it and distinguish the contract from an implementation.\n\n**The contract.** A discussion page stores comments with nested replies. Write a function that counts every comment in the thread, including all replies at every depth."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function commentThreadCount(comments) {\n    let count = 0;\n    for (const comment of comments) {\n        count += 1;\n        count += commentThreadCount(comment.replies ?? []);\n    }\n    return count;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[{\"id\":\"1\",\"replies\":[{\"id\":\"1a\"},{\"id\":\"1b\"}]},{\"id\":\"2\"}]]` to the function's parameters. The required result is `4`.\n\nExample: commentThreadCount([{\"id\":\"1\",\"replies\":[{\"id\":\"1a\"},{\"id\":\"1b\"}]},{\"id\":\"2\"}]) produces 4. The result must follow this precise rule: A discussion page stores comments with nested replies. Write a function that counts every comment in the thread, including all replies at every depth. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nCompare “handles no comments”: input [[]] produces 0. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** The result must follow this precise rule: A discussion page stores comments with nested replies. Write a function that counts every comment in the thread, including all replies at every depth. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch.\n\nTempting mistake: Do not hard-code the first example: the handles no comments case changes the input contract’s boundary or shape. Compare the actual outputs rather than only checking whether both are truthy.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles no comments”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"0\"` with `\"1\"`. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Comment Thread Count in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_2220d598cf1ecc07323649a1",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of commentThreadCount([{\"id\":\"1\",\"replies\":[{\"id\":\"1a\"},{\"id\":\"1b\"}]},{\"id\":\"2\"}]).",
+      "conceptTags": [
+        "recursion",
+        "trees",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "4",
+        "choices": [
+          "4",
+          "5",
+          "3",
+          "\"4\""
+        ],
+        "explanation": "The counts nested replies case returns 4. Follow the implementation with these arguments, preserving types and collection order. Example: commentThreadCount([{\"id\":\"1\",\"replies\":[{\"id\":\"1a\"},{\"id\":\"1b\"}]},{\"id\":\"2\"}]) produces 4. The result must follow this precise rule: A discussion page stores comments with nested replies. Write a function that counts every comment in the thread, including all replies at every depth. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_67dd2d2cf778b4a4dd2f7132",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of commentThreadCount([]).",
+      "conceptTags": [
+        "recursion",
+        "trees",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "0",
+        "choices": [
+          "1",
+          "-1",
+          "\"0\"",
+          "0"
+        ],
+        "explanation": "The handles no comments case returns 0. Follow the implementation with these arguments, preserving types and collection order. Example: commentThreadCount([{\"id\":\"1\",\"replies\":[{\"id\":\"1a\"},{\"id\":\"1b\"}]},{\"id\":\"2\"}]) produces 4. The result must follow this precise rule: A discussion page stores comments with nested replies. Write a function that counts every comment in the thread, including all replies at every depth. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_543213b87da098015577a74b",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of commentThreadCount([{\"id\":\"1\",\"replies\":[{\"id\":\"2\",\"replies\":[{\"id\":\"3\"}]}]}]).",
+      "conceptTags": [
+        "recursion",
+        "trees",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "3",
+        "choices": [
+          "4",
+          "2",
+          "\"3\"",
+          "3"
+        ],
+        "explanation": "The counts deeper replies case returns 3. Follow the implementation with these arguments, preserving types and collection order. Example: commentThreadCount([{\"id\":\"1\",\"replies\":[{\"id\":\"1a\"},{\"id\":\"1b\"}]},{\"id\":\"2\"}]) produces 4. The result must follow this precise rule: A discussion page stores comments with nested replies. Write a function that counts every comment in the thread, including all replies at every depth. Work with one argument at a time and distinguish the values that select a branch from the values returned by that branch."
+      }
+    },
+    {
+      "id": "sf_02566de5944077fb935f46a2",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"0\"` to `\"1\"`. For arguments `[[{\"id\":\"1\",\"replies\":[{\"id\":\"1a\"},{\"id\":\"1b\"}]},{\"id\":\"2\"}]]`, what would the edited implementation return?",
+      "conceptTags": [
+        "recursion",
+        "trees",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "9",
+        "choices": [
+          "4",
+          "10",
+          "9",
+          "8"
+        ],
+        "explanation": "The edited code returns 9, while the contract requires 4. The constant 0 fixes an initial value, index, or boundary in this implementation. Changing it to 1 shifts that rule by one. Trace the first and last eligible values, and check the empty case when allowed; a later operation does not necessarily cancel an incorrect starting value."
+      }
+    }
+  ]
+}

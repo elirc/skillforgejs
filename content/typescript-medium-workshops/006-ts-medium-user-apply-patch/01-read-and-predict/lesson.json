@@ -1,0 +1,119 @@
+{
+  "id": "sf_8579dd1288771a02d1434800",
+  "title": "User Apply Patch: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace userApplyPatch without running it and distinguish the contract from an implementation.\n\n**The contract.** A TypeScript edit form updates users with partial patches. Write a function that returns a new object with patch values applied over the original."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type User = { id: string; name: string; active: boolean };\n\nexport function userApplyPatch(item: User, patch: Partial<User>): User {\n  return { ...item, ...patch };\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[{\"id\":\"1\",\"name\":\"Old\",\"active\":true},{\"name\":\"New\"}]` to the function's parameters. The required result is `{\"id\":\"1\",\"name\":\"New\",\"active\":true}`.\n\nExample: userApplyPatch({\"id\":\"1\",\"name\":\"Old\",\"active\":true}, {\"name\":\"New\"}) produces {\"id\":\"1\",\"name\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nCompare “keeps false patch values”: input [{\"id\":\"1\",\"name\":\"Name\",\"active\":true},{\"active\":false}] produces {\"id\":\"1\",\"name\":\"Name\",\"active\":false}. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state.\n\nTempting mistake: Mutating the previous state can corrupt undo and comparisons. Copying only the outer collection still shares nested objects.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “keeps false patch values”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\"{ ...item, ...patch }\"` with `\"{...patch, ...item}\"`. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find User Apply Patch in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_5194b012adf2f3f7b4907bbe",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of userApplyPatch({\"id\":\"1\",\"name\":\"Old\",\"active\":true}, {\"name\":\"New\"}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"name\":\"New\",\"active\":true}",
+        "choices": [
+          "{\"name\":\"New\",\"active\":true}",
+          "[\"1\",\"New\",true]",
+          "null",
+          "{\"id\":\"1\",\"name\":\"New\",\"active\":true}"
+        ],
+        "explanation": "The updates one field case returns {\"id\":\"1\",\"name\":\"New\",\"active\":true}. Follow the implementation with these arguments, preserving types and collection order. Example: userApplyPatch({\"id\":\"1\",\"name\":\"Old\",\"active\":true}, {\"name\":\"New\"}) produces {\"id\":\"1\",\"name\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_1f73a04bfbb376f1f9aadfc3",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of userApplyPatch({\"id\":\"1\",\"name\":\"Name\",\"active\":true}, {\"active\":false}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"name\":\"Name\",\"active\":false}",
+        "choices": [
+          "{\"name\":\"Name\",\"active\":false}",
+          "[\"1\",\"Name\",false]",
+          "{\"id\":\"1\",\"name\":\"Name\",\"active\":false}",
+          "null"
+        ],
+        "explanation": "The keeps false patch values case returns {\"id\":\"1\",\"name\":\"Name\",\"active\":false}. Follow the implementation with these arguments, preserving types and collection order. Example: userApplyPatch({\"id\":\"1\",\"name\":\"Old\",\"active\":true}, {\"name\":\"New\"}) produces {\"id\":\"1\",\"name\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_2e88072ffeff18ea8b515a46",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of userApplyPatch({\"id\":\"1\",\"name\":\"Name\",\"active\":true}, {}).",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"id\":\"1\",\"name\":\"Name\",\"active\":true}",
+        "choices": [
+          "{\"name\":\"Name\",\"active\":true}",
+          "{\"id\":\"1\",\"name\":\"Name\",\"active\":true}",
+          "[\"1\",\"Name\",true]",
+          "null"
+        ],
+        "explanation": "The handles empty patches case returns {\"id\":\"1\",\"name\":\"Name\",\"active\":true}. Follow the implementation with these arguments, preserving types and collection order. Example: userApplyPatch({\"id\":\"1\",\"name\":\"Old\",\"active\":true}, {\"name\":\"New\"}) produces {\"id\":\"1\",\"name\":\"New\",\"active\":true}. Choose the targeted field or record, create its new state, and preserve unaffected values from the previous state."
+      }
+    },
+    {
+      "id": "sf_929f61e789631f64bc2125d2",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\"{ ...item, ...patch }\"` to `\"{...patch, ...item}\"`. For arguments `[{\"id\":\"1\",\"name\":\"Old\",\"active\":true},{\"name\":\"New\"}]`, what would the edited implementation return?",
+      "conceptTags": [
+        "typescript",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "{\"name\":\"Old\",\"id\":\"1\",\"active\":true}",
+        "choices": [
+          "{\"name\":\"Old\",\"id\":\"1\",\"active\":true}",
+          "{\"id\":\"1\",\"name\":\"New\",\"active\":true}",
+          "{\"id\":\"1\",\"active\":true}",
+          "[\"Old\",\"1\",true]"
+        ],
+        "explanation": "The edited code returns {\"name\":\"Old\",\"id\":\"1\",\"active\":true}, while the contract requires {\"id\":\"1\",\"name\":\"New\",\"active\":true}. Spread order is observable. Array spreads determine element order; object spreads determine which value wins when keys overlap. Use distinguishable values or an overlapping key instead of two identical or empty inputs."
+      }
+    }
+  ]
+}

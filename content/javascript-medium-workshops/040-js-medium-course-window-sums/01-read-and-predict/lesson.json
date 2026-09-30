@@ -1,0 +1,119 @@
+{
+  "id": "sf_99d8a506fd1407003502f437",
+  "title": "Course Window Sums: Read and Predict",
+  "estimatedMinutes": 8,
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Trace courseWindowSums without running it and distinguish the contract from an implementation.\n\n**The contract.** A course chart needs rolling totals. Write a function that returns the sum of every contiguous window of the requested size."
+    },
+    {
+      "type": "code-example",
+      "language": "javascript",
+      "code": "function courseWindowSums(values, size) {\n    if (size > values.length)\n        return [];\n    const sums = [];\n    let current = 0;\n    for (let index = 0; index < values.length; index += 1) {\n        current += values[index];\n        if (index >= size)\n            current -= values[index - size];\n        if (index >= size - 1)\n            sums.push(current);\n    }\n    return sums;\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Worked example.** Bind the arguments `[[1,2,3,4],2]` to the function's parameters. The required result is `[3,5,7]`.\n\nExample: courseWindowSums([1,2,3,4], 2) produces [3,5,7]. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nCompare “handles exact window size”: input [[2,4,6],3] produces [12]. Explain which rule causes the difference before writing code."
+    },
+    {
+      "type": "prose",
+      "body": "**Read like a reviewer.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nTrace the branch conditions and any accumulator or lookup after each input. Keep the return contract separate from how it is calculated.\n\nRegression check: preserve the contract illustrated by “handles exact window size”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "body": "**A change to investigate.** Consider replacing `\">\"` with `\">=\"`. Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+    },
+    {
+      "type": "prose",
+      "body": "**Trace on paper.** Record the value selected by each branch and the accumulator or output after each operation. In the checks, predict the return value first; then evaluate the proposed edit on the supplied input.\n\n**Next step.** Repair a broken implementation, then design regression cases in the following lesson. For an independent implementation challenge, find Course Window Sums in the Problems library."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_6fe87b89ecefe0da6d645c54",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of courseWindowSums([1,2,3,4], 2).",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[3,5,7]",
+        "choices": [
+          "[5,7]",
+          "[7,5,3]",
+          "[3,5,7]",
+          "[3,5,7,3]"
+        ],
+        "explanation": "The returns rolling sums case returns [3,5,7]. Follow the implementation with these arguments, preserving types and collection order. Example: courseWindowSums([1,2,3,4], 2) produces [3,5,7]. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_f5f2ba5513b764081af5b1ea",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of courseWindowSums([2,4,6], 3).",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[12]",
+        "choices": [
+          "[12]",
+          "[]",
+          "[12,12]",
+          "null"
+        ],
+        "explanation": "The handles exact window size case returns [12]. Follow the implementation with these arguments, preserving types and collection order. Example: courseWindowSums([1,2,3,4], 2) produces [3,5,7]. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_b215f8aa35af92aa666e9501",
+      "type": "MCQ",
+      "prompt": "Predict the exact return value of courseWindowSums([1,2], 3).",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[null]",
+          "null",
+          "[]",
+          "[3,5,7]"
+        ],
+        "explanation": "The returns empty for large windows case returns []. Follow the implementation with these arguments, preserving types and collection order. Example: courseWindowSums([1,2,3,4], 2) produces [3,5,7]. Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value."
+      }
+    },
+    {
+      "id": "sf_0719689fe36d1ab2bc2091b0",
+      "type": "MCQ",
+      "prompt": "A proposed edit changes `\">\"` to `\">=\"`. For arguments `[[2,4,6],3]`, what would the edited implementation return?",
+      "conceptTags": [
+        "arrays",
+        "sliding-window",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "[]",
+        "choices": [
+          "[]",
+          "[12]",
+          "[null]",
+          "null"
+        ],
+        "explanation": "The edited code returns [], while the contract requires [12]. Strict and inclusive comparisons differ exactly at equality. Use an input equal to the threshold, then one on each side, to make the boundary observable."
+      }
+    }
+  ]
+}

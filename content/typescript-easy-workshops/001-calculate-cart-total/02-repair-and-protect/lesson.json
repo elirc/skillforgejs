@@ -1,0 +1,102 @@
+{
+  "id": "sf_852776d6035ad8dd2b1fa52d",
+  "title": "Calculate Cart Total: Repair and Protect",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "sf_6fd5efda264f72a80b3428e0"
+  ],
+  "contentBlocks": [
+    {
+      "type": "prose",
+      "body": "**Objective.** Reproduce a behavioral defect and restore the contract. The following lesson focuses on writing your own regression tests.\n\n**The contract.** A TypeScript checkout receives cart lines with quantity and unit price. Write a typed function that returns the total cost of all lines."
+    },
+    {
+      "type": "code-example",
+      "language": "typescript",
+      "code": "type CartLine = { quantity: number; unitPrice: number };\n\nexport function calculateCartTotal(lines: CartLine[]): number {\n  return lines.reduce((total, line) => total + line.quantity + line.unitPrice, 0);\n}\n"
+    },
+    {
+      "type": "prose",
+      "body": "**Bug report.** For arguments `[[{\"quantity\":3,\"unitPrice\":2.5}]]`, the implementation returns `5.5`. The contract requires `7.5`. These values were checked against both implementations. Identify the first expression where the result diverges.\n\nMultiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "Do not change the expected result to match the bug. Restore the documented behavior for all supplied cases, not just the reported input. The next lesson will check whether your own regression detects the original defect."
+    },
+    {
+      "type": "prose",
+      "body": "**Plan the repair.** Identify the changed expression, predict how restoring it affects the reported input, and check a normal case as well. A hard-coded answer can fix one fixture while breaking the rest of the contract.\n\n**Repair strategy.** Choose the numeric contribution of each record, then combine those contributions using the contract’s initial value.\n\nTempting mistake: A count of records is not a sum of their values. Test empty input and a zero-valued record separately.\n\nThe reference uses reduce. Trace the intermediate value after each operation; count repeated scans inside callbacks separately when estimating cost.\n\nRegression check: preserve the contract illustrated by “returns zero for an empty cart”, then change one boundary in a new test. The solution below is one implementation; another is valid when it preserves the same behavior."
+    },
+    {
+      "type": "prose",
+      "body": "**Independent task.** Repair calculateCartTotal to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.\n\n**Transfer.** Keep the smallest failing fixture in a real test suite. Add a normal case and another allowed boundary so a narrow patch cannot silently break working behavior. Compare the repaired implementation with the original standalone problem after completing this workshop."
+    }
+  ],
+  "knowledgeItems": [
+    {
+      "id": "sf_58aad9f29952a5a09ca15a9b",
+      "type": "MCQ",
+      "prompt": "Which regression both agrees with the contract and catches this original defect?",
+      "conceptTags": [
+        "typescript",
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "args: [[{\"quantity\":3,\"unitPrice\":2.5}]]; expected: 7.5",
+        "choices": [
+          "args: [[{\"quantity\":3,\"unitPrice\":2.5}]]; expected: 5.5",
+          "args: [[{\"quantity\":2,\"unitPrice\":3},{\"quantity\":1,\"unitPrice\":10}]]; expected: 16",
+          "No cases; the implementation compiles",
+          "args: [[{\"quantity\":3,\"unitPrice\":2.5}]]; expected: 7.5"
+        ],
+        "explanation": "For these arguments the original bug returns 5.5, so expecting 7.5 catches it. An expectation copied from the broken output preserves the defect."
+      }
+    },
+    {
+      "id": "sf_5401d0ea97cea7f60d1c4161",
+      "type": "MCQ",
+      "prompt": "Which observation explains the failing case in calculateCartTotal?",
+      "conceptTags": [
+        "typescript",
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging"
+      ],
+      "payload": {
+        "answer": "The change from \"*\" to \"+\" changes the required operator semantics",
+        "choices": [
+          "The expected value should be replaced with the current output",
+          "The change from \"*\" to \"+\" changes the required operator semantics",
+          "A successful compilation proves the return value is correct",
+          "Renaming the function fixes its return value"
+        ],
+        "explanation": "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results."
+      }
+    },
+    {
+      "id": "sf_e60f92f45b5b459e6f940def",
+      "type": "CODE",
+      "exercise": "repair",
+      "language": "typescript",
+      "prompt": "Repair calculateCartTotal to satisfy the contract. Preserve the function signature and pass all supplied cases. Explain the changed expression before running it; the next lesson will ask you to design a regression for this defect.",
+      "conceptTags": [
+        "typescript",
+        "arrays",
+        "objects",
+        "code-reading",
+        "debugging",
+        "regression"
+      ],
+      "hints": [
+        "Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.",
+        "Use args [[{\"quantity\":3,\"unitPrice\":2.5}]] with expected 7.5 to distinguish the original bug."
+      ],
+      "walkthrough": "Restore \"*\" in place of \"+\". Multiplication combines a quantity with its per-unit contribution. Addition combines the operands once instead. Choose operands where those two calculations have different results.\n\nThe fixture [[{\"quantity\":3,\"unitPrice\":2.5}]] must produce 7.5; the original returned 5.5. Keeping that fixture prevents this specific behavior from returning. Other implementations are valid if they satisfy the whole contract."
+    }
+  ]
+}
