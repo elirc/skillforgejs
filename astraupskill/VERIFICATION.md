@@ -63,6 +63,6 @@ The accepted test evidence covers **28 distinct passing tests**. The commands be
 
 | Check | Recorded command | Exit | Evidence |
 |---|---|---:|---|
-| `astra-skillforge-completion-r4` | `["node", "scripts/test-completion-local.mjs"]` | 0 | [record](evidence/astra-skillforge-completion-r4.json), [log](evidence/astra-skillforge-completion-r4.log) |
-| `astra-skillforge-tests-r2` | `["node", "C:/Program Files/nodejs/node_modules/corepack/dist/pnpm.js", "run", "test", "--maxWorkers=1", "--minWorkers=1", "--testTimeout=60000", "--hookTimeout=60000"]` | 0 | [record](evidence/astra-skillforge-tests-r2.json), [log](evidence/astra-skillforge-tests-r2.log) |
-| `astra-skillforge-typecheck-r1` | `["node", "C:/Program Files/nodejs/node_modules/corepack/dist/pnpm.js", "run", "typecheck"]` | 0 | [record](evidence/astra-skillforge-typecheck-r1.json), [log](evidence/astra-skillforge-typecheck-r1.log) |
+| `astra-skillforge-completion-r4` | `["node", "scripts/test-completion-local.mjs"]` | 0 | [record](evidence/astra-skillforge-completion-r4.json), log not included in this repository |
+| `astra-skillforge-tests-r2` | `["node", "C:/Program Files/nodejs/node_modules/corepack/dist/pnpm.js", "run", "test", "--maxWorkers=1", "--minWorkers=1", "--testTimeout=60000", "--hookTimeout=60000"]` | 0 | [record](evidence/astra-skillforge-tests-r2.json), log not included in this repository |
+| `astra-skillforge-typecheck-r1` | `["node", "C:/Program Files/nodejs/node_modules/corepack/dist/pnpm.js", "run", "typecheck"]` | 0 | [record](evidence/astra-skillforge-typecheck-r1.json), log not included in this repository |
